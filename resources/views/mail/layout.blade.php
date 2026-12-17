@@ -15,7 +15,7 @@
     $host = (string) parse_url((string) config('app.url'), PHP_URL_HOST);
 @endphp
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<html lang="{{ app()->getLocale() }}" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -49,9 +49,9 @@
 
                     {{-- Съдържание. --}}
                     <tr>
-                        <td class="mail-pad" style="padding:34px 40px 30px;font-family:{{ $font }};font-size:16px;line-height:1.6;color:#33403A;">
+                        <td class="mail-pad" style="padding:38px 40px 34px;font-family:{{ $font }};font-size:16px;line-height:1.6;color:#33403A;">
                             @hasSection('title')
-                                <h1 class="mail-title" style="margin:0 0 16px;font-family:{{ $serif }};font-size:26px;line-height:1.25;font-weight:normal;color:{{ $green }};">@yield('title')</h1>
+                                <h1 class="mail-title" style="margin:0;padding:0 0 18px;mso-line-height-rule:exactly;font-family:{{ $serif }};font-size:26px;line-height:1.25;font-weight:normal;color:{{ $green }};">@yield('title')</h1>
                             @endif
                             @yield('content')
                         </td>
