@@ -203,7 +203,7 @@ textarea.input{resize:vertical}
 .num{width:36px;height:36px;border-radius:50%;background:var(--au);color:var(--bt);font-family:Manrope,sans-serif;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .lbl{font-size:13px;font-weight:700;color:var(--mu);margin-top:4px}
 .fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mu);font-weight:600}
-.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}
 .tiles{display:grid;gap:10px}
 .tiles-2{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles-3{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles-4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tile{position:relative;cursor:pointer}
