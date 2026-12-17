@@ -79,7 +79,7 @@
 <section class="wrap block"><h2>{{ __('extra.pkg_others') }}</h2><div class="grid3">@foreach ($others as $package)@include('theme::partials.package-card')@endforeach</div></section>
 @endif
 @push('scripts')
-<script>pirTrack('ViewContent',@json(['id' => 'menu-'.$package->id, 'name' => $package->tr('name'), 'value' => $package->price_per_person_cents * $package->persons / 100]));</script>
+<script>pirTrack('ViewContent',{!! json_encode(['id' => 'menu-'.$package->id, 'name' => $package->tr('name'), 'value' => $package->price_per_person_cents * $package->persons / 100], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) !!});</script>
 <script>
 (function(){const f=document.getElementById('pkg');if(!f)return;const st=JSON.parse(f.dataset.money),base=+f.dataset.base,n=f.querySelector('#persons');
   const fmt=c=>{const sp=st.space?'\u00A0':'';let [i,d]=(c/100).toFixed(c%100?2:0).split('.');i=i.replace(/\B(?=(\d{3})+(?!\d))/g,st.group);const num=d?i+st.decimal+d:i;return st.before?st.symbol+sp+num:num+sp+st.symbol};

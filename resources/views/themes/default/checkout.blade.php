@@ -99,7 +99,7 @@
 </form>
 @include('theme::partials.address-check')
 @push('scripts')
-<script>pirTrack('InitiateCheckout',@json(['value' => $totals['subtotal'] / 100, 'qty' => $totals['lines']->count()]));</script>
+<script>pirTrack('InitiateCheckout',{!! json_encode(['value' => $totals['subtotal'] / 100, 'qty' => $totals['lines']->count()], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) !!});</script>
 <script>
 (function(){const f=document.getElementById('checkout');
   const sync=()=>{const pick=f.querySelector('[name=delivery_method]:checked')?.value==='pickup';f.querySelector('.only-delivery').hidden=pick;f.querySelector('[name=address]').required=!pick};

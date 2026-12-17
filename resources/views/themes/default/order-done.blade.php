@@ -24,6 +24,6 @@
   <a href="{{ lr('menu') }}" class="btn btn-gold">{{ __('shop.continue_shopping') }}</a>
 </section>
 @push('scripts')
-<script>try{var k='pir-p-{{ $order->number }}';if(!localStorage.getItem(k)){localStorage.setItem(k,'1');pirTrack('Purchase',@json(['value' => $order->total_cents / 100, 'event_id' => $order->number, 'qty' => $order->items->sum('qty')]))}}catch(e){}</script>
+<script>try{var k='pir-p-{{ $order->number }}';if(!localStorage.getItem(k)){localStorage.setItem(k,'1');pirTrack('Purchase',{!! json_encode(['value' => $order->total_cents / 100, 'event_id' => $order->number, 'qty' => $order->items->sum('qty')], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) !!})}}catch(e){}</script>
 @endpush
 @endsection

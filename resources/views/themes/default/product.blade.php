@@ -33,7 +33,7 @@
     </div>
     <div class="pdp-price">{{ $product->price() }} @if ($old = $product->oldPrice())<s>{{ $old }}</s><span class="tag tag-sale">{{ __('shop.sale') }}</span>@endif</div>
     @if ($d = $product->tr('description'))<p class="lead">{{ $d }}</p>@endif
-    <form method="post" action="{{ lr('cart.add') }}" class="pdp-buy" data-add data-track='@json(['id' => $product->id, 'name' => $product->tr('name'), 'value' => $product->price_cents / 100])'>@csrf
+    <form method="post" action="{{ lr('cart.add') }}" class="pdp-buy" data-add data-track='{{ json_encode(['id' => $product->id, 'name' => $product->tr('name'), 'value' => $product->price_cents / 100]) }}'>@csrf
       <input type="hidden" name="product" value="{{ $product->id }}">
       <div class="qty"><button type="button" data-step="-1" aria-label="-">−</button><input type="number" name="qty" value="{{ $product->min_qty }}" min="{{ $product->min_qty }}" max="999" aria-label="{{ __('shop.qty') }}"><button type="button" data-step="1" aria-label="+">+</button></div>
       <button class="btn btn-gold">@include('theme::partials.icon', ['name' => 'cart', 'size' => 18]){{ __('shop.add_to_cart') }}</button>
@@ -52,7 +52,7 @@
 <section class="wrap block"><h2>{{ __('shop.related') }}</h2><div class="grid4">@foreach ($related as $product)@include('theme::partials.product-card')@endforeach</div></section>
 @endif
 @push('scripts')
-<script>pirTrack('ViewContent',@json(['id' => $product->id, 'name' => $product->tr('name'), 'value' => $product->price_cents / 100]));</script>
+<script>pirTrack('ViewContent',{!! json_encode(['id' => $product->id, 'name' => $product->tr('name'), 'value' => $product->price_cents / 100], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) !!});</script>
 <script>document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{const i=b.parentNode.querySelector('input');i.value=Math.max(+i.min,(+i.value||0)+(+b.dataset.step))}))</script>
 @endpush
 @endsection
