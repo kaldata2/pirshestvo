@@ -28,6 +28,12 @@ class DeliveryZoneResource extends Resource
 
     protected static bool $hasTitleCaseModelLabel = false;
 
+    /** Само за администратор - редакторът не го вижда. */
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->isAdmin();
+    }
+
     public static function getNavigationGroup(): ?string { return 'Сайт и настройки'; }
     public static function getNavigationLabel(): string { return 'Зони за доставка'; }
     public static function getModelLabel(): string { return 'зона за доставка'; }

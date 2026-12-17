@@ -8,7 +8,6 @@
   <section class="wrap narrow done"><span class="ico big">@include('theme::partials.icon', ['name' => 'glass'])</span><p class="lead">{{ __('shop.ev_sent') }}</p></section>
 @else
 <form method="post" action="{{ lr('events.store') }}" class="wrap two-col" id="evform">@csrf
-  <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off">
   <div class="steps-form">
     @if ($errors->any())<div class="err-box">@foreach ($errors->all() as $e)<p>{{ $e }}</p>@endforeach</div>@endif
     <div class="card fstep">
@@ -49,6 +48,7 @@
         <label class="fld"><span>{{ __('shop.email') }}</span><input name="email" type="email" class="input" required value="{{ old('email') }}" autocomplete="email"></label>
       </div>
       <label class="fld"><span>{{ __('shop.ev_message') }}</span><textarea name="message" class="input" rows="4">{{ old('message') }}</textarea></label>
+      @include('theme::partials.bot')
     </div>
   </div>
   <aside class="card summary sticky">

@@ -15,6 +15,9 @@
     <tr><td colspan="2" style="padding:.25rem 0;text-align:right;opacity:.7">Доставка</td><td style="text-align:right">{{ \App\Support\Money::format($order->delivery_cents, 'bg') }}</td></tr>
     <tr><td colspan="2" style="padding:.45rem 0;text-align:right;font-weight:700">Общо</td><td style="text-align:right;font-weight:700">{{ \App\Support\Money::format($order->total_cents, 'bg') }}</td></tr>
 </table>
+@if ($order->deposit_cents)
+    <p style="margin-top:.75rem;font-size:.9rem;font-weight:600">Капаро: {{ \App\Support\Money::format($order->deposit_cents, 'bg') }}, остатък при доставка: {{ \App\Support\Money::format($order->total_cents - $order->deposit_cents, 'bg') }}</p>
+@endif
 @if ($order->wants_invoice && $order->invoice)
     <p style="margin-top:.75rem;font-size:.85rem">Фактура: {{ collect($order->invoice)->filter()->implode(', ') }}</p>
 @endif

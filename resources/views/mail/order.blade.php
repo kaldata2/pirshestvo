@@ -12,7 +12,7 @@
   </table>
   @if ($forAdmin)
     <p>{{ $order->name }}, {{ $order->phone }}, {{ $order->email }}</p>
-    <p><a href="{{ url('/admin/orders/'.$order->id.'/edit') }}">Отвори в админ панела</a></p>
+    <p><a href="{{ url('/'.config('site.admin_path').'/orders/'.$order->id.'/edit') }}">Отвори в админ панела</a></p>
   @else
     <p>{{ __('shop.mail_contact', ['phone' => setting('contact.phone', '')]) }}</p>
   @endif

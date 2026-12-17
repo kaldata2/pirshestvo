@@ -22,6 +22,33 @@ class PageController extends Controller
         ]);
     }
 
+    public function page(\App\Models\Page $page)
+    {
+        abort_unless($page->is_active, 404);
+
+        return view('theme::page', ['page' => $page]);
+    }
+
+    public function contactStore(\Illuminate\Http\Request $request)
+    {
+        \App\Support\Bots::check($request);
+        $data = $request->validate([
+            'name' => 'required|string|max:120', 'email' => 'required|email|max:160',
+            'phone' => 'nullable|string|max:40', 'message' => 'required|string|max:3000', 'consent' => 'accepted',
+        ]);
+        unset($data['consent']);
+        $msg = \App\Models\ContactMessage::create($data + ['locale' => app()->getLocale()]);
+        try {
+            if ($admin = setting('contact.email')) {
+                \Illuminate\Support\Facades\Mail::raw($msg->name.' ('.$msg->email.', '.$msg->phone.")\n\n".$msg->message, fn ($m) => $m->to($admin)->replyTo($msg->email)->subject('Ново съобщение от сайта - '.$msg->name));
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return redirect(lr('contacts'))->with('status', __('shop.contact_sent'));
+    }
+
     public function contacts()
     {
         return view('theme::contacts');

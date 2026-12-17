@@ -12,6 +12,9 @@
 return [
     'brand' => env('SITE_BRAND', 'Пиршество'),
 
+    // Адрес на админ панела - нарочно не е познатият /admin.
+    'admin_path' => env('ADMIN_PATH', 'upravlenie'),
+
     'default_language' => 'bg',
 
     'languages' => [

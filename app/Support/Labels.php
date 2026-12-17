@@ -7,7 +7,7 @@ class Labels
 {
     public const ORDER_STATUS = ['new' => 'Нова', 'confirmed' => 'Потвърдена', 'preparing' => 'Приготвя се', 'delivering' => 'Доставя се', 'done' => 'Изпълнена', 'cancelled' => 'Отказана'];
 
-    public const PAYMENT_STATUS = ['pending' => 'Чака плащане', 'paid' => 'Платена', 'refunded' => 'Върната', 'failed' => 'Неуспешна'];
+    public const PAYMENT_STATUS = ['pending' => 'Чака плащане', 'deposit' => 'Платено капаро', 'paid' => 'Платена', 'refunded' => 'Върната', 'failed' => 'Неуспешна'];
 
     public const PAYMENT_METHOD = ['card' => 'Карта онлайн', 'cash' => 'В брой при доставка', 'bank' => 'Банков превод'];
 

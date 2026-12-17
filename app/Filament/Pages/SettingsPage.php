@@ -32,6 +32,12 @@ class SettingsPage extends Page
 
     public ?array $data = [];
 
+    /** Само за администратор - редакторът не го вижда. */
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->isAdmin();
+    }
+
     public static function getNavigationGroup(): ?string { return 'Сайт и настройки'; }
     public static function getNavigationLabel(): string { return 'Настройки'; }
     public function getTitle(): string { return 'Настройки'; }
@@ -65,6 +71,8 @@ class SettingsPage extends Page
                 'pay.stripe_webhook' => ['Stripe webhook ключ', 'secret', 'Започва с whsec_. Адрес за webhook: https://pirshestvo.bg/stripe/webhook', ''],
                 'pay.cash' => ['В брой при доставка', 'toggle', '', true],
                 'pay.bank' => ['Банков превод', 'toggle', 'За фирми и големи поръчки.', true],
+                'pay.deposit_from_cents' => ['Капаро за поръчки над (центове)', 'number', 'При плащане в брой при доставка. 0 = без капаро. Пример: 30000 = 300 €.', 0],
+                'pay.deposit_percent' => ['Размер на капарото (%)', 'number', 'Каква част от сумата се плаща предварително - с карта, ако Stripe е включен, иначе по банков път.', 30],
                 'pay.iban' => ['IBAN', 'text', 'Показва се при избран банков превод.', ''],
             ],
             'Маркетинг' => [
@@ -73,6 +81,10 @@ class SettingsPage extends Page
                 'mkt.announcement' => ['Лента с обявление най-горе', 'translated', 'Пример: Безплатна доставка над 150 €. Празно - лентата не се показва.', ''],
                 'mkt.upsell' => ['Предложения в количката', 'toggle', 'Показва "Добавете и..." с напитки и десерти.', true],
                 'mkt.reviews' => ['Отзиви от клиенти', 'toggle', 'Клиентите оценяват поръчката по имейл след доставката.', true],
+            ],
+            'Защита от ботове' => [
+                'bot.turnstile_site' => ['Cloudflare Turnstile - ключ на сайта', 'text', 'От Cloudflare > Turnstile. Докато двата ключа са празни, формите се пазят само със скрито поле и ограничение на опитите.', ''],
+                'bot.turnstile_secret' => ['Cloudflare Turnstile - таен ключ', 'secret', 'Не се показва след запис.', ''],
             ],
             'Вид на сайта' => [
                 'site.theme' => ['Дизайн', 'select', 'Нов дизайн се добавя като папка в resources/views/themes.', 'default', config('site.themes')],

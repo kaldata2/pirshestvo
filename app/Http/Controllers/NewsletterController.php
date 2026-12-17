@@ -2,44 +2,58 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\NewsletterConfirm;
 use App\Models\Coupon;
 use App\Models\NewsletterSubscriber;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class NewsletterController extends Controller
 {
-    /** Записва абонат и връща личен код за отстъпка (ако е включен). */
-    public static function subscribe(string $email, string $source): ?string
+    /** Записва абонат и праща писмо за потвърждение (двойно потвърждение). */
+    public static function subscribe(string $email, string $source): void
     {
         $email = Str::lower(trim($email));
         $sub = NewsletterSubscriber::firstOrNew(['email' => $email]);
-        $isNew = ! $sub->exists || $sub->unsubscribed_at;
-        $sub->fill(['locale' => app()->getLocale(), 'source' => $sub->source ?? $source, 'unsubscribed_at' => null]);
-        $sub->token ??= Str::random(48);
-        $sub->confirmed_at ??= now();
-        $sub->save();
-
-        $percent = (int) setting('mkt.newsletter_discount', 10);
-        if (! $isNew || $percent <= 0 || $source === 'checkout') {
-            return null;
+        if ($sub->exists && $sub->confirmed_at && ! $sub->unsubscribed_at) {
+            return;
         }
-
-        $code = 'ABO-'.Str::upper(Str::random(6));
-        Coupon::create([
-            'code' => $code, 'type' => 'percent', 'value' => $percent, 'max_uses' => 1,
-            'first_order_only' => true, 'ends_at' => now()->addDays(60), 'note' => 'Абонат: '.$email,
-        ]);
-
-        return $code;
+        $sub->fill(['locale' => app()->getLocale(), 'source' => $sub->source ?? $source, 'unsubscribed_at' => null, 'confirmed_at' => null]);
+        $sub->token ??= Str::random(48);
+        $sub->save();
+        try {
+            Mail::to($email)->locale($sub->locale)->send(new NewsletterConfirm($sub));
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     public function store(Request $request)
     {
+        \App\Support\Bots::check($request);
         $data = $request->validate(['email' => 'required|email|max:160', 'website' => 'nullable|max:0']);
-        $code = self::subscribe($data['email'], (string) $request->input('source', 'footer'));
+        self::subscribe($data['email'], (string) $request->input('source', 'footer'));
 
-        return back()->with('newsletter', $code ? __('shop.newsletter_code', ['code' => $code, 'percent' => setting('mkt.newsletter_discount', 10)]) : __('shop.newsletter_ok'));
+        return back()->with('newsletter', __('shop.newsletter_check'));
+    }
+
+    /** Връзката от писмото: потвърждава и дава личния код за отстъпка (веднъж). */
+    public function confirm(string $token)
+    {
+        $sub = NewsletterSubscriber::where('token', $token)->firstOrFail();
+        $text = __('shop.newsletter_ok');
+        if (! $sub->confirmed_at) {
+            $sub->update(['confirmed_at' => now(), 'unsubscribed_at' => null]);
+            $percent = (int) setting('mkt.newsletter_discount', 10);
+            if ($percent > 0 && ! Coupon::where('note', 'Абонат: '.$sub->email)->exists()) {
+                $code = 'ABO-'.Str::upper(Str::random(6));
+                Coupon::create(['code' => $code, 'type' => 'percent', 'value' => $percent, 'max_uses' => 1, 'first_order_only' => true, 'ends_at' => now()->addDays(60), 'note' => 'Абонат: '.$sub->email]);
+                $text = __('shop.newsletter_code', ['code' => $code, 'percent' => $percent]);
+            }
+        }
+
+        return view('theme::message', ['title' => __('shop.confirmed_title'), 'text' => $text]);
     }
 
     public function unsubscribe(string $token)

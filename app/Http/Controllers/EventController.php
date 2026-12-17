@@ -38,6 +38,7 @@ class EventController extends Controller
 
     public function store(Request $request)
     {
+        \App\Support\Bots::check($request);
         $c = config('site.calculator');
         $data = $request->validate([
             'event_type' => 'required|in:'.implode(',', array_keys(Labels::EVENT_TYPES)),

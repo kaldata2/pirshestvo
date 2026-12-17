@@ -20,7 +20,7 @@ Artisan::command('admin:create', function () {
     $user = \App\Models\User::firstOrNew(['email' => $email]);
     $user->name = $name;
     $user->password = $password;
-    $user->is_admin = true;
+    $user->role = 'admin';
     $user->save();
-    $this->info('Готово. Вход: '.url('/admin'));
+    $this->info('Готово. Вход: '.url('/'.config('site.admin_path')));
 })->purpose('Създава администратор за /admin');

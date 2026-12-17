@@ -10,16 +10,29 @@
 <title>@hasSection('title')@yield('title') - {{ config('site.brand') }}@else{{ __('shop.meta_title') }}@endif</title>
 <meta name="description" content="@yield('description', __('shop.meta_desc'))">
 @if (! setting('site.indexing', false))<meta name="robots" content="noindex, nofollow">@endif
+<link rel="canonical" href="{{ url()->current() }}">
 @foreach ($langs as $code => $l)<link rel="alternate" hreflang="{{ $code }}" href="{{ \App\Support\Lang::switchUrl($code) }}">
 @endforeach
+<link rel="alternate" hreflang="x-default" href="{{ \App\Support\Lang::switchUrl(\App\Support\Lang::default()) }}">
+<meta property="og:type" content="@yield('og_type', 'website')">
+<meta property="og:site_name" content="{{ config('site.brand') }}">
+<meta property="og:title" content="@hasSection('title')@yield('title') - {{ config('site.brand') }}@else{{ __('shop.meta_title') }}@endif">
+<meta property="og:description" content="@yield('description', __('shop.meta_desc'))">
+<meta property="og:url" content="{{ url()->current() }}">
+<meta property="og:image" content="@yield('og_image', asset('og.png'))">
+<meta property="og:locale" content="{{ ['bg' => 'bg_BG', 'en' => 'en_GB', 'de' => 'de_DE', 'fr' => 'fr_FR', 'ru' => 'ru_RU', 'uk' => 'uk_UA', 'tr' => 'tr_TR'][app()->getLocale()] ?? app()->getLocale() }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="/favicon.ico">
+@yield('schema')
 <meta name="theme-color" content="#0E1D18">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Forum&family=Manrope:wght@400;600;700&display=swap&subset=cyrillic">
+<link rel="preload" href="/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css?v=1">
 <link rel="stylesheet" href="{{ asset('themes/'.$theme.'/site.css') }}?v={{ @filemtime(public_path('themes/'.$theme.'/site.css')) }}">
 </head>
 <body>
+<a href="#main" class="skip">{{ __('shop.skip') }}</a>
 @if ($announceText)<div class="announce">{{ $announceText }}</div>@endif
 <div class="langbar" id="langbar" hidden>
   <div class="wrap langbar-in"><span id="langbar-text"></span><span class="langbar-btns"><a class="btn btn-gold btn-sm" id="langbar-go" href="#"></a><button type="button" class="btn btn-line btn-sm" id="langbar-x" aria-label="{{ __('shop.close') }}">×</button></span></div>
@@ -44,6 +57,7 @@
           @endforeach
         </div>
       </div>
+      <a href="{{ auth()->check() ? lr('account') : lr('login') }}" class="cart acc" aria-label="{{ __('shop.account') }}">@include('theme::partials.icon', ['name' => 'user'])</a>
       <a href="{{ lr('cart') }}" class="cart" aria-label="{{ __('shop.cart') }}">@include('theme::partials.icon', ['name' => 'cart'])<span class="badge" id="cart-count" @if (! $cartCount) hidden @endif>{{ $cartCount }}</span></a>
     </div>
   </div>
@@ -55,10 +69,11 @@
     <a href="{{ lr('events') }}">{{ __('shop.nav_events') }}</a>
     <a href="{{ lr('office') }}">{{ __('shop.nav_office') }}</a>
     <a href="{{ lr('contacts') }}">{{ __('shop.nav_contacts') }}</a>
+    <a href="{{ auth()->check() ? lr('account') : lr('login') }}">{{ auth()->check() ? __('shop.account') : __('shop.login') }}</a>
     @if ($phone)<a href="tel:{{ preg_replace('/\s+/', '', $phone) }}" class="btn btn-gold">{{ $phone }}</a>@endif
   </div>
 </div>
-<main>
+<main id="main">
 @if (session('status'))<div class="wrap"><div class="flash">{{ session('status') }}</div></div>@endif
 @yield('content')
 </main>
@@ -81,9 +96,12 @@
   <div class="wrap ftr-in">
     <div class="ftr-col"><span class="brand small">@include('partials.logo')</span><span>{{ __('shop.tagline') }}</span></div>
     <div class="ftr-col"><strong>{{ __('shop.footer_orders') }}</strong><a href="{{ lr('menu') }}">{{ __('shop.nav_menu') }}</a><a href="{{ lr('events') }}">{{ __('shop.nav_events') }}</a><a href="{{ lr('office') }}">{{ __('shop.nav_office') }}</a></div>
-    <div class="ftr-col"><strong>{{ __('shop.footer_info') }}</strong><a href="{{ lr('contacts') }}">{{ __('shop.footer_delivery') }}</a><a href="{{ lr('contacts') }}">{{ __('shop.footer_terms') }}</a><a href="{{ lr('contacts') }}">{{ __('shop.footer_privacy') }}</a></div>
+    <div class="ftr-col"><strong>{{ __('shop.footer_info') }}</strong>@foreach ($footerPages as $fp)<a href="{{ lr('page', $fp->slug) }}">{{ $fp->tr('title') }}</a>@endforeach</div>
     <div class="ftr-col"><strong>{{ __('shop.nav_contacts') }}</strong>@if ($phone)<a href="tel:{{ preg_replace('/\s+/', '', $phone) }}">{{ $phone }}</a>@endif @if ($m = setting('contact.email'))<a href="mailto:{{ $m }}">{{ $m }}</a>@endif<span>{{ setting('contact.hours') }}</span></div>
   </div>
+  @if (setting('company.name'))
+  <div class="wrap legal">{{ setting('company.name') }}@if (setting('company.eik')), {{ __('shop.eik') }} {{ setting('company.eik') }}@endif @if (setting('company.vat')), {{ __('shop.vat') }} {{ setting('company.vat') }}@endif @if (setting('company.address')), {{ setting('company.address') }}@endif @if (setting('contact.email')), {{ setting('contact.email') }}@endif. {{ __('shop.supervisor') }}</div>
+  @endif
 </footer>
 <div class="toast" id="toast" hidden><span id="toast-text"></span><a href="{{ lr('cart') }}" class="btn btn-gold btn-sm">{{ __('shop.view_cart') }}</a></div>
 <script>
@@ -95,6 +113,9 @@
   document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{const d=document.getElementById(b.dataset.open);d.hidden=false;document.body.style.overflow='hidden'}));
   document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{const d=document.getElementById(b.dataset.close);d.hidden=true;document.body.style.overflow=''}));
   document.querySelectorAll('.drawer,.sheet').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){d.hidden=true;document.body.style.overflow=''}}));
+  // Esc затваря менютата; бутонът се заключва, докато формата се изпраща.
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'));document.querySelectorAll('.drawer,.sheet,.dp-pop').forEach(d=>{d.hidden=true});document.body.style.overflow=''}});
+  document.querySelectorAll('form:not([data-add])').forEach(f=>f.addEventListener('submit',()=>setTimeout(()=>f.querySelectorAll('button:not([type=button])').forEach(b=>b.disabled=true),0)));
   // Добавяне в количката без презареждане
   const tok=document.querySelector('meta[name=csrf-token]').content;
   document.querySelectorAll('form[data-add]').forEach(f=>f.addEventListener('submit',async e=>{

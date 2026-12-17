@@ -7,7 +7,10 @@
   <h1>{{ __('shop.done_title') }}</h1>
   <p class="lead">{{ __('shop.done_text', ['number' => $order->number, 'email' => $order->email]) }}</p>
   <p>{{ __('shop.done_when', ['date' => $order->delivery_date->format('d.m.Y'), 'slot' => $order->delivery_slot]) }}</p>
-  @if ($order->payment_method === 'card')
+  @if ($order->deposit_cents)
+    <p class="{{ $order->payment_status === 'deposit' ? 'good' : 'card pad' }}">{{ $order->payment_status === 'deposit' ? __('shop.done_deposit_paid', ['sum' => money($order->deposit_cents)]) : __('shop.done_deposit_due', ['sum' => money($order->deposit_cents)]).' IBAN: '.setting('pay.iban', '-') }}</p>
+    <p class="muted">{{ __('shop.rest_on_delivery') }}: {{ money($order->total_cents - $order->deposit_cents) }}</p>
+  @elseif ($order->payment_method === 'card')
     <p class="{{ $order->payment_status === 'paid' ? 'good' : 'err' }}">{{ $order->payment_status === 'paid' ? __('shop.done_paid') : __('shop.done_unpaid') }}</p>
   @elseif ($order->payment_method === 'bank')
     <p class="card pad">{{ __('shop.done_bank', ['number' => $order->number, 'iban' => setting('pay.iban', '-')]) }}</p>

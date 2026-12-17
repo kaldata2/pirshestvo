@@ -60,6 +60,16 @@ class DemoSeeder extends Seeder
             DeliveryZone::updateOrCreate(['sort_order' => $i + 1], ['name' => $name, 'fee_cents' => $fee, 'free_from_cents' => $free, 'min_order_cents' => $min, 'is_active' => true]);
         }
 
+        // Задължителните страници - с празен текст, който се попълва в админ панела.
+        $todo = ['bg' => 'Текстът предстои.', 'en' => 'This text is coming soon.'];
+        foreach ([
+            ['about', 'За нас', 'About us'], ['delivery', 'Доставка и плащане', 'Delivery and payment'], ['terms', 'Общи условия', 'Terms and conditions'],
+            ['privacy', 'Поверителност', 'Privacy policy'], ['cookies', 'Бисквитки', 'Cookies'], ['accessibility', 'Достъпност', 'Accessibility'],
+            ['ai', 'Изкуствен интелект на сайта', 'AI on this site'],
+        ] as $i => [$slug, $bg, $en]) {
+            \App\Models\Page::firstOrCreate(['slug' => $slug], ['title' => ['bg' => $bg, 'en' => $en], 'body' => $todo, 'sort_order' => $i + 1]);
+        }
+
         Coupon::firstOrCreate(['code' => 'PIRSHESTVO10'], ['type' => 'percent', 'value' => 10, 'first_order_only' => true, 'note' => 'Демо: 10% за първа поръчка']);
         Coupon::firstOrCreate(['code' => 'DOSTAVKA'], ['type' => 'delivery', 'value' => 0, 'min_order_cents' => 8000, 'note' => 'Демо: безплатна доставка над 80 €']);
     }

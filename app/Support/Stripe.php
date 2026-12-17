@@ -26,8 +26,8 @@ class Stripe
                 'quantity' => 1,
                 'price_data' => [
                     'currency' => strtolower(config('site.currency.code')),
-                    'unit_amount' => $order->total_cents,
-                    'product_data' => ['name' => config('site.brand').' #'.$order->number],
+                    'unit_amount' => $order->deposit_cents ?: $order->total_cents,
+                    'product_data' => ['name' => config('site.brand').' #'.$order->number.($order->deposit_cents ? ' - '.__('shop.deposit', [], $order->locale) : '')],
                 ],
             ]],
             'success_url' => lr('order.done', ['number' => $order->number], $order->locale).'?session_id={CHECKOUT_SESSION_ID}',
@@ -57,8 +57,9 @@ class Stripe
 
     public static function markPaid(Order $order, string $ref): bool
     {
-        $updated = Order::whereKey($order->id)->where('payment_status', '!=', 'paid')
-            ->update(['payment_status' => 'paid', 'payment_ref' => $ref, 'status' => $order->status === 'new' ? 'confirmed' : $order->status]);
+        $state = $order->deposit_cents ? 'deposit' : 'paid';
+        $updated = Order::whereKey($order->id)->whereNotIn('payment_status', ['paid', 'deposit'])
+            ->update(['payment_status' => $state, 'payment_ref' => $ref, 'status' => $order->status === 'new' ? 'confirmed' : $order->status]);
 
         return $updated > 0;
     }

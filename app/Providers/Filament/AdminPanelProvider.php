@@ -45,7 +45,7 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('admin')
+            ->path(config('site.admin_path'))
             ->login()
             ->brandName('Пиршество')
             ->brandLogo(fn () => view('filament.brand'))

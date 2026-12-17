@@ -18,6 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        // Нелогнат клиент отива на входа на своя език; логнат - в профила си.
+        $middleware->redirectGuestsTo(fn () => lr('login'));
+        $middleware->redirectUsersTo(fn () => lr('account'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

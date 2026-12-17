@@ -38,6 +38,20 @@ class CheckoutController extends Controller
             ->map(fn ($s) => trim($s))->filter()->values()->all();
     }
 
+    /** Капаро в центове за дадена сума и начин на плащане (0 = не се иска). */
+    public static function depositFor(int $total, string $method): int
+    {
+        $from = (int) setting('pay.deposit_from_cents', 0);
+        $percent = min(100, max(0, (int) setting('pay.deposit_percent', 30)));
+
+        return $method === 'cash' && $from > 0 && $percent > 0 && $total >= $from ? (int) round($total * $percent / 100) : 0;
+    }
+
+    public static function cardEnabled(): bool
+    {
+        return setting('pay.card', false) && Setting::secret('pay.stripe_secret');
+    }
+
     public static function methods(): array
     {
         return array_values(array_filter([
@@ -59,12 +73,19 @@ class CheckoutController extends Controller
             'slots' => self::slots(),
             'methods' => self::methods(),
             'totals' => Cart::totals(),
+            'user' => auth()->user(),
+            'depositFrom' => (int) setting('pay.deposit_from_cents', 0),
+            'depositPercent' => (int) setting('pay.deposit_percent', 30),
+            'addresses' => auth()->user()?->addresses()->get() ?? collect(),
         ]);
     }
 
     public function store(Request $request)
     {
         abort_unless(setting('shop.enabled', true), 403);
+        if (! $request->user()) {
+            \App\Support\Bots::check($request);
+        }
         $methods = self::methods();
         $data = $request->validate([
             'delivery_method' => 'required|in:delivery,pickup',
@@ -103,6 +124,7 @@ class CheckoutController extends Controller
         $order = DB::transaction(function () use ($data, $t, $zone, $pickup) {
             $order = Order::create([
                 'number' => now()->format('ymd').'-'.strtoupper(Str::random(4)),
+                'user_id' => auth()->id(),
                 'locale' => app()->getLocale(),
                 'name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone'],
                 'wants_invoice' => (bool) ($data['wants_invoice'] ?? false),
@@ -116,6 +138,7 @@ class CheckoutController extends Controller
                 'delivery_cents' => $t['delivery'], 'total_cents' => $t['total'],
                 'coupon_code' => $t['discount'] || ($t['coupon'] && $t['coupon']->type === 'delivery') ? $t['coupon']?->code : null,
                 'payment_method' => $data['payment'],
+                'deposit_cents' => self::depositFor($t['total'], $data['payment']),
                 'notes' => $data['notes'] ?? null,
             ]);
             foreach ($t['lines'] as $line) {
@@ -134,18 +157,34 @@ class CheckoutController extends Controller
             return $order;
         });
 
+        // Логнат клиент: новият адрес и данните за фактура се запазват в профила за следващия път.
+        if ($user = $request->user()) {
+            if (! $pickup && ! $user->addresses()->where('address', $data['address'])->exists()) {
+                $user->addresses()->create(['delivery_zone_id' => $zone?->id, 'address' => $data['address'], 'phone' => $data['phone'], 'is_default' => ! $user->addresses()->exists()]);
+            }
+            if ($order->wants_invoice && ! $user->invoice) {
+                $user->update(['invoice' => $order->invoice]);
+            }
+            if (! $user->phone) {
+                $user->update(['phone' => $data['phone']]);
+            }
+        }
+
         if ($data['newsletter'] ?? false) {
             NewsletterController::subscribe($data['email'], 'checkout');
         }
 
         Cart::clear();
 
-        if ($order->payment_method === 'card') {
+        // С карта се плаща цялата сума или само капарото (при плащане при доставка над прага).
+        if ($order->payment_method === 'card' || ($order->deposit_cents && self::cardEnabled())) {
             try {
                 return redirect()->away(Stripe::checkoutUrl($order));
             } catch (\Throwable $e) {
                 report($e);
-                $order->update(['payment_method' => 'cash']);
+                if ($order->payment_method === 'card') {
+                    $order->update(['payment_method' => 'cash', 'deposit_cents' => self::depositFor($order->total_cents, 'cash')]);
+                }
             }
         }
 
@@ -159,7 +198,7 @@ class CheckoutController extends Controller
         $order = Order::where('number', $number)->with('items')->firstOrFail();
 
         // Връщане от Stripe: проверява плащането веднага, без да чака известието.
-        if ($request->query('session_id') && $order->payment_status !== 'paid') {
+        if ($request->query('session_id') && $order->payment_status === 'pending') {
             if (Stripe::confirm($order, (string) $request->query('session_id'))) {
                 $this->notify($order->fresh());
             }

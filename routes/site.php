@@ -26,6 +26,31 @@ Route::get('/events', [EventController::class, 'show'])->name('events');
 Route::post('/events', [EventController::class, 'store'])->middleware('throttle:10,1')->name('events.store');
 Route::get('/office', [PageController::class, 'office'])->name('office');
 Route::get('/contacts', [PageController::class, 'contacts'])->name('contacts');
+Route::post('/contacts', [PageController::class, 'contactStore'])->middleware('throttle:5,1')->name('contacts.store');
+Route::get('/page/{page:slug}', [PageController::class, 'page'])->name('page');
 
 Route::post('/newsletter', [NewsletterController::class, 'store'])->middleware('throttle:10,1')->name('newsletter');
+Route::get('/newsletter/confirm/{token}', [NewsletterController::class, 'confirm'])->name('newsletter.confirm');
 Route::get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
+
+// Профил на клиента
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [\App\Http\Controllers\AuthController::class, 'loginForm'])->name('login');
+    Route::post('/login', [\App\Http\Controllers\AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.store');
+    Route::get('/register', [\App\Http\Controllers\AuthController::class, 'registerForm'])->name('register');
+    Route::post('/register', [\App\Http\Controllers\AuthController::class, 'register'])->middleware('throttle:10,1')->name('register.store');
+    Route::get('/forgot-password', [\App\Http\Controllers\AuthController::class, 'forgotForm'])->name('password.forgot');
+    Route::post('/forgot-password', [\App\Http\Controllers\AuthController::class, 'forgot'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [\App\Http\Controllers\AuthController::class, 'resetForm'])->name('password.reset');
+    Route::post('/reset-password', [\App\Http\Controllers\AuthController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
+});
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout'])->name('logout');
+    Route::get('/account', [\App\Http\Controllers\AccountController::class, 'show'])->name('account');
+    Route::post('/account', [\App\Http\Controllers\AccountController::class, 'update'])->name('account.update');
+    Route::post('/account/addresses', [\App\Http\Controllers\AccountController::class, 'addressStore'])->name('address.store');
+    Route::post('/account/addresses/{address}/default', [\App\Http\Controllers\AccountController::class, 'addressDefault'])->name('address.default');
+    Route::post('/account/addresses/{address}/delete', [\App\Http\Controllers\AccountController::class, 'addressDelete'])->name('address.delete');
+    Route::post('/account/reorder/{number}', [\App\Http\Controllers\AccountController::class, 'reorder'])->name('reorder');
+    Route::post('/account/delete', [\App\Http\Controllers\AccountController::class, 'destroy'])->name('account.delete');
+});

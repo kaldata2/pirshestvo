@@ -5,6 +5,7 @@
 <section class="wrap page-head"><h1>{{ __('shop.checkout_title') }}</h1></section>
 <form method="post" action="{{ lr('checkout.store') }}" class="wrap two-col" id="checkout">@csrf
   <div class="steps-form">
+    @guest<p class="flash" style="margin:0">{{ __('shop.login_hint') }} <a href="{{ lr('login') }}">{{ __('shop.login') }}</a></p>@endguest
     @if ($errors->any())<div class="err-box">@foreach ($errors->all() as $e)<p>{{ $e }}</p>@endforeach</div>@endif
 
     <div class="card fstep">
@@ -19,10 +20,18 @@
         <div class="lbl">{{ __('shop.zone') }}</div>
         <div class="tiles tiles-3">
           @foreach ($zones as $z)
-            <label class="tile tile-sm"><input type="radio" name="zone" value="{{ $z->id }}" @checked((int) old('zone', $zones->first()?->id) === $z->id)><span>{{ $z->tr('name') }}<small>{{ money($z->fee_cents) }}@if ($z->free_from_cents) · 0 € > {{ money($z->free_from_cents) }}@endif</small></span></label>
+            <label class="tile tile-sm"><input type="radio" name="zone" value="{{ $z->id }}" @checked((int) old('zone', $addresses->firstWhere('is_default', true)?->delivery_zone_id ?? $zones->first()?->id) === $z->id)><span>{{ $z->tr('name') }}<small>{{ money($z->fee_cents) }}@if ($z->free_from_cents) · 0 € > {{ money($z->free_from_cents) }}@endif</small></span></label>
           @endforeach
         </div>
-        <label class="fld"><span>{{ __('shop.address') }}</span><input name="address" class="input" value="{{ old('address') }}" placeholder="{{ __('shop.address_ph') }}" autocomplete="street-address"></label>
+        @if ($addresses->isNotEmpty())
+        <div class="lbl">{{ __('shop.my_addresses') }}</div>
+        <div class="tiles tiles-2">
+          @foreach ($addresses as $a)
+            <label class="tile tile-sm"><input type="radio" name="saved" value="{{ $a->id }}" data-zone="{{ $a->delivery_zone_id }}" data-address="{{ $a->address }}" @checked($a->is_default && ! old('address'))><span>{{ $a->label ?: $a->address }}@if ($a->label)<small>{{ $a->address }}</small>@endif</span></label>
+          @endforeach
+        </div>
+        @endif
+        <label class="fld"><span>{{ __('shop.address') }}</span><input name="address" class="input" value="{{ old('address', $addresses->firstWhere('is_default', true)?->address) }}" placeholder="{{ __('shop.address_ph') }}" autocomplete="street-address"></label>
       </div>
       <div class="lbl">{{ __('shop.date') }}</div>
       <div class="dates">
@@ -42,19 +51,19 @@
     <div class="card fstep">
       <h2><span class="num">2</span>{{ __('shop.step_details') }}</h2>
       <div class="row2">
-        <label class="fld"><span>{{ __('shop.name') }}</span><input name="name" class="input" required value="{{ old('name') }}" autocomplete="name"></label>
-        <label class="fld"><span>{{ __('shop.phone') }}</span><input name="phone" class="input" required type="tel" value="{{ old('phone') }}" autocomplete="tel"></label>
+        <label class="fld"><span>{{ __('shop.name') }}</span><input name="name" class="input" required value="{{ old('name', $user?->name) }}" autocomplete="name"></label>
+        <label class="fld"><span>{{ __('shop.phone') }}</span><input name="phone" class="input" required type="tel" value="{{ old('phone', $user?->phone) }}" autocomplete="tel"></label>
       </div>
-      <label class="fld"><span>{{ __('shop.email') }}</span><input name="email" class="input" required type="email" value="{{ old('email') }}" autocomplete="email"></label>
+      <label class="fld"><span>{{ __('shop.email') }}</span><input name="email" class="input" required type="email" value="{{ old('email', $user?->email) }}" autocomplete="email"></label>
       <label class="check"><input type="checkbox" name="wants_invoice" value="1" id="inv" @checked(old('wants_invoice'))><span>{{ __('shop.want_invoice') }}</span></label>
       <div class="invoice" @if (! old('wants_invoice')) hidden @endif>
         <div class="row2">
-          <label class="fld"><span>{{ __('shop.company') }}</span><input name="invoice[company]" class="input" value="{{ old('invoice.company') }}"></label>
-          <label class="fld"><span>{{ __('shop.eik') }}</span><input name="invoice[eik]" class="input" value="{{ old('invoice.eik') }}"></label>
-          <label class="fld"><span>{{ __('shop.vat') }}</span><input name="invoice[vat]" class="input" value="{{ old('invoice.vat') }}"></label>
-          <label class="fld"><span>{{ __('shop.mol') }}</span><input name="invoice[mol]" class="input" value="{{ old('invoice.mol') }}"></label>
+          <label class="fld"><span>{{ __('shop.company') }}</span><input name="invoice[company]" class="input" value="{{ old('invoice.company', $user?->invoice['company'] ?? '') }}"></label>
+          <label class="fld"><span>{{ __('shop.eik') }}</span><input name="invoice[eik]" class="input" value="{{ old('invoice.eik', $user?->invoice['eik'] ?? '') }}"></label>
+          <label class="fld"><span>{{ __('shop.vat') }}</span><input name="invoice[vat]" class="input" value="{{ old('invoice.vat', $user?->invoice['vat'] ?? '') }}"></label>
+          <label class="fld"><span>{{ __('shop.mol') }}</span><input name="invoice[mol]" class="input" value="{{ old('invoice.mol', $user?->invoice['mol'] ?? '') }}"></label>
         </div>
-        <label class="fld"><span>{{ __('shop.company_address') }}</span><input name="invoice[address]" class="input" value="{{ old('invoice.address') }}"></label>
+        <label class="fld"><span>{{ __('shop.company_address') }}</span><input name="invoice[address]" class="input" value="{{ old('invoice.address', $user?->invoice['address'] ?? '') }}"></label>
       </div>
       <label class="fld"><span>{{ __('shop.notes') }}</span><textarea name="notes" class="input" rows="3" placeholder="{{ __('shop.notes_ph') }}">{{ old('notes') }}</textarea></label>
     </div>
@@ -66,8 +75,10 @@
           <label class="tile"><input type="radio" name="payment" value="{{ $m }}" @checked(old('payment', $methods[0]) === $m)><span>{{ __('shop.pay_'.$m) }}<small>{{ __('shop.pay_'.$m.'_text') }}</small></span></label>
         @endforeach
       </div>
+      @if ($depositFrom > 0)<p class="muted small">{{ __('shop.deposit_note', ['sum' => money($depositFrom), 'percent' => $depositPercent]) }}</p>@endif
       <label class="check"><input type="checkbox" name="newsletter" value="1" @checked(old('newsletter'))><span>{{ __('shop.subscribe_opt') }}</span></label>
       <label class="check"><input type="checkbox" name="terms" value="1" required><span>{{ __('shop.terms') }}</span></label>
+      @guest @include('theme::partials.bot') @endguest
     </div>
   </div>
 
@@ -85,6 +96,7 @@
 (function(){const f=document.getElementById('checkout');
   const sync=()=>{const pick=f.querySelector('[name=delivery_method]:checked')?.value==='pickup';f.querySelector('.only-delivery').hidden=pick;f.querySelector('[name=address]').required=!pick};
   f.querySelectorAll('[name=delivery_method]').forEach(r=>r.addEventListener('change',sync));sync();
+  f.querySelectorAll('[name=saved]').forEach(r=>r.addEventListener('change',()=>{f.querySelector('[name=address]').value=r.dataset.address;const z=f.querySelector('[name=zone][value="'+r.dataset.zone+'"]');if(z)z.checked=true}));
   document.getElementById('inv').addEventListener('change',e=>f.querySelector('.invoice').hidden=!e.target.checked);
   document.getElementById('more-dates').addEventListener('click',e=>{f.querySelector('.dates').classList.add('all');e.target.remove()});
 })();

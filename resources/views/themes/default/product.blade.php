@@ -2,7 +2,13 @@
 @section('title', $product->tr('name'))
 @section('description', $product->tr('short'))
 
+@section('og_type', 'product')
+@if ($product->imageUrl())@section('og_image', $product->imageUrl())@endif
+@php($crumbs = array_filter([[__('shop.home'), lr('home')], [__('shop.menu_title'), lr('menu')], $product->category ? [$product->category->tr('name'), lr('category', $product->category->slug)] : null, [$product->tr('name'), lr('product', $product->slug)]]))
+@section('schema'){!! \App\Support\Seo::product($product) !!}{!! \App\Support\Seo::breadcrumbs($crumbs) !!}@endsection
+
 @section('content')
+@include('theme::partials.crumbs')
 <section class="wrap pdp">
   <div class="pdp-gallery">
     @forelse ($product->images as $i => $img)

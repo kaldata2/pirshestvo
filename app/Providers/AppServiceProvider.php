@@ -21,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
         View::addNamespace('theme', array_filter($paths, 'is_dir'));
         View::share('theme', is_dir(resource_path("views/themes/$theme")) ? $theme : 'default');
 
-        View::composer('theme::layout', fn ($view) => $view->with('cartCount', Cart::count()));
+        View::composer('theme::layout', fn ($view) => $view->with('cartCount', Cart::count())
+            ->with('footerPages', rescue(fn () => \App\Models\Page::where('is_active', true)->where('in_footer', true)->orderBy('sort_order')->get(), collect(), false)));
     }
 }

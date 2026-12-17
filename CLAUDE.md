@@ -21,3 +21,14 @@
 - `.env` и MySQL базата (`urocico_pirsh`) се създават автоматично при първото качване.
 - Дизайн: вариант А "Изумрудено и злато" (тъмнозелено #0E1D18, злато #D8B26A, шрифтове Forum / Cormorant Garamond / Manrope).
 - Докато сайтът не е пуснат: `noindex` в шаблона и `Disallow: /` в robots.txt.
+
+## Магазин (от 17.12.2026)
+- Админ панел: Filament 5 на `/upravlenie` (config `site.admin_path`, не е /admin). Роли: admin (всичко), editor (без потребители, настройки и зони), customer. Администратор се създава с `php artisan admin:create` в терминала на cPanel.
+- Езици: `config/site.php` -> languages (bg, en, de, fr, ru, uk, tr) + `lang/<код>/shop.php`. Преводими полета са JSON, четат се с `$model->tr('name')`. Адреси: `lr('menu')`.
+- Суми: цели евроцентове, показват се само с `money()` / `Money::format()`.
+- Дизайни: `resources/views/themes/<име>` + `public/themes/<име>/site.css`, изгледите се викат с `theme::`. Избор в Настройки.
+- Настройки: `App\Filament\Pages\SettingsPage::groups()` - нов ред там = нова настройка; четат се със `setting('ключ')`, тайните със `Setting::secret()`.
+- Плащания: Stripe Checkout (`App\Support\Stripe`), webhook `/stripe/webhook`; капаро при плащане при доставка над сума (Настройки > Плащания).
+- Ботове: `Bots::check($request)` във всяка форма за гости + `@include('theme::partials.bot')` (Turnstile, капан, throttle).
+- Локално няма vendor (packagist е спрян в средата) - проверката е на хостинга: скрипт в `deploy/run` и логът.
+- Правилата на "БГ Сайт" са в `docs/02-bg-site-pravila.md` и важат за всяка промяна; състоянието по тях е в `docs/03-bg-site-sastoyanie.md`. Планът е в `docs/01-plan.md`.

@@ -3,6 +3,9 @@
 
 @section('content')
 @php($q = fn (array $change) => '?'.http_build_query(array_filter(array_merge(['diet' => $diets, 'sort' => $sort], $change))))
+@php($crumbs = array_filter([[__('shop.home'), lr('home')], [__('shop.menu_title'), lr('menu')], $category ? [$category->tr('name'), lr('category', $category->slug)] : null]))
+@section('schema'){!! \App\Support\Seo::breadcrumbs($crumbs) !!}@endsection
+@include('theme::partials.crumbs')
 <section class="wrap page-head">
   <h1>{{ $category ? $category->tr('name') : __('shop.menu_title') }}</h1>
   <p class="muted">{{ $category?->tr('description') ?: __('shop.menu_lead') }}</p>

@@ -1,5 +1,7 @@
 @extends('theme::layout')
 
+@section('schema'){!! \App\Support\Seo::organization() !!}@endsection
+
 @section('content')
 <section class="wrap hero">
   <div class="hero-text">

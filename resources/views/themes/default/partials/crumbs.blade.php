@@ -1,0 +1,1 @@
+<nav class="wrap crumbs" aria-label="breadcrumb">@foreach ($crumbs as $i => [$name, $url])@if (! $loop->last)<a href="{{ $url }}">{{ $name }}</a><span aria-hidden="true">/</span>@else<span aria-current="page">{{ $name }}</span>@endif @endforeach</nav>

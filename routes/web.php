@@ -6,6 +6,8 @@ use App\Support\Lang;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/robots.txt', RobotsController::class);
+Route::get('/sitemap.xml', [RobotsController::class, 'sitemap']);
+Route::get('/llms.txt', [RobotsController::class, 'llms']);
 
 // Всеки език получава същите страници: основният без префикс, другите с /en, /de...
 foreach (Lang::codes() as $code) {

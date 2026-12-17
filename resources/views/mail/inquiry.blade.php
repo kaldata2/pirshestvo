@@ -4,5 +4,5 @@
   Дата: {{ $inquiry->event_date?->format('d.m.Y') ?? '-' }} {{ $inquiry->event_time }}<br>Място: {{ $inquiry->venue ?? '-' }}</p>
   <p>{{ $inquiry->name }} {{ $inquiry->company ? '('.$inquiry->company.')' : '' }}<br>{{ $inquiry->phone }}, {{ $inquiry->email }}</p>
   <p>{{ $inquiry->message }}</p>
-  <p><a href="{{ url('/admin/event-inquiries/'.$inquiry->id.'/edit') }}">Отвори в админ панела</a></p>
+  <p><a href="{{ url('/'.config('site.admin_path').'/event-inquiries/'.$inquiry->id.'/edit') }}">Отвори в админ панела</a></p>
 </div>
