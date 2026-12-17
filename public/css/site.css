@@ -1,0 +1,95 @@
+:root{--bg:#0E1D18;--s1:#14281F;--s2:#1B3329;--line:#2A443A;--tx:#EFE6D2;--mu:#AEBAB1;--au:#D8B26A;--bt:#1A1408;--serif:'Cormorant Garamond',Georgia,serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--au)}a:hover{color:var(--tx)}
+h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0}
+p{margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+/* горна лента */
+.hdr{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(14,29,24,.96);backdrop-filter:blur(8px);z-index:10}
+.hdr-in{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:72px}
+.brand{color:var(--tx);display:inline-flex}
+.logo{width:189px;height:auto;display:block}
+.brand.small .logo{width:151px}
+.nav{display:flex;gap:28px;font-size:14px;font-weight:600}
+.nav a{color:var(--tx);text-decoration:none}.nav a:hover{color:var(--au)}
+.hdr-right{display:flex;align-items:center;gap:16px}
+.phone{font-size:14px;color:var(--mu)}
+.cart,.burger{position:relative;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;color:var(--tx)}
+.burger{display:none;border:0}
+.badge{position:absolute;top:-6px;right:-6px;background:var(--au);color:var(--bt);font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+/* първи екран */
+.hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px;align-items:center;padding-top:72px;padding-bottom:64px}
+.hero-text{display:flex;flex-direction:column;gap:24px}
+.eyebrow{font-size:12px;letter-spacing:4px;color:var(--au);font-weight:700}
+.hero h1{font-size:64px;line-height:1.05}
+.lead{font-size:17px;line-height:1.65;color:var(--mu);max-width:480px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid var(--au);cursor:pointer;font-family:inherit}
+.btn-gold{background:var(--au);color:var(--bt)}.btn-gold:hover{background:#E5C483;color:var(--bt)}
+.btn-line{background:transparent;color:var(--au)}.btn-line:hover{background:rgba(216,178,106,.1);color:var(--au)}
+.btn-sm{min-height:44px;padding:0 14px;font-size:13px;border-radius:8px}
+.perks{list-style:none;padding:6px 0 0;margin:0;display:flex;gap:22px;flex-wrap:wrap;font-size:13px;color:var(--mu)}
+.perks li{display:inline-flex;gap:8px;align-items:center}.perks svg{color:var(--au)}
+.photo{background:var(--s2);border:1px solid var(--line);color:var(--mu);display:flex;align-items:center;justify-content:center;font-size:13px;aspect-ratio:4/3}
+.hero-photo{aspect-ratio:4/5;border-radius:20px;font-size:14px}
+/* карти */
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.paths{padding-top:24px;padding-bottom:72px}
+.path{padding:28px;display:flex;flex-direction:column;gap:12px;text-decoration:none;transition:border-color .2s}
+.path:hover{border-color:var(--au)}
+.ico{width:48px;height:48px;border-radius:12px;border:1px solid var(--au);display:inline-flex;align-items:center;justify-content:center;color:var(--au)}
+.path h3{font-size:28px;font-weight:600;color:var(--tx)}
+.path p{font-size:15px;line-height:1.6;color:var(--mu)}
+.more{font-size:14px;font-weight:700;color:var(--au);text-decoration:none}
+.block{padding-bottom:72px;display:flex;flex-direction:column;gap:28px}
+.block-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.block h2{font-size:44px}
+.product{overflow:hidden;display:flex;flex-direction:column;border-radius:14px}
+.product .photo{border:0;border-bottom:1px solid var(--line)}
+.product-body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.product h3{font-size:22px;font-weight:600}
+.product p{font-size:13px;line-height:1.5;color:var(--mu)}
+.product-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:10px}
+.price{font-size:17px;font-weight:700;color:var(--au)}
+.muted{color:var(--mu);font-size:15px}
+/* калкулатор */
+.calc{background:var(--s1);border:1px solid var(--au);border-radius:20px;padding:40px;display:flex;flex-direction:column;gap:22px}
+.calc h2{font-size:40px;margin-bottom:8px}
+.calc-form{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.calc-form label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mu);flex:1 1 160px}
+.field{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:15px;color:var(--tx)}
+/* долна част */
+.ftr{border-top:1px solid var(--line)}
+.ftr-in{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;padding-top:40px;padding-bottom:40px;font-size:14px;color:var(--mu)}
+.ftr-col{display:flex;flex-direction:column;gap:8px}
+.ftr-col strong{color:var(--tx)}
+.ftr-col a{color:var(--mu);text-decoration:none}.ftr-col a:hover{color:var(--au)}
+/* таблет и телефон */
+@media (max-width:1024px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.nav{gap:18px}.phone{display:none}}
+@media (max-width:860px){
+ .wrap{padding:0 16px}
+ .nav{display:none}.burger{display:inline-flex}
+ .hdr-in{min-height:64px}.logo{width:150px}
+ .cart{border:0}
+ .hero{grid-template-columns:1fr;gap:28px;padding-top:24px;padding-bottom:36px}
+ .hero-photo{order:-1;aspect-ratio:4/3;border-radius:14px}
+ .hero h1{font-size:40px}
+ .lead{font-size:15px}
+ .btns .btn{flex:1 1 100%}
+ .grid3{grid-template-columns:1fr;gap:12px}
+ .paths{padding-top:0;padding-bottom:36px}
+ .path{padding:18px;display:grid;grid-template-columns:44px 1fr;column-gap:14px;row-gap:4px}
+ .path .ico{grid-row:span 3;width:44px;height:44px}
+ .path h3{font-size:22px}.path p{font-size:13px}
+ .block{padding-bottom:36px;gap:16px}.block h2{font-size:30px}
+ .grid4{gap:12px}
+ .product .photo{aspect-ratio:1/1}
+ .product-body{padding:10px 10px 12px}.product h3{font-size:17px}.product p{display:none}
+ .product-foot{flex-direction:column;align-items:stretch}.product-foot .btn{width:100%}
+ .calc{padding:20px;border-radius:16px}.calc h2{font-size:28px}
+ .calc-form{flex-direction:column;align-items:stretch}.calc-form label{flex:none}
+ .ftr-in{flex-direction:column;gap:20px}
+}

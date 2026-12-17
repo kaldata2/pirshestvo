@@ -1,4 +1,66 @@
 #!/bin/bash
-# Пуска се след всяко обновяване от GitHub. Тук ще дойдат composer install, миграции, кеш и т.н.
-cd "$HOME/pirshestvo.bg" || exit 1
-echo "after-pull: PHP $(php -r 'echo PHP_VERSION;')"
+# Пуска се след всяко обновяване от GitHub (от deploy/pull.sh).
+set -u
+APP="$HOME/pirshestvo.bg"
+cd "$APP" || exit 1
+PHP=php
+COMPOSER="$HOME/bin/composer"
+
+# 1) Composer (веднъж се сваля в ~/bin)
+if [ ! -x "$COMPOSER" ]; then
+  mkdir -p "$HOME/bin"
+  $PHP -r "copy('https://getcomposer.org/installer', '/tmp/cs-$USER.php');" && \
+  $PHP "/tmp/cs-$USER.php" --quiet --install-dir="$HOME/bin" --filename=composer && rm -f "/tmp/cs-$USER.php"
+fi
+
+# 2) Зависимости - само когато composer.json се е сменил или ги няма
+SUM=$(md5sum composer.json | cut -d' ' -f1)
+if [ ! -d vendor ] || [ "$(cat storage/.composer-sum 2>/dev/null)" != "$SUM" ]; then
+  echo "composer: инсталиране на зависимостите"
+  COMPOSER_MEMORY_LIMIT=-1 $PHP "$COMPOSER" update --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress 2>&1 | tail -n 5 && echo "$SUM" > storage/.composer-sum
+fi
+
+# 3) .env и база данни - само първия път
+if [ ! -f .env ]; then
+  echo "първа настройка: база данни и .env"
+  CP_USER="$USER"; DB="${CP_USER}_pirsh"; PASS="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 28)Q7x"
+  uapi Mysql create_database name="$DB" >/dev/null
+  uapi Mysql create_user name="$DB" password="$PASS" >/dev/null
+  uapi Mysql set_privileges_on_database user="$DB" database="$DB" privileges="ALL PRIVILEGES" >/dev/null
+  cat > .env <<ENV
+APP_NAME="Пиршество"
+APP_ENV=production
+APP_KEY=
+APP_DEBUG=false
+APP_URL=https://pirshestvo.bg
+APP_LOCALE=bg
+APP_FALLBACK_LOCALE=bg
+APP_TIMEZONE=Europe/Sofia
+
+LOG_CHANNEL=daily
+LOG_DAILY_DAYS=14
+LOG_LEVEL=warning
+
+DB_CONNECTION=mysql
+DB_HOST=localhost
+DB_PORT=3306
+DB_DATABASE=$DB
+DB_USERNAME=$DB
+DB_PASSWORD=$PASS
+
+SESSION_DRIVER=database
+SESSION_LIFETIME=120
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+FILESYSTEM_DISK=local
+MAIL_MAILER=log
+ENV
+  chmod 600 .env
+  $PHP artisan key:generate --force
+fi
+
+# 4) Laravel
+mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache
+$PHP artisan migrate --force 2>&1 | tail -n 3
+$PHP artisan optimize 2>&1 | tail -n 2
+echo "after-pull: готово, PHP $($PHP -r 'echo PHP_VERSION;')"
