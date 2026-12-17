@@ -220,4 +220,19 @@ class SiteTest extends TestCase
         $mail = (new \App\Notifications\ResetPasswordLink('abc'))->toMail($user);
         $this->assertStringContainsString('brand/mail-logo.png', (string) $mail->render());
     }
+
+    public function test_money_settings_are_entered_in_euro(): void
+    {
+        $u = User::create(['name' => 'A', 'email' => 'adm@example.com', 'password' => 'parola-12345']);
+        $u->forceFill(['role' => 'admin', 'app_authentication_secret' => 'JBSWY3DPEHPK3PXP'])->save();
+        $this->actingAs($u);
+        \Filament\Facades\Filament::setCurrentPanel('admin');
+        \Livewire\Livewire::test(\App\Filament\Pages\SettingsPage::class)
+            ->assertSet('data.pay__deposit_from_cents', 0)
+            ->set('data.pay__deposit_from_cents', '300')
+            ->set('data.shop__min_order_cents', '49,90')
+            ->call('save');
+        $this->assertSame(30000, (int) setting('pay.deposit_from_cents'));
+        $this->assertSame(4990, (int) setting('shop.min_order_cents'));
+    }
 }

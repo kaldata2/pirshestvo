@@ -14,6 +14,30 @@ class Stripe
         return new StripeClient((string) Setting::secret('pay.stripe_secret'));
     }
 
+    /**
+     * Създава в Stripe адреса за известия на този сайт и записва ключа му шифрован в настройките.
+     * Така ключът whsec_ не минава през човек. Стар адрес към същия URL се изтрива, защото
+     * Stripe дава ключа само при създаване. Връща номера на новия адрес.
+     */
+    public static function setupWebhook(): string
+    {
+        $url = url('/stripe/webhook');
+        $client = self::client();
+        foreach ($client->webhookEndpoints->all(['limit' => 100])->autoPagingIterator() as $endpoint) {
+            if ($endpoint->url === $url) {
+                $client->webhookEndpoints->delete($endpoint->id);
+            }
+        }
+        $endpoint = $client->webhookEndpoints->create([
+            'url' => $url,
+            'enabled_events' => ['checkout.session.completed'],
+            'description' => 'pirshestvo-bg',
+        ]);
+        Setting::put('pay.stripe_webhook', encrypt((string) $endpoint->secret));
+
+        return (string) $endpoint->id;
+    }
+
     public static function checkoutUrl(Order $order): string
     {
         $session = self::client()->checkout->sessions->create([

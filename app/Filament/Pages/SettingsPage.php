@@ -58,7 +58,7 @@ class SettingsPage extends Page
             ],
             'Поръчки и доставка' => [
                 'shop.enabled' => ['Онлайн поръчки', 'toggle', 'Изключено: продуктите се виждат, но количката е спряна.', true],
-                'shop.min_order_cents' => ['Минимална поръчка (центове)', 'number', 'Пример: 5000 = 50 €.', 5000],
+                'shop.min_order_cents' => ['Минимална поръчка', 'money', '', 5000],
                 'shop.lead_hours' => ['Поръчка поне толкова часа предварително', 'number', 'Важи, ако продуктът няма собствено време.', 24],
                 'shop.slots' => ['Часове за доставка', 'textarea', 'По един на ред, напр. 08:00-10:00.', "08:00-10:00\n10:00-12:00\n12:00-14:00\n14:00-16:00\n16:00-18:00\n18:00-20:00"],
                 'shop.closed_days' => ['Почивни дни (без доставка)', 'textarea', 'Дати по една на ред, напр. 25.12.2026.', ''],
@@ -70,12 +70,12 @@ class SettingsPage extends Page
                 'pay.stripe_webhook' => ['Stripe webhook ключ', 'secret', 'Започва с whsec_. Адрес за webhook: https://pirshestvo.bg/stripe/webhook', ''],
                 'pay.cash' => ['В брой при доставка', 'toggle', '', true],
                 'pay.bank' => ['Банков превод', 'toggle', 'За фирми и големи поръчки.', true],
-                'pay.deposit_from_cents' => ['Капаро за поръчки над (центове)', 'number', 'При плащане в брой при доставка. 0 = без капаро. Пример: 30000 = 300 €.', 0],
+                'pay.deposit_from_cents' => ['Капаро за поръчки над', 'money', 'При плащане в брой при доставка. 0 = без капаро.', 0],
                 'pay.deposit_percent' => ['Размер на капарото (%)', 'number', 'Каква част от сумата се плаща предварително - с карта, ако Stripe е включен, иначе по банков път.', 30],
                 'pay.iban' => ['IBAN', 'text', 'Показва се при избран банков превод.', ''],
             ],
             'Маркетинг' => [
-                'mkt.free_delivery_cents' => ['Безплатна доставка над (центове)', 'number', 'Важи за всички зони. 0 = изключено. Пример: 15000 = 150 €.', 15000],
+                'mkt.free_delivery_cents' => ['Безплатна доставка над', 'money', 'Важи за всички зони. 0 = изключено.', 15000],
                 'mkt.newsletter_discount' => ['Отстъпка за абонат на бюлетина (%)', 'number', 'Код за първа поръчка се дава след потвърждение на абонамента. 0 = без отстъпка и без обещание на сайта.', 0],
                 'mkt.announcement' => ['Лента с обявление най-горе', 'translated', 'Пример: Безплатна доставка над 150 €. Празно - лентата не се показва.', ''],
                 'mkt.upsell' => ['Предложения в количката', 'toggle', 'Показва "Добавете и..." с напитки и десерти.', true],
@@ -113,6 +113,9 @@ class SettingsPage extends Page
                 if ($def[1] === 'secret') {
                     $value = '';
                 }
+                if ($def[1] === 'money') {
+                    $value = round(((int) $value) / 100, 2);
+                }
                 data_set($data, self::field($key), $value);
             }
         }
@@ -135,6 +138,7 @@ class SettingsPage extends Page
                 $made = match ($type) {
                     'toggle' => [Toggle::make($name)],
                     'number' => [TextInput::make($name)->numeric()],
+                    'money' => [TextInput::make($name)->numeric()->minValue(0)->step(0.01)->suffix('€')],
                     'textarea' => [Textarea::make($name)->rows(4)->autosize()],
                     'secret' => [TextInput::make($name)->password()->revealable()->placeholder(Setting::get($key) ? 'Записан - оставете празно, за да не се сменя' : 'Не е въведен')],
                     'image' => [\Filament\Forms\Components\FileUpload::make($name)->image()->disk('public')->directory(\App\Filament\Support\Fields::datedDir('site'))->imageEditor()],
@@ -176,6 +180,10 @@ class SettingsPage extends Page
                     }
                     if ($def[1] === 'number') {
                         $value = (int) $value;
+                    }
+                    if ($def[1] === 'money') {
+                        // В полето е в евро, пази се в центове.
+                        $value = (int) round(((float) str_replace(',', '.', (string) $value)) * 100);
                     }
                     Setting::put($key, $value);
                 }

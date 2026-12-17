@@ -45,8 +45,11 @@ class CouponResource extends Resource
                 TextInput::make('code')->label('Код')->required()->unique(ignoreRecord: true)->default(fn () => Str::upper(Str::random(8)))
                     ->dehydrateStateUsing(fn ($state) => Str::upper(trim($state))),
                 Select::make('type')->label('Вид')->options(Labels::COUPON_TYPES)->required()->native(false)->live()->default('percent'),
-                TextInput::make('value')->label(fn ($get) => $get('type') === 'fixed' ? 'Отстъпка в центове' : 'Отстъпка')->numeric()
-                    ->suffix(fn ($get) => $get('type') === 'percent' ? '%' : 'цента')->hidden(fn ($get) => $get('type') === 'delivery'),
+                // При фиксирана отстъпка полето е в евро, а в базата се пази в центове.
+                TextInput::make('value')->label('Отстъпка')->inputMode('decimal')
+                    ->suffix(fn ($get) => $get('type') === 'fixed' ? '€' : '%')->hidden(fn ($get) => $get('type') === 'delivery')
+                    ->formatStateUsing(fn ($state, $record) => $record?->type === 'fixed' && $state !== null ? rtrim(rtrim(number_format($state / 100, 2, ',', ''), '0'), ',') : $state)
+                    ->dehydrateStateUsing(fn ($state, $get) => $get('type') === 'fixed' ? \App\Support\Money::toCents($state) : (int) $state),
                 Fields::money('min_order_cents', 'Минимална поръчка'),
                 TextInput::make('note')->label('Бележка (за вас)')->columnSpanFull(),
             ]),
