@@ -41,7 +41,8 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <link rel="preload" href="/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=1">
-<link rel="stylesheet" href="{{ asset('themes/'.$theme.'/site.css') }}?v={{ @filemtime(public_path('themes/'.$theme.'/site.css')) }}">
+@php($css = 'themes/'.$theme.'/site'.(@filemtime(public_path('themes/'.$theme.'/site.min.css')) >= @filemtime(public_path('themes/'.$theme.'/site.css')) ? '.min' : '').'.css')
+<link rel="stylesheet" href="{{ asset($css) }}?v={{ @filemtime(public_path($css)) }}">
 </head>
 <body>
 <a href="#main" class="skip">{{ __('shop.skip') }}</a>

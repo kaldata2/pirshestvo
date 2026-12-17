@@ -134,7 +134,7 @@ class SiteTest extends TestCase
         };
         $this->actingAs($mk('customer'))->get($path)->assertForbidden();
         $editor = $mk('editor');
-        foreach (['', '/products', '/products/create', '/categories', '/orders', '/event-inquiries', '/coupons', '/newsletter-subscribers', '/pages', '/messages', '/errors'] as $u) {
+        foreach (['', '/products', '/products/create', '/categories', '/orders', '/event-inquiries', '/coupons', '/newsletter-subscribers', '/pages', '/messages', '/errors', '/reviews', '/gallery', '/gallery/create', '/campaigns', '/campaigns/create', '/vouchers', '/vouchers/create'] as $u) {
             $this->actingAs($editor)->get($path.$u)->assertOk();
         }
         foreach (['/settings', '/users', '/delivery-zones'] as $u) {

@@ -24,3 +24,16 @@ Artisan::command('admin:create', function () {
     $user->save();
     $this->info('Готово. Вход: '.url('/'.config('site.admin_path')));
 })->purpose('Създава администратор за /admin');
+
+// По-малък CSS: прави site.min.css до всеки site.css (пуска се при всяко качване).
+Artisan::command('site:minify', function () {
+    foreach (glob(public_path('themes/*/site.css')) as $file) {
+        $css = (string) file_get_contents($file);
+        $css = preg_replace('#/\*.*?\*/#s', '', $css);
+        $css = preg_replace('/\s+/', ' ', $css);
+        $css = preg_replace('/\s*([{};:,>])\s*/', '$1', $css);
+        $css = str_replace(';}', '}', trim($css));
+        file_put_contents(substr($file, 0, -4).'.min.css', $css);
+        $this->info(basename(dirname($file)).': '.round(filesize($file) / 1024, 1).' KB -> '.round(strlen($css) / 1024, 1).' KB');
+    }
+})->purpose('Минифицира стиловете на темите');

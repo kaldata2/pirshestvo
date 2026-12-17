@@ -71,5 +71,6 @@ $PHP artisan migrate --force 2>&1 | tail -n 3
 $PHP artisan storage:link --force >/dev/null 2>&1
 $PHP artisan filament:assets >/dev/null 2>&1
 $PHP artisan optimize:clear >/dev/null 2>&1
+$PHP artisan site:minify 2>&1 | tail -n 2
 $PHP artisan optimize 2>&1 | tail -n 2
 echo "after-pull: готово, PHP $($PHP -r 'echo PHP_VERSION;')"
