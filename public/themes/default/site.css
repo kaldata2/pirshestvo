@@ -434,7 +434,7 @@ details.addr .addr-form{display:flex;flex-direction:column;gap:16px;padding:6px 
 .lightbox::backdrop{background:rgba(5,12,10,.92)}
 .lightbox img{position:absolute;inset:0;margin:auto;max-width:92vw;max-height:86vh;object-fit:contain;border-radius:8px}
 .lb-x,.lb-nav{position:absolute;background:rgba(14,29,24,.8);color:var(--tx);border:1px solid var(--line);border-radius:50%;width:48px;height:48px;font-size:28px;line-height:1;cursor:pointer}
-.lb-x{top:16px;right:16px}.lb-nav{top:50%;transform:translateY(-50%)}.lb-nav.prev{left:16px}.lb-nav.next{right:16px}
+.lb-x{top:16px;right:16px}.lb-count{position:absolute;top:26px;left:50%;transform:translateX(-50%);color:var(--tx);font-size:14px;background:rgba(14,29,24,.8);padding:4px 12px;border-radius:999px}.lightbox img{user-select:none;-webkit-user-drag:none}.lb-nav{top:50%;transform:translateY(-50%)}.lb-nav.prev{left:16px}.lb-nav.next{right:16px}
 .center{text-align:center}.block.center{display:flex;flex-direction:column;align-items:center;gap:18px}
 /* Ваучер */
 .amounts{border:0;padding:0;margin:0;display:grid;gap:10px}.amounts legend{font-size:13px;color:var(--mu);font-weight:600;margin-bottom:8px}
