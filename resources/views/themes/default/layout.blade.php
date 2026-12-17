@@ -9,7 +9,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 @php($brandName = app()->getLocale() === 'bg' ? config('site.brand') : 'Pirshestvo')
 @php($pageTitle = trim(View::hasSection('meta_title') ? View::getSection('meta_title') : (View::hasSection('title') ? View::getSection('title') : '')))
-@php($fullTitle = $pageTitle !== '' ? html_entity_decode($pageTitle, ENT_QUOTES).' - '.$brandName : __('shop.meta_title'))
+{{-- Дълго заглавие остава без името на марката, за да не го реже Google. --}}
+@php($pageTitle = \Illuminate\Support\Str::limit(html_entity_decode($pageTitle, ENT_QUOTES), 70, '...'))
+@php($fullTitle = $pageTitle === '' ? __('shop.meta_title') : (mb_strlen($pageTitle) > 58 ? $pageTitle : $pageTitle.' - '.$brandName))
 @php($metaDesc = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode(View::hasSection('description') ? View::getSection('description') : __('shop.meta_desc'), ENT_QUOTES)))), 158, '...'))
 <title>{{ $fullTitle }}</title>
 <meta name="description" content="{{ $metaDesc }}">
