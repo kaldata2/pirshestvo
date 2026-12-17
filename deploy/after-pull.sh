@@ -3,7 +3,9 @@
 set -u
 APP="$HOME/pirshestvo.bg"
 cd "$APP" || exit 1
-PHP=php
+# В cron "php" е php-cgi, затова ползваме CLI на PHP 8.5 директно
+PHP=/opt/alt/php85/usr/bin/php
+[ -x "$PHP" ] || PHP=/usr/local/bin/php
 COMPOSER="$HOME/bin/composer"
 
 # 1) Composer (веднъж се сваля в ~/bin)
@@ -56,8 +58,8 @@ FILESYSTEM_DISK=local
 MAIL_MAILER=log
 ENV
   chmod 600 .env
-  $PHP artisan key:generate --force
 fi
+grep -q '^APP_KEY=$' .env && $PHP artisan key:generate --force
 
 # 4) Laravel
 mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache
