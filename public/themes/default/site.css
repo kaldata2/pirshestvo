@@ -248,7 +248,7 @@ textarea.input{resize:vertical}
 .crumbs{font-size:13px;color:var(--mu);padding-top:20px;display:flex;gap:8px;flex-wrap:wrap}
 .crumbs a{color:var(--mu);text-decoration:none}.crumbs a:hover{color:var(--au)}
 .crumbs+.page-head{padding-top:16px}.crumbs+.pdp{padding-top:20px}
-.legal{font-size:12px;color:var(--mu);padding-bottom:28px;line-height:1.6}
+.legal{font-size:12px;color:var(--mu);padding-bottom:28px;line-height:1.6;text-align:center}
 .auth{max-width:520px;padding-top:48px;padding-bottom:72px;display:flex;flex-direction:column;gap:20px}
 .auth h1{font-size:44px}
 .auth-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
