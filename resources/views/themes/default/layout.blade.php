@@ -56,7 +56,7 @@
   <div class="wrap hdr-in">
     <button type="button" class="burger" aria-label="{{ __('shop.open_menu') }}" data-open="drawer">@include('theme::partials.icon', ['name' => 'menu'])</button>
     <a href="{{ lr('home') }}" class="brand" aria-label="{{ config('site.brand') }}">@include('partials.logo')</a>
-    <nav class="nav" aria-label="{{ __('shop.open_menu') }}">
+    <nav class="nav" aria-label="{{ __('extra.nav_main') }}">
       {{-- Вариант А (одобрен 18.12.2026): две падащи менюта, горе само 4 думи. --}}
       <div class="dd nav-dd">
         <button type="button" data-dd aria-haspopup="true" @class(['on' => request()->routeIs('*.menu', '*.category', '*.product', '*.packages', '*.package', '*.voucher*')])>{{ __('shop.nav_menu') }}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -173,7 +173,7 @@
 <script>
 (function(){
   // Падащо меню за език
-  document.querySelectorAll('[data-dd]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();b.parentNode.classList.toggle('open')}));
+  document.querySelectorAll('[data-dd]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const d=b.parentNode;document.querySelectorAll('.dd.open').forEach(o=>{if(o!==d)o.classList.remove('open')});d.classList.toggle('open');b.setAttribute('aria-expanded',d.classList.contains('open'))}));
   document.addEventListener('click',()=>document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open')));
   // Странично меню на телефон
   document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{const d=document.getElementById(b.dataset.open);d.hidden=false;document.body.style.overflow='hidden'}));

@@ -66,6 +66,7 @@ return [
 
     // Готови менюта, зони за доставка, профил
     'nav_all_products' => 'Tous les produits',
+    'nav_main' => 'Menu principal',
     'nav_about' => 'À propos',
     'per_person' => ':sum par personne',
     'persons' => '{1} :n personne|[2,*] :n personnes',
