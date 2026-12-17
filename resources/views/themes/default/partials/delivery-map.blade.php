@@ -1,7 +1,7 @@
-{{-- Карта на зоните: кухнята и кръговете. Leaflet е при нас, плочките са от CARTO (OpenStreetMap). --}}
+{{-- Карта на зоните: кухнята и кръговете. Leaflet е при нас, плочките са от OpenStreetMap (в тъмната тема се обръщат с филтър). --}}
 @if ($map)
 <div class="dz-map" data-dz-map='@json($map)' role="img" aria-label="{{ __('extra.dz_map_label') }}"></div>
-<p class="muted small dz-credit">© <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap</a> · © <a href="https://carto.com/attributions" rel="noopener" target="_blank">CARTO</a></p>
+<p class="muted small dz-credit">© <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap</a></p>
 @once
 @push('scripts')
 <script>
@@ -9,7 +9,7 @@ window.pirMap=(function(){let ready=null;const load=()=>ready||(ready=new Promis
   const maps=[];
   function draw(el){const d=JSON.parse(el.dataset.dzMap);const light=document.documentElement.dataset.theme==='light';
     const m=L.map(el,{scrollWheelZoom:false,attributionControl:false}).setView(d.center,11);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/'+(light?'light_all':'dark_all')+'/{z}/{x}/{y}{r}.png',{maxZoom:18,subdomains:'abcd'}).addTo(m);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:light?'':'dz-dark'}).addTo(m);
     const gold='#D8B26A';let biggest=null;
     d.zones.forEach((z,i)=>{const c=L.circle(d.center,{radius:z.km*1000,color:gold,weight:1.5,opacity:.9,fillColor:gold,fillOpacity:.06+i*.04}).addTo(m).bindTooltip(z.name+' · '+z.fee,{sticky:true});if(!biggest)biggest=c});
     L.circleMarker(d.center,{radius:7,color:'#0E1D18',weight:2,fillColor:gold,fillOpacity:1}).addTo(m).bindTooltip(@json(__('extra.dz_kitchen')));
