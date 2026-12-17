@@ -24,6 +24,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => lr('account'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Всяка истинска грешка (без 404, невалидни форми и т.н.) влиза в дневника в админ панела.
+        $exceptions->report(function (\Throwable $e) {
+            \App\Models\ErrorLog::record($e);
+        });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api', 'api/*') || $request->expectsJson(),
         );
