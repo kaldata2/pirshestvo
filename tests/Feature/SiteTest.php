@@ -177,6 +177,15 @@ class SiteTest extends TestCase
         $this->assertCount(6, $t['name']);
     }
 
+    public function test_text_settings_are_read_back(): void
+    {
+        Setting::put('contact.phone', '0885 306 090');
+        Setting::put('shop.min_order_cents', 7000);
+        $this->assertSame('0885 306 090', setting('contact.phone'));
+        $this->assertSame(7000, setting('shop.min_order_cents'));
+        $this->get('/')->assertSee('0885 306 090');
+    }
+
     public function test_errors_are_logged(): void
     {
         foreach ([1, 2] as $i) {

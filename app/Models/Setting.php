@@ -14,7 +14,7 @@ class Setting extends Model
     /** Стойност на настройка (с кеш). */
     public static function get(string $key, mixed $default = null): mixed
     {
-        $all = Cache::rememberForever('settings:all', fn () => static::query()->pluck('value', 'key')->map(fn ($v) => is_string($v) ? json_decode($v, true) : $v)->all());
+        $all = Cache::rememberForever('settings:all', fn () => static::query()->get(['key', 'value'])->mapWithKeys(fn (self $row) => [$row->key => $row->value])->all());
 
         return array_key_exists($key, $all) && $all[$key] !== null && $all[$key] !== '' ? $all[$key] : $default;
     }
