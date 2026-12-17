@@ -32,3 +32,7 @@
 - Ботове: `Bots::check($request)` във всяка форма за гости + `@include('theme::partials.bot')` (Turnstile, капан, throttle).
 - Локално няма vendor (packagist е спрян в средата) - проверката е на хостинга: скрипт в `deploy/run` и логът.
 - Правилата на "БГ Сайт" са в `docs/02-bg-site-pravila.md` и важат за всяка промяна; състоянието по тях е в `docs/03-bg-site-sastoyanie.md`. Планът е в `docs/01-plan.md`.
+- Изкуствен интелект (както в eMenu): `App\Support\Ai` (текст с Claude, снимки с OpenAI), `ProductAi` (описание, състав, алергени, превод), `Jobs\EnhanceProductPhoto` (оригиналът се пази в `product_images.original_path`). Бутоните са под полетата във формата на продукта. Опашката върви от cron-а в `deploy/pull.sh`.
+- Тестове: `tests/Feature/SiteTest.php`, пускат се в GitHub Actions при всеки push (`.github/workflows/tests.yml`); резултатът се гледа с `gh api repos/kaldata2/pirshestvo/actions/runs`. Push в `main` качва на живо веднага - преди тестовете.
+- Вход в панела: двуфакторен вход е задължителен; "Запомни това устройство" е в `App\Support\TrustedDevices` и `App\Filament\Pages\Auth\Login`.
+- Преводимо поле в колона на таблица: `->state(fn ($record) => $record->tr('name', 'bg'))`, не `formatStateUsing`. В closure на Filament параметрите са с точните имена (`$query`, `$record`, `$state`, `$get`, `$set`).
