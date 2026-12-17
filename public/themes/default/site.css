@@ -272,8 +272,8 @@ textarea.input{resize:vertical}
 .pkg-photo img,.pkg-photo .photo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;display:flex}
 .pkg-intro{display:flex;flex-direction:column;gap:14px}.pkg-intro .eyebrow{text-decoration:none}.pkg-intro h1{font-size:48px;line-height:1.05}.pkg-intro .muted{margin:0}
 .pkg-persons{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.pkg-persons .qty input{width:72px;font-size:20px;font-weight:700}
-.pkg-slot{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0 0;display:flex;flex-direction:column;gap:12px;min-width:0}
-.pkg-slot legend{display:flex;flex-direction:column;gap:2px;padding:0;margin-bottom:4px;font-size:17px}
+.pkg-slot{border:0;border-top:1px solid var(--line);margin:4px 0 0;padding:20px 0 0;display:flex;flex-direction:column;gap:12px;min-width:0}
+.pkg-slot legend{float:left;width:100%;display:flex;flex-direction:column;gap:2px;padding:0;margin-bottom:4px;font-size:17px}.pkg-slot legend+*{clear:both}
 .pkg-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .pkg-opt{position:relative;cursor:pointer}.pkg-opt input{position:absolute;opacity:0;pointer-events:none}
 .pkg-opt-in{display:grid;grid-template-columns:56px minmax(0,1fr) 22px;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);height:100%}
