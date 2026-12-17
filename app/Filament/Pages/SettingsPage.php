@@ -67,7 +67,7 @@ class SettingsPage extends Page
             'Плащания' => [
                 'pay.card' => ['Плащане с карта (Stripe)', 'toggle', 'Нужни са ключовете от Stripe по-долу.', false],
                 'pay.stripe_public' => ['Stripe публичен ключ', 'text', 'Започва с pk_live_ или pk_test_.', ''],
-                'pay.stripe_secret' => ['Stripe таен ключ', 'secret', 'Започва с sk_live_ или sk_test_. Не се показва след запис.', ''],
+                'pay.stripe_secret' => ['Stripe таен ключ', 'secret', 'Започва с rk_live_ или sk_live_ (sk_test_ за проби). Не се показва след запис.', ''],
                 'pay.stripe_webhook' => ['Stripe webhook ключ', 'secret', 'Започва с whsec_. Адрес за webhook: https://pirshestvo.bg/stripe/webhook', ''],
                 'pay.cash' => ['В брой при доставка', 'toggle', '', true],
                 'pay.bank' => ['Банков превод', 'toggle', 'За фирми и големи поръчки.', true],
