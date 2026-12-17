@@ -20,8 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         // Нелогнат клиент отива на входа на своя език; логнат - в профила си.
-        $middleware->redirectGuestsTo(fn () => lr('login'));
-        $middleware->redirectUsersTo(fn () => lr('account'));
+        $middleware->redirectGuestsTo(fn () => lr('login', [], \App\Support\Lang::fromRequest()));
+        $middleware->redirectUsersTo(fn () => lr('account', [], \App\Support\Lang::fromRequest()));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Всяка истинска грешка (без 404, невалидни форми и т.н.) влиза в дневника в админ панела.

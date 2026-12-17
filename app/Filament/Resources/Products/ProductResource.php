@@ -95,12 +95,12 @@ class ProductResource extends Resource
     {
         return $table
             ->defaultSort('sort_order')
-            ->modifyQueryUsing(fn ($q) => $q->with(['images', 'category']))
+            ->modifyQueryUsing(fn ($query) => $query->with(['images', 'category']))
             ->columns([
                 ImageColumn::make('images.path')->label('')->disk('public')->limit(1)->square()->imageSize(48),
                 TextColumn::make('name')->label('Продукт')->formatStateUsing(fn ($record) => $record->tr('name', 'bg'))
                     ->description(fn ($record) => $record->category?->tr('name', 'bg'))
-                    ->searchable(query: fn ($q, $search) => $q->where('name->bg', 'like', "%$search%")),
+                    ->searchable(query: fn ($query, $search) => $query->where('name->bg', 'like', "%$search%")),
                 TextColumn::make('price_cents')->label('Цена')->sortable()
                     ->formatStateUsing(fn ($record) => Money::format($record->price_cents, 'bg'))
                     ->description(fn ($record) => $record->isOnSale() ? 'беше '.Money::format($record->compare_at_cents, 'bg') : null),

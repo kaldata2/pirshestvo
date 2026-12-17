@@ -114,6 +114,7 @@ class SiteTest extends TestCase
     public function test_guest_cannot_open_account_and_role_cannot_be_forged(): void
     {
         $this->get('/account')->assertRedirect('/login');
+        $this->get('/de/account')->assertRedirect('/de/login');
         $this->post('/register', ['name' => 'X', 'email' => 'x@example.com', 'phone' => '1', 'password' => 'parola-12345', 'password_confirmation' => 'parola-12345', 'terms' => 1, 'role' => 'admin']);
         $this->assertSame('customer', User::where('email', 'x@example.com')->value('role'));
     }
@@ -144,8 +145,10 @@ class SiteTest extends TestCase
 
     public function test_errors_are_logged(): void
     {
-        \App\Models\ErrorLog::record(new \RuntimeException('проба'));
-        \App\Models\ErrorLog::record(new \RuntimeException('проба'));
+        foreach ([1, 2] as $i) {
+            \App\Models\ErrorLog::record(new \RuntimeException('проба'));
+        }
+        $this->assertSame(2, \App\Models\ErrorLog::first()->count);
         $this->assertDatabaseCount('error_logs', 1);
     }
 

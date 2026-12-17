@@ -26,6 +26,14 @@ class Lang
         return ($code ?? app()->getLocale()) === self::default();
     }
 
+    /** Езикът според адреса (/en/...), когато middleware-ът за език още не е минал. */
+    public static function fromRequest(): string
+    {
+        $first = request()->segment(1);
+
+        return in_array($first, self::codes(), true) ? $first : self::default();
+    }
+
     /** Адрес на същата страница на друг език. */
     public static function switchUrl(string $code): string
     {
