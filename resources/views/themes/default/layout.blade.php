@@ -52,7 +52,7 @@
 <header class="hdr">
   <div class="wrap hdr-in">
     <button type="button" class="burger" aria-label="{{ __('shop.open_menu') }}" data-open="drawer">@include('theme::partials.icon', ['name' => 'menu'])</button>
-    <a href="{{ lr('home') }}" class="brand" aria-label="{{ config('site.brand') }}">@include('partials.logo', ['tag' => false])</a>
+    <a href="{{ lr('home') }}" class="brand" aria-label="{{ config('site.brand') }}">@include('partials.logo')</a>
     <nav class="nav">
       <a href="{{ lr('menu') }}" @class(['on' => request()->routeIs('*.menu', '*.category', '*.product')])>{{ __('shop.nav_menu') }}</a>
       <a href="{{ lr('events') }}" @class(['on' => request()->routeIs('*.events')])>{{ __('shop.nav_events') }}</a>

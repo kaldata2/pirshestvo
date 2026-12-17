@@ -23,7 +23,7 @@ def outline(font, text, x, y, size, ls, anchor='start'):
     return ' '.join(p for p in d if p)
 
 word = outline(forum, 'ПИР', 65.4, 34.5, 30, 2.4, 'end') + ' ' + outline(forum, 'ЕСТВО', 90, 34.5, 30, 2.4)
-tag = outline(manrope, 'КЕТЪРИНГ', 8, 48.6, 6, 4.46) + ' ' + outline(manrope, 'ЗА СЪБИТИЯ', 84.5, 48.6, 6, 6.63)
+tag = outline(manrope, 'КЕТЪРИНГ', 8.78, 48.6, 6, 4.5) + ' ' + outline(manrope, 'ЗА СЪБИТИЯ', 82.79, 48.6, 6, 7.1)
 fork = ('<path d="M69 13.5V27.1M76.5 13.5V27.1M84 13.5V27.1" fill="none" stroke="{g}" stroke-width="1.95" stroke-linecap="round"/>'
         '<path d="M69 27.1Q69 34.5 76.5 34.5Q84 34.5 84 27.1" fill="none" stroke="{g}" stroke-width="1.95"/>'
         '<path d="M76.5 34.5V52.5" fill="none" stroke="{g}" stroke-width="3.12" stroke-linecap="round"/>')

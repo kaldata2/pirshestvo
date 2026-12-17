@@ -265,7 +265,7 @@ textarea.input{resize:vertical}
 @media (max-width:860px){
  .wrap{padding:0 16px}
  .nav{display:none}.burger{display:inline-flex}
- .hdr-in{min-height:64px}.logo{width:150px}.logo-tag{display:none}
+ .hdr-in{min-height:64px}.logo{width:150px}
  .cart{border:0}.cart.acc{display:none}
  .hero{grid-template-columns:1fr;gap:28px;padding-top:24px;padding-bottom:36px}
  .hero-photo{order:-1;aspect-ratio:4/3;border-radius:14px}
