@@ -1,0 +1,70 @@
+@extends('theme::layout')
+@section('title', $category ? $category->tr('name') : __('shop.menu_title'))
+
+@section('content')
+@php($q = fn (array $change) => '?'.http_build_query(array_filter(array_merge(['diet' => $diets, 'sort' => $sort], $change))))
+<section class="wrap page-head">
+  <h1>{{ $category ? $category->tr('name') : __('shop.menu_title') }}</h1>
+  <p class="muted">{{ $category?->tr('description') ?: __('shop.menu_lead') }}</p>
+</section>
+
+<section class="wrap shop">
+  <div class="cats">
+    <a href="{{ lr('menu') }}{{ $q([]) }}" @class(['chip', 'on' => ! $category])>{{ __('shop.all') }}</a>
+    @foreach ($categories as $c)
+      <a href="{{ lr('category', $c->slug) }}{{ $q([]) }}" @class(['chip', 'on' => $category?->id === $c->id])>{{ $c->tr('name') }}</a>
+    @endforeach
+  </div>
+
+  <div class="toolbar">
+    <button type="button" class="btn btn-line btn-sm only-phone" data-open="filters">@include('theme::partials.icon', ['name' => 'leaf', 'size' => 16]){{ __('shop.filters') }}@if (count($diets)) ({{ count($diets) }})@endif</button>
+    <div class="diet-chips only-desktop">
+      @foreach (config('site.diets') as $d)
+        @php($on = in_array($d, $diets, true))
+        <a href="{{ $q(['diet' => $on ? array_values(array_diff($diets, [$d])) : [...$diets, $d]]) }}" @class(['chip', 'chip-sm', 'on' => $on])>{{ __('shop.diets.'.$d) }}</a>
+      @endforeach
+    </div>
+    <div class="dd dd-right">
+      <button type="button" class="btn btn-line btn-sm" data-dd>{{ __('shop.sort') }}: {{ __('shop.sort_'.($sort ?? 'default')) }}</button>
+      <div class="dd-menu">
+        @foreach (['default' => null, 'price_asc' => 'price_asc', 'price_desc' => 'price_desc', 'new' => 'new'] as $label => $val)
+          <a href="{{ $q(['sort' => $val]) }}" @class(['on' => $sort === $val])>{{ __('shop.sort_'.$label) }}</a>
+        @endforeach
+      </div>
+    </div>
+  </div>
+
+  @if ($products->isEmpty())
+    <p class="empty">{{ __('shop.no_products') }}</p>
+  @else
+    <div class="grid4">@foreach ($products as $product)@include('theme::partials.product-card')@endforeach</div>
+  @endif
+</section>
+
+{{-- Филтри на телефон: цял екран, всеки избор важи веднага, екранът остава отворен. --}}
+<div class="sheet" id="filters" hidden>
+  <div class="sheet-in">
+    <div class="drawer-top"><strong>{{ __('shop.filters') }}</strong><button type="button" class="icon-btn" data-close="filters" aria-label="{{ __('shop.close') }}">×</button></div>
+    <div class="sheet-list">
+      @foreach (config('site.diets') as $d)
+        <label class="check"><input type="checkbox" value="{{ $d }}" data-diet @checked(in_array($d, $diets, true))><span>{{ __('shop.diets.'.$d) }}</span></label>
+      @endforeach
+    </div>
+    <div class="sheet-foot"><a href="{{ $q(['diet' => []]) }}" class="btn btn-line">{{ __('shop.clear_filters') }}</a><button type="button" class="btn btn-gold" data-close="filters" id="filters-count">{{ __('shop.show_results', ['count' => $products->count()]) }}</button></div>
+  </div>
+</div>
+@push('scripts')
+<script>
+document.querySelectorAll('[data-diet]').forEach(c=>c.addEventListener('change',async()=>{
+  const u=new URL(location.href);u.searchParams.delete('diet[]');u.searchParams.delete('diet[0]');
+  [...u.searchParams.keys()].filter(k=>k.startsWith('diet')).forEach(k=>u.searchParams.delete(k));
+  document.querySelectorAll('[data-diet]:checked').forEach(x=>u.searchParams.append('diet[]',x.value));
+  const html=await (await fetch(u)).text();const doc=new DOMParser().parseFromString(html,'text/html');
+  const g=document.querySelector('.shop'),n=doc.querySelector('.shop');if(g&&n){g.innerHTML=n.innerHTML}
+  const fc=doc.getElementById('filters-count');if(fc)document.getElementById('filters-count').textContent=fc.textContent;
+  history.replaceState(null,'',u);
+  document.querySelectorAll('.shop [data-open]').forEach(b=>b.addEventListener('click',()=>{document.getElementById(b.dataset.open).hidden=false}));
+}));
+</script>
+@endpush
+@endsection

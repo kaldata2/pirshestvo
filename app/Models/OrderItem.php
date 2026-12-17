@@ -9,6 +9,11 @@ class OrderItem extends Model
 {
     protected $guarded = ['id'];
 
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
+    }
+
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);

@@ -34,4 +34,16 @@ return [
     'allergens' => ['gluten', 'crustaceans', 'eggs', 'fish', 'peanuts', 'soy', 'milk', 'nuts', 'celery', 'mustard', 'sesame', 'sulphites', 'lupin', 'molluscs'],
 
     'diets' => ['vegetarian', 'vegan', 'gluten_free', 'lactose_free', 'spicy'],
+
+    // Калкулатор за събития: ориентировъчна цена на човек (в центове) по вид обслужване и добавки.
+    'calculator' => [
+        'styles' => ['finger' => 1800, 'cocktail' => 2500, 'buffet' => 3200, 'banquet' => 4500, 'coffee' => 900, 'boxes' => 1400],
+        'extras' => [
+            'drinks' => ['per_guest' => 800],
+            'staff' => ['per_guests' => 25, 'price' => 9000],   // по един сервитьор на 25 гости
+            'equipment' => ['per_guest' => 300],                 // покривки, съдове, маси
+            'decor' => ['fixed' => 15000],
+        ],
+        'min_guests' => 10,
+    ],
 ];

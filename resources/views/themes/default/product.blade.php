@@ -1,0 +1,45 @@
+@extends('theme::layout')
+@section('title', $product->tr('name'))
+@section('description', $product->tr('short'))
+
+@section('content')
+<section class="wrap pdp">
+  <div class="pdp-gallery">
+    @forelse ($product->images as $i => $img)
+      <img src="{{ asset('storage/'.$img->path) }}" alt="{{ $product->tr('name') }}" @class(['main' => $i === 0]) @if ($i) loading="lazy" @endif>
+    @empty
+      <span class="photo">{{ config('site.brand') }}</span>
+    @endforelse
+  </div>
+  <div class="pdp-info">
+    @if ($product->category)<a class="eyebrow" href="{{ lr('category', $product->category->slug) }}">{{ $product->category->tr('name') }}</a>@endif
+    <h1>{{ $product->tr('name') }}</h1>
+    <div class="meta">
+      @if ($product->servesText())<span>{{ $product->servesText() }}</span>@endif
+      @if ($product->pieces)<span>{{ __('shop.pieces', ['count' => $product->pieces]) }}</span>@endif
+      @if ($product->weight_g)<span>{{ __('shop.weight', ['grams' => $product->weight_g]) }}</span>@endif
+      @foreach ((array) $product->diets as $d)<span class="diet">{{ __('shop.diets.'.$d) }}</span>@endforeach
+    </div>
+    <div class="pdp-price">{{ $product->price() }} @if ($old = $product->oldPrice())<s>{{ $old }}</s><span class="tag tag-sale">{{ __('shop.sale') }}</span>@endif</div>
+    @if ($d = $product->tr('description'))<p class="lead">{{ $d }}</p>@endif
+    <form method="post" action="{{ lr('cart.add') }}" class="pdp-buy" data-add>@csrf
+      <input type="hidden" name="product" value="{{ $product->id }}">
+      <div class="qty"><button type="button" data-step="-1" aria-label="-">−</button><input type="number" name="qty" value="{{ $product->min_qty }}" min="{{ $product->min_qty }}" max="999" aria-label="{{ __('shop.qty') }}"><button type="button" data-step="1" aria-label="+">+</button></div>
+      <button class="btn btn-gold">@include('theme::partials.icon', ['name' => 'cart', 'size' => 18]){{ __('shop.add_to_cart') }}</button>
+    </form>
+    <ul class="pdp-notes">
+      <li>@include('theme::partials.icon', ['name' => 'truck', 'size' => 16]){{ __('shop.order_ahead', ['hours' => $product->lead_hours]) }}</li>
+      @if ($product->min_qty > 1)<li>@include('theme::partials.icon', ['name' => 'plate', 'size' => 16]){{ __('shop.min_qty', ['qty' => $product->min_qty]) }}</li>@endif
+    </ul>
+    @if ($ing = $product->tr('ingredients'))<div class="pdp-sec"><h3>{{ __('shop.ingredients') }}</h3><p class="muted">{{ $ing }}</p></div>@endif
+    <div class="pdp-sec"><h3>{{ __('shop.allergens') }}</h3>
+      <p class="muted">{{ $product->allergens ? collect($product->allergens)->map(fn ($a) => __('shop.allergen_names.'.$a))->implode(', ') : __('shop.no_allergens') }}</p></div>
+  </div>
+</section>
+@if ($related->isNotEmpty())
+<section class="wrap block"><h2>{{ __('shop.related') }}</h2><div class="grid4">@foreach ($related as $product)@include('theme::partials.product-card')@endforeach</div></section>
+@endif
+@push('scripts')
+<script>document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{const i=b.parentNode.querySelector('input');i.value=Math.max(+i.min,(+i.value||0)+(+b.dataset.step))}))</script>
+@endpush
+@endsection

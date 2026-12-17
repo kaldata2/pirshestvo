@@ -1,0 +1,21 @@
+@extends('theme::layout')
+@section('title', __('shop.done_title'))
+
+@section('content')
+<section class="wrap narrow done">
+  <span class="ico big">@include('theme::partials.icon', ['name' => 'glass'])</span>
+  <h1>{{ __('shop.done_title') }}</h1>
+  <p class="lead">{{ __('shop.done_text', ['number' => $order->number, 'email' => $order->email]) }}</p>
+  <p>{{ __('shop.done_when', ['date' => $order->delivery_date->format('d.m.Y'), 'slot' => $order->delivery_slot]) }}</p>
+  @if ($order->payment_method === 'card')
+    <p class="{{ $order->payment_status === 'paid' ? 'good' : 'err' }}">{{ $order->payment_status === 'paid' ? __('shop.done_paid') : __('shop.done_unpaid') }}</p>
+  @elseif ($order->payment_method === 'bank')
+    <p class="card pad">{{ __('shop.done_bank', ['number' => $order->number, 'iban' => setting('pay.iban', '-')]) }}</p>
+  @endif
+  <div class="card pad">
+    @foreach ($order->items as $i)<div class="sum-line"><span>{{ $i->qty }} × {{ $i->product?->tr('name') ?? $i->name }}</span><span>{{ money($i->total_cents) }}</span></div>@endforeach
+    <div class="sum-line grand"><span>{{ __('shop.total') }}</span><span>{{ money($order->total_cents) }}</span></div>
+  </div>
+  <a href="{{ lr('menu') }}" class="btn btn-gold">{{ __('shop.continue_shopping') }}</a>
+</section>
+@endsection

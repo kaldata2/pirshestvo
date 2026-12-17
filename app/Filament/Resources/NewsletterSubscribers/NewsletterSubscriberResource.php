@@ -42,7 +42,6 @@ class NewsletterSubscriberResource extends Resource
             Section::make('Абонат')->columns(2)->schema([
                 TextInput::make('email')->label('Имейл')->email()->required()->unique(ignoreRecord: true),
                 Select::make('locale')->label('Език')->options(collect(Lang::all())->map(fn ($l) => $l['name']))->default('bg')->native(false),
-                TextInput::make('token')->default(fn () => Str::random(40))->hidden()->dehydrated(),
             ]),
         ]);
     }

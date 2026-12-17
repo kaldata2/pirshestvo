@@ -64,5 +64,8 @@ grep -q '^APP_KEY=$' .env && $PHP artisan key:generate --force
 # 4) Laravel
 mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache
 $PHP artisan migrate --force 2>&1 | tail -n 3
+$PHP artisan storage:link --force >/dev/null 2>&1
+$PHP artisan filament:assets >/dev/null 2>&1
+$PHP artisan optimize:clear >/dev/null 2>&1
 $PHP artisan optimize 2>&1 | tail -n 2
 echo "after-pull: готово, PHP $($PHP -r 'echo PHP_VERSION;')"

@@ -1,0 +1,93 @@
+@extends('theme::layout')
+@section('title', __('shop.checkout_title'))
+
+@section('content')
+<section class="wrap page-head"><h1>{{ __('shop.checkout_title') }}</h1></section>
+<form method="post" action="{{ lr('checkout.store') }}" class="wrap two-col" id="checkout">@csrf
+  <div class="steps-form">
+    @if ($errors->any())<div class="err-box">@foreach ($errors->all() as $e)<p>{{ $e }}</p>@endforeach</div>@endif
+
+    <div class="card fstep">
+      <h2><span class="num">1</span>{{ __('shop.step_delivery') }}</h2>
+      <div class="tiles tiles-2">
+        <label class="tile"><input type="radio" name="delivery_method" value="delivery" @checked(old('delivery_method', 'delivery') === 'delivery')><span>@include('theme::partials.icon', ['name' => 'truck']){{ __('shop.delivery') }}</span></label>
+        @if (setting('shop.pickup', true))
+        <label class="tile"><input type="radio" name="delivery_method" value="pickup" @checked(old('delivery_method') === 'pickup')><span>@include('theme::partials.icon', ['name' => 'plate']){{ __('shop.pickup') }}<small>{{ __('shop.pickup_text') }}</small></span></label>
+        @endif
+      </div>
+      <div class="only-delivery">
+        <div class="lbl">{{ __('shop.zone') }}</div>
+        <div class="tiles tiles-3">
+          @foreach ($zones as $z)
+            <label class="tile tile-sm"><input type="radio" name="zone" value="{{ $z->id }}" @checked((int) old('zone', $zones->first()?->id) === $z->id)><span>{{ $z->tr('name') }}<small>{{ money($z->fee_cents) }}@if ($z->free_from_cents) · 0 € > {{ money($z->free_from_cents) }}@endif</small></span></label>
+          @endforeach
+        </div>
+        <label class="fld"><span>{{ __('shop.address') }}</span><input name="address" class="input" value="{{ old('address') }}" placeholder="{{ __('shop.address_ph') }}" autocomplete="street-address"></label>
+      </div>
+      <div class="lbl">{{ __('shop.date') }}</div>
+      <div class="dates">
+        @foreach ($dates as $i => $d)
+          <label @class(['tile', 'tile-date', 'more' => $i >= 7])><input type="radio" name="date" value="{{ $d->format('Y-m-d') }}" @checked(old('date', $dates[0]->format('Y-m-d')) === $d->format('Y-m-d'))><span><small>{{ $d->translatedFormat('D') }}</small><b>{{ $d->format('d.m') }}</b></span></label>
+        @endforeach
+        <button type="button" class="link-btn" id="more-dates">{{ __('shop.more_dates') }}</button>
+      </div>
+      <div class="lbl">{{ __('shop.slot') }}</div>
+      <div class="tiles tiles-3">
+        @foreach ($slots as $s)
+          <label class="tile tile-sm"><input type="radio" name="slot" value="{{ $s }}" @checked(old('slot', $slots[0] ?? '') === $s)><span>{{ $s }}</span></label>
+        @endforeach
+      </div>
+    </div>
+
+    <div class="card fstep">
+      <h2><span class="num">2</span>{{ __('shop.step_details') }}</h2>
+      <div class="row2">
+        <label class="fld"><span>{{ __('shop.name') }}</span><input name="name" class="input" required value="{{ old('name') }}" autocomplete="name"></label>
+        <label class="fld"><span>{{ __('shop.phone') }}</span><input name="phone" class="input" required type="tel" value="{{ old('phone') }}" autocomplete="tel"></label>
+      </div>
+      <label class="fld"><span>{{ __('shop.email') }}</span><input name="email" class="input" required type="email" value="{{ old('email') }}" autocomplete="email"></label>
+      <label class="check"><input type="checkbox" name="wants_invoice" value="1" id="inv" @checked(old('wants_invoice'))><span>{{ __('shop.want_invoice') }}</span></label>
+      <div class="invoice" @if (! old('wants_invoice')) hidden @endif>
+        <div class="row2">
+          <label class="fld"><span>{{ __('shop.company') }}</span><input name="invoice[company]" class="input" value="{{ old('invoice.company') }}"></label>
+          <label class="fld"><span>{{ __('shop.eik') }}</span><input name="invoice[eik]" class="input" value="{{ old('invoice.eik') }}"></label>
+          <label class="fld"><span>{{ __('shop.vat') }}</span><input name="invoice[vat]" class="input" value="{{ old('invoice.vat') }}"></label>
+          <label class="fld"><span>{{ __('shop.mol') }}</span><input name="invoice[mol]" class="input" value="{{ old('invoice.mol') }}"></label>
+        </div>
+        <label class="fld"><span>{{ __('shop.company_address') }}</span><input name="invoice[address]" class="input" value="{{ old('invoice.address') }}"></label>
+      </div>
+      <label class="fld"><span>{{ __('shop.notes') }}</span><textarea name="notes" class="input" rows="3" placeholder="{{ __('shop.notes_ph') }}">{{ old('notes') }}</textarea></label>
+    </div>
+
+    <div class="card fstep">
+      <h2><span class="num">3</span>{{ __('shop.step_payment') }}</h2>
+      <div class="tiles tiles-3">
+        @foreach ($methods as $m)
+          <label class="tile"><input type="radio" name="payment" value="{{ $m }}" @checked(old('payment', $methods[0]) === $m)><span>{{ __('shop.pay_'.$m) }}<small>{{ __('shop.pay_'.$m.'_text') }}</small></span></label>
+        @endforeach
+      </div>
+      <label class="check"><input type="checkbox" name="newsletter" value="1" @checked(old('newsletter'))><span>{{ __('shop.subscribe_opt') }}</span></label>
+      <label class="check"><input type="checkbox" name="terms" value="1" required><span>{{ __('shop.terms') }}</span></label>
+    </div>
+  </div>
+
+  <aside class="card summary">
+    <h2 class="sub">{{ __('shop.summary') }}</h2>
+    @foreach ($totals['lines'] as $line)
+      <div class="sum-line"><span>{{ $line->qty }} × {{ $line->product->tr('name') }}</span><span>{{ money($line->total) }}</span></div>
+    @endforeach
+    @include('theme::partials.totals')
+    <div class="form-btns"><a href="{{ lr('cart') }}" class="btn btn-line">{{ __('shop.cancel') }}</a><button class="btn btn-gold">{{ __('shop.place_order') }}</button></div>
+  </aside>
+</form>
+@push('scripts')
+<script>
+(function(){const f=document.getElementById('checkout');
+  const sync=()=>{const pick=f.querySelector('[name=delivery_method]:checked')?.value==='pickup';f.querySelector('.only-delivery').hidden=pick;f.querySelector('[name=address]').required=!pick};
+  f.querySelectorAll('[name=delivery_method]').forEach(r=>r.addEventListener('change',sync));sync();
+  document.getElementById('inv').addEventListener('change',e=>f.querySelector('.invoice').hidden=!e.target.checked);
+  document.getElementById('more-dates').addEventListener('click',e=>{f.querySelector('.dates').classList.add('all');e.target.remove()});
+})();
+</script>
+@endpush
+@endsection

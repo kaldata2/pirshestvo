@@ -144,7 +144,7 @@ return new class extends Migration
             $table->string('service_style', 30)->nullable(); // фуршет, коктейл, банкет, кафе пауза
             $table->unsignedSmallInteger('guests');
             $table->date('event_date')->nullable();
-            $table->string('event_time', 5)->nullable();
+            $table->string('event_time', 8)->nullable();
             $table->string('venue')->nullable();
             $table->unsignedInteger('budget_per_guest_cents')->nullable();
             $table->unsignedInteger('estimate_cents')->nullable();

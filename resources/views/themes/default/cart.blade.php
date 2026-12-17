@@ -1,0 +1,55 @@
+@extends('theme::layout')
+@section('title', __('shop.cart_title'))
+
+@section('content')
+<section class="wrap page-head"><h1>{{ __('shop.cart_title') }}</h1></section>
+<section class="wrap">
+@if ($totals['lines']->isEmpty())
+  <div class="empty"><p>{{ __('shop.cart_empty') }}</p><a href="{{ lr('menu') }}" class="btn btn-gold">{{ __('shop.continue_shopping') }}</a></div>
+@else
+  <div class="two-col">
+    <div class="lines">
+      @foreach ($totals['lines'] as $line)
+        <div class="line card">
+          <a href="{{ lr('product', $line->product->slug) }}" class="line-img">@if ($img = $line->product->imageUrl())<img src="{{ $img }}" alt="">@endif</a>
+          <div class="line-info">
+            <a href="{{ lr('product', $line->product->slug) }}" class="line-name">{{ $line->product->tr('name') }}</a>
+            <span class="muted">{{ $line->product->price() }}</span>
+          </div>
+          <form method="post" action="{{ lr('cart.update') }}" class="qty qty-sm">@csrf
+            <input type="hidden" name="product" value="{{ $line->product->id }}">
+            <button name="qty" value="{{ $line->qty - 1 }}" aria-label="-">−</button><span>{{ $line->qty }}</span><button name="qty" value="{{ $line->qty + 1 }}" aria-label="+">+</button>
+          </form>
+          <strong class="line-total">{{ money($line->total) }}</strong>
+          <form method="post" action="{{ lr('cart.update') }}">@csrf<input type="hidden" name="product" value="{{ $line->product->id }}"><button name="qty" value="0" class="link-btn">{{ __('shop.remove') }}</button></form>
+        </div>
+      @endforeach
+
+      @if ($upsell->isNotEmpty())
+        <h2 class="sub">{{ __('shop.upsell') }}</h2>
+        <div class="grid4 grid-small">@foreach ($upsell as $product)@include('theme::partials.product-card')@endforeach</div>
+      @endif
+    </div>
+
+    <aside class="card summary">
+      @php($free = (int) setting('mkt.free_delivery_cents', 0))
+      @if ($free)
+        <div class="progress"><span style="width:{{ min(100, round($totals['subtotal'] * 100 / $free)) }}%"></span></div>
+        <p class="muted small">{{ $totals['subtotal'] >= $free ? __('shop.free_delivery_ok') : __('shop.free_delivery_left', ['sum' => money($free - $totals['subtotal'])]) }}</p>
+      @endif
+      @include('theme::partials.totals')
+      <form method="post" action="{{ lr('cart.coupon') }}" class="coupon">@csrf
+        @if ($totals['coupon'])
+          <input type="hidden" name="code" value=""><span class="chip on">{{ $totals['coupon']->code }}</span><button class="link-btn">{{ __('shop.coupon_remove') }}</button>
+        @else
+          <input name="code" class="input" placeholder="{{ __('shop.coupon') }}" value="{{ old('code') }}"><button class="btn btn-line btn-sm">{{ __('shop.coupon_apply') }}</button>
+        @endif
+      </form>
+      @error('code')<p class="err">{{ $message }}</p>@enderror
+      @if ($totals['subtotal'] < $totals['min_order'])<p class="err">{{ __('shop.min_order', ['sum' => money($totals['min_order'])]) }}</p>@endif
+      <a href="{{ lr('checkout') }}" @class(['btn', 'btn-gold', 'btn-block', 'disabled' => $totals['subtotal'] < $totals['min_order']])>{{ __('shop.to_checkout') }}</a>
+    </aside>
+  </div>
+@endif
+</section>
+@endsection
