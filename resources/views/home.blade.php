@@ -3,7 +3,7 @@
 @section('content')
 <section class="wrap hero">
   <div class="hero-text">
-    <span class="eyebrow">КЕТЪРИНГ В СОФИЯ</span>
+    <span class="eyebrow">КЕТЪРИНГ ЗА СЪБИТИЯ</span>
     <h1>Всеки повод заслужава пиршество</h1>
     <p class="lead">Хапки, плата и цели менюта за празници у дома, офиса и големи събития. Поръчвате онлайн, ние приготвяме и доставяме.</p>
     <div class="btns">
@@ -11,7 +11,7 @@
       <a href="#" class="btn btn-line">Оферта за събитие</a>
     </div>
     <ul class="perks">
-      <li>@include('partials.icon', ['name' => 'truck', 'size' => 18])Доставка в София</li>
+      <li>@include('partials.icon', ['name' => 'truck', 'size' => 18])Доставка до вашия адрес</li>
       <li>@include('partials.icon', ['name' => 'leaf', 'size' => 18])Алергени при всяко ястие</li>
       <li>@include('partials.icon', ['name' => 'doc', 'size' => 18])Фактура за фирми</li>
     </ul>

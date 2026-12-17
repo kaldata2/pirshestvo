@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>@yield('title', 'Пиршество - кетъринг в София')</title>
-<meta name="description" content="@yield('description', 'Кетъринг в София: хапки, плата и менюта за празници у дома, офиса и събития. Поръчка онлайн и доставка.')">
+<title>@yield('title', 'Пиршество - кетъринг за събития')</title>
+<meta name="description" content="@yield('description', 'Кетъринг за събития: хапки, плата и менюта за празници у дома, в офиса и на всяко събитие. Поръчка онлайн и доставка.')">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0E1D18">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,7 +31,7 @@
 </main>
 <footer class="ftr">
   <div class="wrap ftr-in">
-    <div class="ftr-col"><span class="brand small">@include('partials.logo')</span><span>Кетъринг за всеки повод в София</span></div>
+    <div class="ftr-col"><span class="brand small">@include('partials.logo')</span><span>Кетъринг за събития и всеки повод</span></div>
     <div class="ftr-col"><strong>Поръчки</strong><a href="#">Меню</a><a href="#">Събития</a><a href="#">Офис кетъринг</a></div>
     <div class="ftr-col"><strong>Информация</strong><a href="#">Доставка и зони</a><a href="#">Общи условия</a><a href="#">Поверителност</a></div>
     <div class="ftr-col"><strong>Контакти</strong><span>[ТЕЛЕФОН]</span><span>[ИМЕЙЛ]</span><span>София</span></div>
