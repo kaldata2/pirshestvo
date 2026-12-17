@@ -285,7 +285,7 @@ textarea.input{resize:vertical}
  .product-foot{flex-direction:column;align-items:stretch}.product-foot .btn{width:100%}
  .calc{padding:20px;border-radius:16px}.calc h2{font-size:28px}
  .calc-form{flex-direction:column;align-items:stretch}.calc-form label{flex:none}
- .ftr-in{flex-direction:column;gap:22px}.ftr-col:first-child{padding-bottom:10px;border-bottom:1px solid var(--line)}.ftr-col:not(:first-child){display:grid;grid-template-columns:1fr 1fr;column-gap:16px;row-gap:10px}.ftr-col:not(:first-child) strong{grid-column:1/-1;margin-bottom:2px}
+ .ftr-in{display:grid;grid-template-columns:1fr 1fr;gap:26px 20px}.ftr-col:first-child{grid-column:1/-1;padding-bottom:16px;border-bottom:1px solid var(--line)}.ftr-col{gap:10px;min-width:0}.ftr-col a{overflow-wrap:anywhere}
  .acc-grid{grid-template-columns:1fr;padding-bottom:36px}.auth{padding-top:24px;padding-bottom:36px}.auth h1{font-size:34px}.order-row{grid-template-columns:minmax(0,1fr) auto}.order-row form{grid-column:1/-1}
  .phone,.langbtn span{display:none}.langbtn{padding:0 10px;border:0}
  .hdr-right{gap:4px}.theme-btn{border:0;width:38px}
