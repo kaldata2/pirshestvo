@@ -49,13 +49,15 @@ class ProductAi
         $prompt = "Translate these catering menu texts from Bulgarian into: {$langs}."
             ."\nTranslate naturally, the way a local caterer would write a menu in that language, not word for word. Keep dish names that are international (bruschetta, macarons). Keep it as short as the original. Use only the plain hyphen \"-\"."
             ."\nTexts (JSON, key => Bulgarian text):\n".json_encode($bg, JSON_UNESCAPED_UNICODE)
-            ."\nReturn ONLY JSON of the form {\"<key>\":{\"".implode('":"...","', $targets)."\":\"...\"}} with every key and every language.";
+            ."\nReturn ONLY this JSON with every \"...\" replaced by the translation, nothing else:\n"
+            .json_encode(array_map(fn () => array_fill_keys($targets, '...'), $bg), JSON_UNESCAPED_UNICODE);
         $data = Ai::json(Ai::ask($prompt, 6000)) ?? [];
         $out = [];
         foreach (array_keys($bg) as $field) {
             foreach ($targets as $code) {
-                $text = trim((string) ($data[$field][$code] ?? ''));
-                if ($text !== '') {
+                // Приема и двата реда на влагане: поле -> език и език -> поле.
+                $text = trim((string) ($data[$field][$code] ?? $data[$code][$field] ?? ''));
+                if ($text !== '' && $text !== '...') {
                     $out[$field][$code] = mb_substr($text, 0, $field === 'name' || $field === 'short' ? 255 : 2000);
                 }
             }

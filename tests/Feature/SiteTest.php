@@ -175,6 +175,10 @@ class SiteTest extends TestCase
         $t = \App\Support\ProductAi::translate(['name' => 'Хапки със сьомга', 'short' => '']);
         $this->assertSame('Lachshäppchen', $t['name']['de']);
         $this->assertCount(6, $t['name']);
+        // Моделът понякога връща език -> поле; и това се приема.
+        \Illuminate\Support\Facades\Http::fake(['api.anthropic.com/*' => \Illuminate\Support\Facades\Http::response(['content' => [['type' => 'text', 'text' => '{"en":{"name":"Salmon bites","short":"Salmon"},"de":{"name":"Lachs","short":"Lachs"}}']]])]);
+        $t = \App\Support\ProductAi::translate(['name' => 'Хапки', 'short' => 'Сьомга']);
+        $this->assertSame('Lachs', $t['short']['de']);
     }
 
     public function test_text_settings_are_read_back(): void
