@@ -1,5 +1,8 @@
 @extends('theme::layout')
 @section('title', __('shop.contacts_title'))
+@section('meta_title', __('seo.contacts_title'))
+@section('description', __('seo.contacts_desc'))
+@section('schema'){!! \App\Support\Seo::contactPage() !!}{!! \App\Support\Seo::breadcrumbs([[__('shop.home'), lr('home')], [__('shop.contacts_title'), lr('contacts')]]) !!}@endsection
 
 @section('content')
 <section class="wrap page-head"><h1>{{ __('shop.contacts_title') }}</h1></section>

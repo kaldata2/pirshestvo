@@ -1,5 +1,7 @@
 @extends('theme::layout')
 @section('title', $page->tr('title'))
+@section('description', \Illuminate\Support\Str::limit(strip_tags((string) $page->tr('body')), 155))
+@section('schema'){!! \App\Support\Seo::breadcrumbs([[__('shop.home'), lr('home')], [$page->tr('title'), lr('page', $page->slug)]]) !!}@endsection
 @section('content')
 <section class="wrap page-head"><h1>{{ $page->tr('title') }}</h1></section>
 <section class="wrap prose">

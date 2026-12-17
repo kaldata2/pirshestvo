@@ -235,4 +235,32 @@ class SiteTest extends TestCase
         $this->assertSame(30000, (int) setting('pay.deposit_from_cents'));
         $this->assertSame(4990, (int) setting('shop.min_order_cents'));
     }
+
+    public function test_every_page_has_search_title_description_and_schema(): void
+    {
+        $product = Product::first();
+        foreach (['bg' => '', 'de' => '/de'] as $lang => $prefix) {
+            $titles = [];
+            foreach (['', '/menu', '/menu/'.$product->category->slug, '/p/'.$product->slug, '/events', '/office', '/contacts'] as $path) {
+                $html = $this->get(($prefix.$path) ?: '/')->assertOk()->getContent();
+                preg_match('~<title>(.*?)</title>~s', $html, $m);
+                $this->assertNotEmpty($m[1] ?? '', $lang.$path);
+                $this->assertLessThanOrEqual(75, mb_strlen(html_entity_decode($m[1])), $lang.$path.': '.$m[1]);
+                $titles[] = $m[1];
+                preg_match('~<meta name="description" content="(.*?)">~s', $html, $d);
+                $this->assertGreaterThan(50, mb_strlen(html_entity_decode($d[1] ?? '')), $lang.$path);
+                $this->assertStringContainsString('application/ld+json', $html, $lang.$path);
+                $this->assertStringContainsString('twitter:title', $html);
+                foreach (explode('<script type="application/ld+json">', $html) as $n => $chunk) {
+                    if ($n > 0) {
+                        $this->assertIsArray(json_decode(explode('</script>', $chunk)[0], true), $lang.$path);
+                    }
+                }
+            }
+            $this->assertSame(count($titles), count(array_unique($titles)), 'повтарящи се заглавия: '.$lang);
+        }
+        $this->assertStringContainsString('"@type":"Service"', $this->get('/events')->getContent());
+        $this->assertStringContainsString('"@type":"ItemList"', $this->get('/menu')->getContent());
+        $this->assertStringContainsString('"@type":"Product"', $this->get('/p/'.$product->slug)->getContent());
+    }
 }

@@ -1,5 +1,8 @@
 @extends('theme::layout')
 @section('title', __('shop.events_title'))
+@section('meta_title', __('seo.events_title'))
+@section('description', __('seo.events_desc'))
+@section('schema'){!! \App\Support\Seo::service(__('seo.service_events'), __('seo.events_desc'), lr('events')) !!}{!! \App\Support\Seo::breadcrumbs([[__('shop.home'), lr('home')], [__('shop.events_title'), lr('events')]]) !!}@endsection
 
 @section('content')
 <section class="wrap page-head"><h1>{{ __('shop.events_title') }}</h1><p class="muted">{{ __('shop.events_lead') }}</p></section>

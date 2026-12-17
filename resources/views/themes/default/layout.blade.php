@@ -7,8 +7,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>@hasSection('title')@yield('title') - {{ config('site.brand') }}@else{{ __('shop.meta_title') }}@endif</title>
-<meta name="description" content="@yield('description', __('shop.meta_desc'))">
+@php($brandName = app()->getLocale() === 'bg' ? config('site.brand') : 'Pirshestvo')
+@php($pageTitle = trim(View::hasSection('meta_title') ? View::getSection('meta_title') : (View::hasSection('title') ? View::getSection('title') : '')))
+@php($fullTitle = $pageTitle !== '' ? html_entity_decode($pageTitle, ENT_QUOTES).' - '.$brandName : __('shop.meta_title'))
+@php($metaDesc = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode(View::hasSection('description') ? View::getSection('description') : __('shop.meta_desc'), ENT_QUOTES)))), 158, '...'))
+<title>{{ $fullTitle }}</title>
+<meta name="description" content="{{ $metaDesc }}">
 @if (! setting('site.indexing', false))<meta name="robots" content="noindex, nofollow">@elseif (request()->hasAny(['diet', 'sort']) || View::hasSection('noindex'))<meta name="robots" content="noindex, follow">@endif
 <link rel="canonical" href="{{ url()->current() }}">
 @foreach ($langs as $code => $l)<link rel="alternate" hreflang="{{ $code }}" href="{{ \App\Support\Lang::switchUrl($code) }}">
@@ -16,12 +20,17 @@
 <link rel="alternate" hreflang="x-default" href="{{ \App\Support\Lang::switchUrl(\App\Support\Lang::default()) }}">
 <meta property="og:type" content="@yield('og_type', 'website')">
 <meta property="og:site_name" content="{{ config('site.brand') }}">
-<meta property="og:title" content="@hasSection('title')@yield('title') - {{ config('site.brand') }}@else{{ __('shop.meta_title') }}@endif">
-<meta property="og:description" content="@yield('description', __('shop.meta_desc'))">
+<meta property="og:title" content="{{ $fullTitle }}">
+<meta property="og:description" content="{{ $metaDesc }}">
 <meta property="og:url" content="{{ url()->current() }}">
 <meta property="og:image" content="@yield('og_image', asset('og.png'))">
 <meta property="og:locale" content="{{ ['bg' => 'bg_BG', 'en' => 'en_GB', 'de' => 'de_DE', 'fr' => 'fr_FR', 'ru' => 'ru_RU', 'uk' => 'uk_UA', 'tr' => 'tr_TR'][app()->getLocale()] ?? app()->getLocale() }}">
+<meta property="og:image:alt" content="{{ $fullTitle }}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ $fullTitle }}">
+<meta name="twitter:description" content="{{ $metaDesc }}">
+<meta name="twitter:image" content="@yield('og_image', asset('og.png'))">
+@yield('meta_extra')
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="/favicon.ico">
 @if ($gsc = setting('analytics.gsc'))<meta name="google-site-verification" content="{{ $gsc }}">@endif
@@ -41,7 +50,7 @@
 <header class="hdr">
   <div class="wrap hdr-in">
     <button type="button" class="burger" aria-label="{{ __('shop.open_menu') }}" data-open="drawer">@include('theme::partials.icon', ['name' => 'menu'])</button>
-    <a href="{{ lr('home') }}" class="brand" aria-label="{{ config('site.brand') }}">@include('partials.logo')</a>
+    <a href="{{ lr('home') }}" class="brand" aria-label="{{ config('site.brand') }}">@include('partials.logo', ['tag' => false])</a>
     <nav class="nav">
       <a href="{{ lr('menu') }}" @class(['on' => request()->routeIs('*.menu', '*.category', '*.product')])>{{ __('shop.nav_menu') }}</a>
       <a href="{{ lr('events') }}" @class(['on' => request()->routeIs('*.events')])>{{ __('shop.nav_events') }}</a>

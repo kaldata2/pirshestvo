@@ -1,5 +1,8 @@
 @extends('theme::layout')
 @section('title', __('shop.office_title'))
+@section('meta_title', __('seo.office_title'))
+@section('description', __('seo.office_desc'))
+@section('schema'){!! \App\Support\Seo::service(__('seo.service_office'), __('seo.office_desc'), lr('office')) !!}{!! \App\Support\Seo::breadcrumbs([[__('shop.home'), lr('home')], [__('shop.office_title'), lr('office')]]) !!}@endsection
 
 @section('content')
 <section class="wrap page-head"><h1>{{ __('shop.office_title') }}</h1><p class="muted">{{ __('shop.office_lead') }}</p></section>

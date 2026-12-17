@@ -13,19 +13,60 @@ class Seo
         return '<script type="application/ld+json">'.json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG).'</script>';
     }
 
-    public static function organization(): string
+    /** Фирмата като заведение за кетъринг; данните идват от настройките. */
+    public static function business(): array
     {
-        $org = array_filter([
-            '@context' => 'https://schema.org', '@type' => 'FoodEstablishment', '@id' => url('/').'#org',
-            'name' => config('site.brand'), 'url' => url('/'), 'logo' => asset('og.png'), 'image' => asset('og.png'),
-            'servesCuisine' => 'Catering',
+        return array_filter([
+            '@type' => ['FoodEstablishment', 'LocalBusiness'], '@id' => url('/').'#org',
+            'name' => config('site.brand'), 'alternateName' => 'Pirshestvo', 'url' => url('/'),
+            'logo' => asset('brand/mail-logo.png'), 'image' => asset('og.png'),
+            'description' => __('seo.home_desc'), 'slogan' => __('shop.tagline'),
+            'servesCuisine' => 'Catering', 'priceRange' => '€€',
             'telephone' => setting('contact.phone'), 'email' => setting('contact.email'),
             'legalName' => setting('company.name'), 'vatID' => setting('company.vat'), 'taxID' => setting('company.eik'),
-            'address' => setting('contact.address') ? ['@type' => 'PostalAddress', 'streetAddress' => setting('contact.address'), 'addressCountry' => 'BG'] : null,
+            'address' => array_filter(['@type' => 'PostalAddress', 'streetAddress' => setting('contact.address'), 'addressLocality' => 'София', 'addressCountry' => 'BG']),
+            'areaServed' => ['@type' => 'City', 'name' => 'София'],
+            'hasMenu' => lr('menu'),
+            'acceptsReservations' => false,
+            'paymentAccepted' => 'Cash, Credit Card, Bank transfer',
+            'currenciesAccepted' => config('site.currency.code'),
         ]);
-        $site = ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => config('site.brand'), 'url' => url('/'), 'inLanguage' => app()->getLocale()];
+    }
+
+    public static function organization(): string
+    {
+        $org = ['@context' => 'https://schema.org'] + self::business();
+        $site = ['@context' => 'https://schema.org', '@type' => 'WebSite', '@id' => url('/').'#site', 'name' => config('site.brand'), 'alternateName' => ['Pirshestvo', 'pirshestvo.bg'],
+            'url' => url('/'), 'inLanguage' => app()->getLocale(), 'publisher' => ['@id' => url('/').'#org']];
 
         return self::json($org).self::json($site);
+    }
+
+    /** Услуга (кетъринг за събития, офис кетъринг) на своя страница. */
+    public static function service(string $name, string $description, string $url): string
+    {
+        return self::json([
+            '@context' => 'https://schema.org', '@type' => 'Service', 'serviceType' => 'Catering',
+            'name' => $name, 'description' => $description, 'url' => $url,
+            'provider' => self::business(), 'areaServed' => ['@type' => 'City', 'name' => 'София'],
+            'availableLanguage' => Lang::codes(),
+        ]);
+    }
+
+    public static function contactPage(): string
+    {
+        return self::json(['@context' => 'https://schema.org', '@type' => 'ContactPage', 'url' => lr('contacts'), 'name' => __('seo.contacts_title'), 'mainEntity' => self::business()]);
+    }
+
+    /** Списък с продуктите на страницата на менюто или на категория. */
+    public static function itemList(iterable $products): string
+    {
+        $items = [];
+        foreach ($products as $p) {
+            $items[] = ['@type' => 'ListItem', 'position' => count($items) + 1, 'url' => lr('product', $p->slug), 'name' => $p->tr('name')];
+        }
+
+        return $items ? self::json(['@context' => 'https://schema.org', '@type' => 'ItemList', 'numberOfItems' => count($items), 'itemListElement' => $items]) : '';
     }
 
     /** @param array<int, array{0: string, 1: string}> $items [име, адрес] */
@@ -47,6 +88,8 @@ class Seo
             'offers' => [
                 '@type' => 'Offer', 'url' => lr('product', $p->slug), 'priceCurrency' => config('site.currency.code'),
                 'price' => number_format($p->price_cents / 100, 2, '.', ''), 'availability' => 'https://schema.org/InStock',
+                'itemCondition' => 'https://schema.org/NewCondition', 'priceValidUntil' => now()->addYear()->endOfYear()->toDateString(),
+                'seller' => ['@id' => url('/').'#org'],
             ],
         ]));
     }

@@ -1,4 +1,6 @@
 @extends('theme::layout')
+@section('meta_title', __('seo.home_title'))
+@section('description', __('seo.home_desc'))
 
 @section('schema'){!! \App\Support\Seo::organization() !!}@endsection
 

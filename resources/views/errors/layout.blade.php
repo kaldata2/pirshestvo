@@ -6,7 +6,7 @@
 <title>{{ $code }} - {{ config('site.brand') }}</title>
 <link rel="stylesheet" href="/fonts/fonts.css?v=1"><link rel="stylesheet" href="/themes/default/site.css"></head>
 <body><main class="wrap narrow done" style="min-height:100vh;justify-content:center">
-  <a href="/" class="brand" aria-label="{{ config('site.brand') }}">@include('partials.logo')</a>
+  <a href="/" class="brand" aria-label="{{ config('site.brand') }}">@include('partials.logo', ['tag' => false])</a>
   <span class="eyebrow">{{ $code }}</span>
   <h1>{{ __($code == 404 ? 'shop.err_404_title' : 'shop.err_title', [], $loc) }}</h1>
   <p class="lead">{{ __($code == 404 ? 'shop.err_404_text' : 'shop.err_text', [], $loc) }}</p>
