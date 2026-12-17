@@ -8,6 +8,10 @@ PHP=/opt/alt/php85/usr/bin/php
 [ -x "$PHP" ] || PHP=/usr/local/bin/php
 COMPOSER="$HOME/bin/composer"
 
+# 0) Старият кеш на настройките и маршрутите се изтрива преди всичко друго:
+#    с него новият код не може да тръгне (липсващи нови ключове в config).
+rm -f bootstrap/cache/config.php bootstrap/cache/routes-*.php bootstrap/cache/events.php bootstrap/cache/packages.php bootstrap/cache/services.php bootstrap/cache/filament/*.php 2>/dev/null
+
 # 1) Composer (веднъж се сваля в ~/bin)
 if [ ! -x "$COMPOSER" ]; then
   mkdir -p "$HOME/bin"
