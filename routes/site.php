@@ -12,9 +12,14 @@ Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/menu', [ShopController::class, 'index'])->name('menu');
 Route::get('/menu/{category:slug}', [ShopController::class, 'category'])->name('category');
 Route::get('/p/{product:slug}', [ShopController::class, 'product'])->name('product');
+Route::get('/menus', [\App\Http\Controllers\PackageController::class, 'index'])->name('packages');
+Route::get('/menus/{package:slug}', [\App\Http\Controllers\PackageController::class, 'show'])->name('package');
+Route::get('/delivery', [\App\Http\Controllers\DeliveryController::class, 'show'])->name('delivery');
+Route::post('/delivery/check', [\App\Http\Controllers\DeliveryController::class, 'check'])->middleware('throttle:20,1')->name('delivery.check');
 
 Route::get('/cart', [CartController::class, 'show'])->name('cart');
 Route::post('/cart/add', [CartController::class, 'add'])->middleware('throttle:60,1')->name('cart.add');
+Route::post('/cart/set', [CartController::class, 'addSet'])->middleware('throttle:60,1')->name('cart.set');
 Route::post('/cart/update', [CartController::class, 'update'])->middleware('throttle:60,1')->name('cart.update');
 Route::post('/cart/coupon', [CartController::class, 'coupon'])->middleware('throttle:20,1')->name('cart.coupon');
 
@@ -56,6 +61,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/account', [\App\Http\Controllers\AccountController::class, 'show'])->name('account');
     Route::post('/account', [\App\Http\Controllers\AccountController::class, 'update'])->name('account.update');
     Route::post('/account/addresses', [\App\Http\Controllers\AccountController::class, 'addressStore'])->name('address.store');
+    Route::get('/account/orders/{number}', [\App\Http\Controllers\AccountController::class, 'order'])->name('account.order');
+    Route::post('/account/addresses/{address}', [\App\Http\Controllers\AccountController::class, 'addressUpdate'])->whereNumber('address')->name('address.update');
     Route::post('/account/addresses/{address}/default', [\App\Http\Controllers\AccountController::class, 'addressDefault'])->name('address.default');
     Route::post('/account/addresses/{address}/delete', [\App\Http\Controllers\AccountController::class, 'addressDelete'])->name('address.delete');
     Route::post('/account/reorder/{number}', [\App\Http\Controllers\AccountController::class, 'reorder'])->name('reorder');

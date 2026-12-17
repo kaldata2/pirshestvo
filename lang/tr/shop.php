@@ -46,7 +46,7 @@ return [
     'checkout_title' => 'Sipariş',
     'step_delivery' => 'Teslimat', 'step_details' => 'Bilgileriniz', 'step_payment' => 'Ödeme',
     'delivery' => 'Teslimat', 'pickup' => 'Mutfaktan teslim alma', 'pickup_text' => 'Teslimat ücreti yok',
-    'zone' => 'Bölge', 'address' => 'Teslimat adresi', 'address_ph' => 'Sokak, numara, giriş, kat',
+    'zone' => 'Bölge', 'address' => 'Teslimat adresi', 'address_ph' => 'Sokak ve numara, semt',
     'date' => 'Gün', 'date_ph' => 'Tarih seçin', 'slot' => 'Saat', 'more_dates' => 'Daha fazla gün',
     'name' => 'Ad soyad', 'phone' => 'Telefon', 'email' => 'E-posta',
     'want_invoice' => 'Fatura istiyorum', 'company' => 'Şirket', 'eik' => 'Şirket numarası', 'vat' => 'Vergi numarası', 'mol' => 'Yetkili', 'company_address' => 'Şirket adresi',

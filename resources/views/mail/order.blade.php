@@ -8,7 +8,7 @@
 </p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
   @foreach ($order->items as $i)
-    <tr><td style="{{ $cell }}">{{ $i->qty }} × {{ $i->product?->tr('name') ?? $i->name }}</td><td align="right" style="{{ $cell }}white-space:nowrap;">{{ money($i->total_cents) }}</td></tr>
+    <tr><td style="{{ $cell }}">{{ $i->label() }}@foreach ($i->detailLines() as $d)<br><span style="color:#6b7a72;font-size:13px;">{{ $d['slot'] }}: {{ $d['product'] }}</span>@endforeach</td><td align="right" style="{{ $cell }}white-space:nowrap;">{{ money($i->total_cents) }}</td></tr>
   @endforeach
   @if ($order->discount_cents)<tr><td style="{{ $cell }}">{{ __('shop.discount') }}</td><td align="right" style="{{ $cell }}white-space:nowrap;">-{{ money($order->discount_cents) }}</td></tr>@endif
   <tr><td style="{{ $cell }}">{{ __('shop.delivery_fee') }}</td><td align="right" style="{{ $cell }}white-space:nowrap;">{{ money($order->delivery_cents) }}</td></tr>

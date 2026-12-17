@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Coupon;
 use App\Models\DeliveryZone;
+use App\Models\Package;
 use App\Models\Product;
 use Illuminate\Support\Collection;
 
@@ -15,9 +16,40 @@ class Cart
         return (array) session('cart', []);
     }
 
+    /** Готови менюта в количката: [ключ => [id, persons, choices]]. */
+    public static function sets(): array
+    {
+        return (array) session('cart_sets', []);
+    }
+
     public static function count(): int
     {
-        return array_sum(self::raw());
+        return array_sum(self::raw()) + count(self::sets());
+    }
+
+    /** Добавя пакет; същият пакет със същия избор само сменя броя хора. */
+    public static function addSet(Package $package, int $persons, array $choices): void
+    {
+        $choices = $package->normalizeChoices($choices);
+        ksort($choices);
+        $key = $package->id.'-'.substr(md5(json_encode($choices)), 0, 8);
+        $sets = self::sets();
+        $sets[$key] = ['id' => $package->id, 'persons' => $package->clampPersons($persons), 'choices' => $choices];
+        session(['cart_sets' => $sets]);
+    }
+
+    public static function setPersons(string $key, int $persons): void
+    {
+        $sets = self::sets();
+        if (! isset($sets[$key])) {
+            return;
+        }
+        if ($persons <= 0) {
+            unset($sets[$key]);
+        } elseif ($p = Package::find($sets[$key]['id'])) {
+            $sets[$key]['persons'] = $p->clampPersons($persons);
+        }
+        session(['cart_sets' => $sets]);
     }
 
     public static function set(int $productId, int $qty): void
@@ -39,20 +71,48 @@ class Cart
 
     public static function clear(): void
     {
-        session()->forget(['cart', 'coupon', 'voucher']);
+        session()->forget(['cart', 'cart_sets', 'coupon', 'voucher']);
     }
 
-    /** @return Collection<int, object{product: Product, qty: int, total: int}> */
+    /**
+     * Редовете на количката - продукти и готови менюта, в един вид:
+     * key, type (product|set), product, package, name, url, image, unit, qty, total, details, lead_hours.
+     */
     public static function lines(): Collection
     {
         $raw = self::raw();
-        if (! $raw) {
-            return collect();
+        $lines = collect();
+        if ($raw) {
+            $lines = Product::active()->with('images')->whereIn('id', array_keys($raw))->get()
+                ->map(fn (Product $p) => (object) [
+                    'key' => (string) $p->id, 'type' => 'product', 'product' => $p, 'package' => null,
+                    'name' => $p->tr('name'), 'url' => lr('product', $p->slug), 'image' => $p->imageUrl(),
+                    'unit' => $p->price(), 'qty' => $raw[$p->id], 'total' => $p->price_cents * $raw[$p->id],
+                    'details' => [], 'lead_hours' => $p->lead_hours,
+                ])->values();
         }
 
-        return Product::active()->with('images')->whereIn('id', array_keys($raw))->get()
-            ->map(fn (Product $p) => (object) ['product' => $p, 'qty' => $raw[$p->id], 'total' => $p->price_cents * $raw[$p->id]])
-            ->values();
+        $sets = self::sets();
+        if ($sets) {
+            $packages = Package::withAll()->active()->whereIn('id', array_column($sets, 'id'))->get()->keyBy('id');
+            foreach ($sets as $key => $set) {
+                $pk = $packages[$set['id']] ?? null;
+                if (! $pk) {
+                    continue;
+                }
+                $choices = $pk->normalizeChoices($set['choices'] ?? []);
+                $per = $pk->perPersonCents($choices);
+                $lines->push((object) [
+                    'key' => (string) $key, 'type' => 'set', 'product' => null, 'package' => $pk,
+                    'name' => $pk->tr('name'), 'url' => lr('package', $pk->slug), 'image' => $pk->imageUrl(),
+                    'unit' => __('extra.per_person', ['sum' => Money::format($per)]), 'qty' => (int) $set['persons'],
+                    'total' => $per * (int) $set['persons'], 'details' => $pk->describe($choices), 'choices' => $choices,
+                    'lead_hours' => $pk->lead_hours,
+                ]);
+            }
+        }
+
+        return $lines;
     }
 
     public static function subtotal(?Collection $lines = null): int

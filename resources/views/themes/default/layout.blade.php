@@ -40,6 +40,7 @@
 <meta name="theme-color" content="#0E1D18">
 <script>try{var t=localStorage.getItem('pir-theme')||@json((string) setting('site.theme_mode', 'dark'));if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="csrf-token" content="{{ csrf_token() }}">
+<script>window.pirQ=window.pirQ||[];window.pirTrack=function(e,p){pirQ.push([e,p||{}])};</script>
 <link rel="preload" href="/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=1">
 @php($css = 'themes/'.$theme.'/site'.(@filemtime(public_path('themes/'.$theme.'/site.min.css')) >= @filemtime(public_path('themes/'.$theme.'/site.css')) ? '.min' : '').'.css')
@@ -80,19 +81,24 @@
 <div class="drawer" id="drawer" hidden>
   <div class="drawer-in">
     <div class="drawer-top"><span class="brand small">@include('partials.logo', ['tag' => false])</span><button type="button" class="icon-btn" data-close="drawer" aria-label="{{ __('shop.close') }}">×</button></div>
+    <span class="drawer-g">{{ __('shop.footer_orders') }}</span>
     <a href="{{ lr('menu') }}">{{ __('shop.nav_menu') }}</a>
+    <a href="{{ lr('packages') }}">{{ __('extra.pkg_title') }}</a>
     <a href="{{ lr('events') }}">{{ __('shop.nav_events') }}</a>
     <a href="{{ lr('office') }}">{{ __('shop.nav_office') }}</a>
+    <a href="{{ lr('voucher') }}">{{ __('extra.nav_voucher') }}</a>
+    <span class="drawer-g">{{ __('extra.nav_about') }}</span>
     <a href="{{ lr('gallery') }}">{{ __('extra.nav_gallery') }}</a>
     <a href="{{ lr('reviews') }}">{{ __('extra.nav_reviews') }}</a>
-    <a href="{{ lr('voucher') }}">{{ __('extra.nav_voucher') }}</a>
+    <a href="{{ lr('delivery') }}">{{ __('extra.dz_title') }}</a>
     <a href="{{ lr('contacts') }}">{{ __('shop.nav_contacts') }}</a>
     <a href="{{ auth()->check() ? lr('account') : lr('login') }}">{{ auth()->check() ? __('shop.account') : __('shop.login') }}</a>
     @if ($phone)<a href="tel:{{ preg_replace('/\s+/', '', $phone) }}" class="btn btn-gold">{{ $phone }}</a>@endif
   </div>
 </div>
 <main id="main">
-@if (session('status'))<div class="wrap"><div class="flash">{{ session('status') }}</div></div>@endif
+@if (session('status'))<div class="wrap"><div class="flash" role="status">{{ session('status') }}</div></div>@endif
+@if (session('error'))<div class="wrap"><div class="flash flash-bad" role="alert">{{ session('error') }}</div></div>@endif
 @yield('content')
 </main>
 <section class="news">
@@ -113,23 +119,35 @@
 <footer class="ftr">
   <div class="wrap ftr-in">
     <div class="ftr-col"><span class="brand small">@include('partials.logo', ['tag' => false])</span><span>{{ __('shop.tagline') }}</span>@include('theme::partials.social')</div>
-    <div class="ftr-col"><strong>{{ __('shop.footer_orders') }}</strong><a href="{{ lr('menu') }}">{{ __('shop.nav_menu') }}</a><a href="{{ lr('events') }}">{{ __('shop.nav_events') }}</a><a href="{{ lr('office') }}">{{ __('shop.nav_office') }}</a><a href="{{ lr('voucher') }}">{{ __('extra.nav_voucher') }}</a><a href="{{ lr('gallery') }}">{{ __('extra.nav_gallery') }}</a><a href="{{ lr('reviews') }}">{{ __('extra.nav_reviews') }}</a></div>
+    <div class="ftr-col"><strong>{{ __('shop.footer_orders') }}</strong><a href="{{ lr('menu') }}">{{ __('shop.nav_menu') }}</a><a href="{{ lr('packages') }}">{{ __('extra.pkg_title') }}</a><a href="{{ lr('events') }}">{{ __('shop.nav_events') }}</a><a href="{{ lr('office') }}">{{ __('shop.nav_office') }}</a><a href="{{ lr('voucher') }}">{{ __('extra.nav_voucher') }}</a></div>
     <div class="ftr-col"><strong>{{ __('shop.footer_info') }}</strong>@foreach ($footerPages as $fp)<a href="{{ lr('page', $fp->slug) }}">{{ $fp->tr('title') }}</a>@endforeach</div>
+    <div class="ftr-col"><strong>{{ __('extra.nav_about') }}</strong><a href="{{ lr('gallery') }}">{{ __('extra.nav_gallery') }}</a><a href="{{ lr('reviews') }}">{{ __('extra.nav_reviews') }}</a><a href="{{ lr('delivery') }}">{{ __('extra.dz_title') }}</a></div>
     <div class="ftr-col"><strong>{{ __('shop.nav_contacts') }}</strong>@if ($phone)<a href="tel:{{ preg_replace('/\s+/', '', $phone) }}">{{ $phone }}</a>@endif @if ($m = setting('contact.email'))<a href="mailto:{{ $m }}">{{ $m }}</a>@endif<span>{{ setting('contact.hours') }}</span></div>
   </div>
   @if (setting('company.name'))
   <div class="wrap legal">{{ setting('company.name') }}@if (setting('company.eik')), {{ __('shop.eik') }} {{ setting('company.eik') }}@endif @if (setting('company.vat')), {{ __('shop.vat') }} {{ setting('company.vat') }}@endif @if (setting('company.address')), {{ setting('company.address') }}@endif @if (setting('contact.email')), {{ setting('contact.email') }}@endif. {{ __('shop.supervisor') }}</div>
   @endif
 </footer>
-@if ($ga = setting('analytics.ga_id'))
+@php($ga = setting('analytics.ga_id'))
+@php($px = setting('analytics.meta_pixel'))
+@if ($ga || $px)
 <div class="consent" id="consent" hidden role="dialog" aria-label="{{ __('shop.cookies_title') }}">
   <p>{{ __('shop.cookies_text') }} <a href="{{ lr('page', 'cookies') }}">{{ __('shop.cookies_more') }}</a></p>
   <div class="consent-btns"><button type="button" class="btn btn-gold btn-sm" data-consent="yes">{{ __('shop.cookies_yes') }}</button><button type="button" class="btn btn-gold btn-sm" data-consent="no">{{ __('shop.cookies_no') }}</button></div>
 </div>
 <script>
-(function(){var id=@json($ga),box=document.getElementById('consent'),k='pir-consent';
-  function load(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);document.head.appendChild(s);
-    window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',id,{anonymize_ip:true})}
+// Статистика (Google Analytics) и Meta пиксел се зареждат само след "Приемам". Събитията от страниците чакат в pirQ.
+(function(){var ga=@json($ga),px=@json($px),cur=@json(config('site.currency.code')),box=document.getElementById('consent'),k='pir-consent';
+  var gaNames={ViewContent:'view_item',AddToCart:'add_to_cart',InitiateCheckout:'begin_checkout',Purchase:'purchase'};
+  function send(e,p){var v=p.value!=null?+p.value:undefined;
+    if(window.fbq)fbq('track',e,{value:v,currency:cur,content_ids:p.id?[String(p.id)]:undefined,content_name:p.name,content_type:'product',num_items:p.qty},p.event_id?{eventID:p.event_id}:undefined);
+    if(window.gtag&&gaNames[e])gtag('event',gaNames[e],{value:v,currency:cur,transaction_id:p.event_id,items:p.id?[{item_id:String(p.id),item_name:p.name,quantity:p.qty||1}]:undefined})}
+  function load(){
+    if(ga){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(ga);document.head.appendChild(s);
+      window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',ga,{anonymize_ip:true})}
+    if(px){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init',px);fbq('track','PageView')}
+    var q=window.pirQ||[];window.pirQ=[];window.pirTrack=send;q.forEach(function(x){send(x[0],x[1])})}
   var v=null;try{v=localStorage.getItem(k)}catch(e){}
   if(v==='yes')load();else if(v!=='no')box.hidden=false;
   box.querySelectorAll('[data-consent]').forEach(function(b){b.addEventListener('click',function(){try{localStorage.setItem(k,b.dataset.consent)}catch(e){}box.hidden=true;if(b.dataset.consent==='yes')load()})});
@@ -155,7 +173,7 @@
     e.preventDefault();const btn=f.querySelector('button');btn.disabled=true;
     try{const r=await fetch(f.action,{method:'POST',headers:{'X-CSRF-TOKEN':tok,'Accept':'application/json'},body:new FormData(f)});const j=await r.json();
       const c=document.getElementById('cart-count');c.textContent=j.count;c.hidden=false;
-      const t=document.getElementById('toast');document.getElementById('toast-text').textContent=j.message;t.hidden=false;clearTimeout(window._tt);window._tt=setTimeout(()=>t.hidden=true,4000);
+      const t=document.getElementById('toast');document.getElementById('toast-text').textContent=j.message;if(f.dataset.track)pirTrack('AddToCart',JSON.parse(f.dataset.track));t.hidden=false;clearTimeout(window._tt);window._tt=setTimeout(()=>t.hidden=true,4000);
     }catch(err){f.submit()}btn.disabled=false;
   }));
   // Лента "страницата я има на вашия език" - без автоматично пренасочване.

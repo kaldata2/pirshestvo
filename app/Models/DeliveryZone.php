@@ -17,5 +17,5 @@ class DeliveryZone extends Model
 
     protected $guarded = ['id'];
 
-    protected $casts = ['name' => 'array', 'is_active' => 'boolean'];
+    protected $casts = ['name' => 'array', 'is_active' => 'boolean', 'radius_km' => 'float'];
 }

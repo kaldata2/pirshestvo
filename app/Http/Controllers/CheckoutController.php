@@ -19,7 +19,7 @@ class CheckoutController extends Controller
     /** Дните, в които може да се достави (без почивните, след нужното време за приготвяне). */
     public static function dates(): array
     {
-        $lead = (int) Cart::lines()->max(fn ($l) => $l->product->lead_hours) ?: (int) setting('shop.lead_hours', 24);
+        $lead = (int) Cart::lines()->max(fn ($l) => $l->lead_hours) ?: (int) setting('shop.lead_hours', 24);
         $closed = collect(preg_split('/\R/', (string) setting('shop.closed_days', '')))->map(fn ($d) => trim($d))->filter()->all();
         $start = now()->addHours($lead)->startOfDay();
         $dates = [];
@@ -76,6 +76,7 @@ class CheckoutController extends Controller
             'user' => auth()->user(),
             'depositFrom' => (int) setting('pay.deposit_from_cents', 0),
             'depositPercent' => (int) setting('pay.deposit_percent', 30),
+            'map' => DeliveryController::mapData(),
             'addresses' => auth()->user()?->addresses()->get() ?? collect(),
         ]);
     }
@@ -91,6 +92,7 @@ class CheckoutController extends Controller
             'delivery_method' => 'required|in:delivery,pickup',
             'zone' => 'required_if:delivery_method,delivery|nullable|integer|exists:delivery_zones,id',
             'address' => 'required_if:delivery_method,delivery|nullable|string|max:255',
+            'address_details' => 'nullable|string|max:255',
             'date' => 'required|date_format:Y-m-d',
             'slot' => 'required|string|in:'.implode(',', self::slots()),
             'name' => 'required|string|max:120',
@@ -113,6 +115,16 @@ class CheckoutController extends Controller
 
         $pickup = $data['delivery_method'] === 'pickup';
         $zone = $pickup ? null : DeliveryZone::find($data['zone']);
+        // Проверка на адреса по картата: намереният адрес решава зоната; извън зоните - не се доставя.
+        if (! $pickup && \App\Support\Geo::enabled()) {
+            $geo = \App\Support\Geo::check($data['address']);
+            if ($geo['found'] && ! $geo['zone']) {
+                return back()->withErrors(['address' => __('extra.dz_outside', ['km' => DeliveryController::km($geo['km'])])])->withInput();
+            }
+            if ($geo['zone']) {
+                $zone = $geo['zone'];
+            }
+        }
         $t = Cart::totals($zone, $pickup);
         if ($t['lines']->isEmpty()) {
             return redirect(lr('cart'));
@@ -132,6 +144,7 @@ class CheckoutController extends Controller
                 'delivery_method' => $pickup ? 'pickup' : 'delivery',
                 'delivery_zone_id' => $zone?->id,
                 'address' => $pickup ? null : $data['address'],
+                'address_details' => $pickup ? null : ($data['address_details'] ?? null),
                 'delivery_date' => $data['date'],
                 'delivery_slot' => $data['slot'],
                 'subtotal_cents' => $t['subtotal'], 'discount_cents' => $t['discount'],
@@ -144,6 +157,19 @@ class CheckoutController extends Controller
                 'notes' => $data['notes'] ?? null,
             ]);
             foreach ($t['lines'] as $line) {
+                if ($line->type === 'set') {
+                    $pk = $line->package;
+                    $order->items()->create([
+                        'package_id' => $pk->id,
+                        'name' => $pk->tr('name', 'bg').' - '.trans_choice('extra.persons', $line->qty, ['n' => $line->qty], 'bg'),
+                        'unit_price_cents' => intdiv($line->total, max(1, $line->qty)),
+                        'qty' => $line->qty,
+                        'total_cents' => $line->total,
+                        'details' => ['choices' => $line->choices, 'lines' => $pk->describe($line->choices, 'bg')],
+                    ]);
+
+                    continue;
+                }
                 $order->items()->create([
                     'product_id' => $line->product->id,
                     'name' => $line->product->tr('name', 'bg'),
@@ -168,7 +194,7 @@ class CheckoutController extends Controller
         // Логнат клиент: новият адрес и данните за фактура се запазват в профила за следващия път.
         if ($user = $request->user()) {
             if (! $pickup && ! $user->addresses()->where('address', $data['address'])->exists()) {
-                $user->addresses()->create(['delivery_zone_id' => $zone?->id, 'address' => $data['address'], 'phone' => $data['phone'], 'is_default' => ! $user->addresses()->exists()]);
+                $user->addresses()->create(['delivery_zone_id' => $zone?->id, 'address' => $data['address'], 'details' => $data['address_details'] ?? null, 'lat' => $geo['lat'] ?? null, 'lng' => $geo['lng'] ?? null, 'phone' => $data['phone'], 'is_default' => ! $user->addresses()->exists()]);
             }
             if ($order->wants_invoice && ! $user->invoice) {
                 $user->update(['invoice' => $order->invoice]);

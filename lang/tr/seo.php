@@ -24,4 +24,10 @@ return [
     'gallery_desc' => 'Düğün, şirket partisi, kokteyl ve kutlamalardaki catering hizmetimizden fotoğraflar: masalar, kanepeler ve tabaklar.',
     'voucher_title' => 'Catering hediye çeki - lezzet hediye edin',
     'voucher_desc' => '20 ile 1000 € arası catering hediye çeki verin. Hemen e-postayla gönderilir, her sipariş için 12 ay geçerlidir.',
+    'packages_title' => 'Etkinlikler için hazır catering menüleri',
+    'packages_desc' => 'Düğün, şirket partisi ve doğum günleri için hazır catering menüleri. Misafir sayısını seçin, yemekleri değiştirin ve online sipariş verin.',
+    'package_title' => ':name - kişi başı :price catering menüsü',
+    'package_desc' => ':name catering menüsü, :n kişiden itibaren, kişi başı :price. Yemekleri dilediğiniz gibi değiştirip teslimatla sipariş verin.',
+    'delivery_title' => 'Catering teslimatı - bölgeler ve fiyatlar',
+    'delivery_desc' => 'Haritada nereye teslimat yaptığımızı ve ücretini görün, adresinizi kontrol edin.',
 ];

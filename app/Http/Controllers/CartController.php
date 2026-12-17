@@ -12,7 +12,7 @@ class CartController extends Controller
     public function show()
     {
         $totals = Cart::totals();
-        $inCart = $totals['lines']->pluck('product.id')->all();
+        $inCart = $totals['lines']->pluck('product.id')->filter()->all();
 
         return view('theme::cart', [
             'totals' => $totals,
@@ -36,8 +36,29 @@ class CartController extends Controller
         return back()->with('status', __('shop.added', ['name' => $product->tr('name')]));
     }
 
+    /** Готово меню: брой хора и избрани ястия. */
+    public function addSet(Request $request)
+    {
+        $data = $request->validate(['package' => 'required|integer', 'persons' => 'required|integer|min:1|max:999', 'choices' => 'nullable|array', 'choices.*' => 'integer']);
+        $package = \App\Models\Package::withAll()->active()->findOrFail($data['package']);
+        Cart::addSet($package, (int) $data['persons'], $data['choices'] ?? []);
+        $msg = __('shop.added', ['name' => $package->tr('name')]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['count' => Cart::count(), 'message' => $msg]);
+        }
+
+        return redirect(lr('cart'))->with('status', $msg);
+    }
+
     public function update(Request $request)
     {
+        if ($request->filled('set')) {
+            $data = $request->validate(['set' => 'required|string|max:40', 'qty' => 'required|integer|min:0|max:999']);
+            Cart::setPersons($data['set'], (int) $data['qty']);
+
+            return redirect(lr('cart'));
+        }
         $data = $request->validate(['product' => 'required|integer', 'qty' => 'required|integer|min:0|max:999']);
         $product = Product::find($data['product']);
         $qty = (int) $data['qty'];

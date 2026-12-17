@@ -18,7 +18,7 @@ class SecurityHeaders
         $h->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         // Сайтът не зарежда нищо отвън (шрифтовете са наши). Админ панелът има свои нужди и е без CSP.
         if (! $request->is(config('site.admin_path'), config('site.admin_path').'/*', 'livewire*')) {
-            $h->set('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com");
+            $h->set('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com https://www.facebook.com https://*.basemaps.cartocdn.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com https://connect.facebook.net; frame-src https://challenges.cloudflare.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.facebook.com https://connect.facebook.net; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com");
         }
 
         return $response;

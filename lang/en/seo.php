@@ -24,4 +24,10 @@ return [
     'gallery_desc' => 'Photos of our catering at weddings, corporate parties, receptions and celebrations: our tables, canapés and platters.',
     'voucher_title' => 'Catering gift voucher - give a delicious gift',
     'voucher_desc' => 'Give a catering gift voucher from €20 to €1000. Sent by email instantly and valid for 12 months on any order.',
+    'packages_title' => 'Set catering menus for events with delivery',
+    'packages_desc' => 'Ready catering menus for weddings, company parties and birthdays. Choose the number of guests, swap dishes and order online with delivery.',
+    'package_title' => ':name - catering menu from :price per person',
+    'package_desc' => 'Catering menu :name for :n or more people, :price per person. Swap dishes to your taste and order with delivery.',
+    'delivery_title' => 'Catering delivery - areas and prices',
+    'delivery_desc' => 'See on the map where we deliver catering, what delivery costs, and check your address.',
 ];

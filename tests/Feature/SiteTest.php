@@ -238,10 +238,11 @@ class SiteTest extends TestCase
 
     public function test_every_page_has_search_title_description_and_schema(): void
     {
+        $this->seed(\Database\Seeders\PackageDemoSeeder::class);
         $product = Product::first();
         foreach (['bg' => '', 'de' => '/de'] as $lang => $prefix) {
             $titles = [];
-            foreach (['', '/menu', '/menu/'.$product->category->slug, '/p/'.$product->slug, '/events', '/office', '/contacts', '/reviews', '/gallery', '/gift-voucher'] as $path) {
+            foreach (['', '/menu', '/menu/'.$product->category->slug, '/p/'.$product->slug, '/events', '/office', '/contacts', '/reviews', '/gallery', '/gift-voucher', '/menus', '/menus/demo-menyu-klasik', '/delivery'] as $path) {
                 $html = $this->get(($prefix.$path) ?: '/')->assertOk()->getContent();
                 preg_match('~<title>(.*?)</title>~s', $html, $m);
                 $this->assertNotEmpty($m[1] ?? '', $lang.$path);
@@ -336,4 +337,99 @@ class SiteTest extends TestCase
         $this->get('/contacts')->assertHeader('X-Page-Cache', 'MISS')->assertSee('пон-пет 09:00-18:00');
         $this->get('/cart')->assertHeaderMissing('X-Page-Cache');
     }
+
+    public function test_set_menu_with_swaps_goes_to_cart_order_and_reorder(): void
+    {
+        $this->seed(\Database\Seeders\PackageDemoSeeder::class);
+        \Illuminate\Support\Facades\Http::fake(['nominatim.openstreetmap.org/*' => \Illuminate\Support\Facades\Http::response([['lat' => '42.6950', 'lon' => '23.3250', 'display_name' => 'София']])]);
+        $pk = \App\Models\Package::withAll()->where('slug', 'demo-menyu-klasik')->first();
+        $this->get('/menus')->assertOk()->assertSee($pk->tr('name'));
+        $this->get('/menus/'.$pk->slug)->assertOk()->assertSee('pkg-opt', false);
+        $this->get('/en/menus/'.$pk->slug)->assertOk()->assertSee('Classic menu');
+        $this->get('/menu')->assertSee($pk->tr('name'));
+        $this->get('/')->assertSee($pk->tr('name'));
+
+        // Замяна с доплащане 1,50 € на човек; брой хора под минимума се вдига до него.
+        $bites = $pk->slots[0];
+        $chef = $bites->options->firstWhere('extra_cents', 150);
+        $this->post('/cart/set', ['package' => $pk->id, 'persons' => 3, 'choices' => [$bites->id => $chef->product_id]])->assertRedirect('/cart');
+        $line = \App\Support\Cart::lines()->first();
+        $this->assertSame(10, $line->qty);
+        $this->assertSame((2190 + 150) * 10, $line->total);
+        $this->get('/cart')->assertOk()->assertSee($chef->product->tr('name'));
+        // Чужд продукт в избора се пренебрегва - остава предложеното.
+        $this->post('/cart/set', ['package' => $pk->id, 'persons' => 20, 'choices' => [$pk->slots[1]->id => Product::where('slug', 'mini-burgeri')->value('id')]]);
+        $this->assertSame(2, collect(\App\Support\Cart::sets())->count());
+        $key = collect(\App\Support\Cart::sets())->keys()->last();
+        $this->post('/cart/update', ['set' => $key, 'qty' => 0]);
+        $this->assertSame(1, \App\Support\Cart::count());
+
+        $user = User::factory()->create(['role' => 'customer']);
+        $this->actingAs($user)->post('/checkout', $this->orderData())->assertSessionHasNoErrors();
+        $order = $user->orders()->with('items')->first();
+        $item = $order->items->first();
+        $this->assertSame($pk->id, $item->package_id);
+        $this->assertSame(10, $item->qty);
+        $this->assertSame(23400, $item->total_cents);
+        $this->assertSame($chef->product_id, $item->details['choices'][$bites->id]);
+        $this->get('/account/orders/'.$order->number)->assertOk()->assertSee($chef->product->tr('name'))->assertSee('ostep', false);
+        $this->post('/account/reorder/'.$order->number)->assertRedirect('/cart')->assertSessionHas('status');
+        $this->assertSame((2190 + 150) * 10, \App\Support\Cart::lines()->first()->total);
+        // Чужда поръчка не се отваря.
+        $this->actingAs(User::factory()->create(['role' => 'customer']))->get('/account/orders/'.$order->number)->assertNotFound();
+    }
+
+    public function test_delivery_address_is_checked_on_the_map(): void
+    {
+        $this->seed(\Database\Seeders\PackageDemoSeeder::class);
+        $this->get('/delivery')->assertOk()->assertSee('data-dz-map', false);
+        \Illuminate\Support\Facades\Http::fake(['nominatim.openstreetmap.org/*' => \Illuminate\Support\Facades\Http::sequence()
+            ->push([['lat' => '42.6977', 'lon' => '23.4000', 'display_name' => 'Младост']])   // ~6,4 км - втората зона
+            ->push([])                                                                        // не е намерен (с града)
+            ->push([])                                                                        // не е намерен (без града)
+            ->push([['lat' => '42.1354', 'lon' => '24.7453', 'display_name' => 'Пловдив']])]);
+        $res = $this->postJson('/delivery/check', ['address' => 'ж.к. Младост 1, бл. 5'])->assertOk()->json();
+        $this->assertTrue($res['ok']);
+        $this->assertSame(\App\Models\DeliveryZone::where('sort_order', 2)->value('id'), $res['zone']);
+        $this->assertSame('not_found', $this->postJson('/delivery/check', ['address' => 'нещо непознато'])->json('state'));
+        $out = $this->postJson('/delivery/check', ['address' => 'Пловдив, ул. Главна 1'])->json();
+        $this->assertSame('outside', $out['state']);
+
+        // Поръчка: адресът решава зоната (избраната първа зона се сменя с втората), извън зоните - грешка.
+        $this->post('/cart/add', ['product' => Product::where('slug', 'goliamo-plato')->value('id'), 'qty' => 1]);
+        $this->post('/checkout', ['address' => 'ж.к. Младост 1, бл. 5', 'address_details' => 'вх. Б, ет. 3'] + $this->orderData())->assertSessionHasNoErrors();
+        $order = Order::first();
+        $this->assertSame(\App\Models\DeliveryZone::where('sort_order', 2)->value('id'), $order->delivery_zone_id);
+        $this->assertSame('вх. Б, ет. 3', $order->address_details);
+        $this->post('/cart/add', ['product' => Product::where('slug', 'goliamo-plato')->value('id'), 'qty' => 1]);
+        $this->post('/checkout', ['address' => 'Пловдив, ул. Главна 1'] + $this->orderData())->assertSessionHasErrors('address');
+    }
+
+    public function test_account_shows_favorites_and_edits_an_address(): void
+    {
+        $user = User::factory()->create(['role' => 'customer', 'name' => 'Мария Петрова']);
+        $p = Product::where('slug', 'goliamo-plato')->first();
+        $this->actingAs($user)->post('/cart/add', ['product' => $p->id, 'qty' => 1]);
+        $this->post('/checkout', $this->orderData())->assertSessionHasNoErrors();
+        $this->get('/account')->assertOk()->assertSee('Мария')->assertSee('acc-tiles', false)->assertSee($p->tr('name'));
+        $a = $user->addresses()->first();
+        $zone = \App\Models\DeliveryZone::where('sort_order', 3)->value('id');
+        $this->post('/account/addresses/'.$a->id, ['address' => 'ул. Нова 5', 'details' => 'ет. 2', 'delivery_zone_id' => $zone])->assertRedirect();
+        $this->assertDatabaseHas('addresses', ['id' => $a->id, 'address' => 'ул. Нова 5', 'details' => 'ет. 2', 'delivery_zone_id' => $zone]);
+        // Чужд адрес не се променя.
+        $this->actingAs(User::factory()->create(['role' => 'customer']))->post('/account/addresses/'.$a->id, ['address' => 'x', 'delivery_zone_id' => $zone])->assertNotFound();
+    }
+
+    public function test_meta_pixel_and_analytics_wait_for_consent(): void
+    {
+        $this->get('/')->assertDontSee('id="consent"', false);
+        Setting::put('analytics.meta_pixel', '123456789012345');
+        $html = $this->get('/p/kanapeta-asorti')->getContent();
+        $this->assertStringContainsString('id="consent"', $html);
+        $this->assertStringContainsString('123456789012345', $html);
+        $this->assertStringContainsString("pirTrack('ViewContent'", $html);
+        // Скриптът на Meta се добавя само от функцията след "Приемам", не направо в страницата.
+        $this->assertStringNotContainsString('<script src="https://connect.facebook.net', $html);
+    }
 }
+

@@ -44,6 +44,13 @@
 </section>
 @endif
 
+@if ($packages->isNotEmpty())
+<section class="wrap block">
+  <div class="block-head"><h2>{{ __('extra.pkg_home') }}</h2><a href="{{ lr('packages') }}" class="more">{{ __('extra.pkg_all') }} →</a></div>
+  <div class="grid3">@foreach ($packages as $package)@include('theme::partials.package-card')@endforeach</div>
+</section>
+@endif
+
 <section class="wrap block">
   <h2>{{ __('shop.how_title') }}</h2>
   <div class="grid3 steps">

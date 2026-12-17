@@ -9,7 +9,7 @@ class Address extends Model
 {
     protected $guarded = ['id'];
 
-    protected $casts = ['is_default' => 'boolean'];
+    protected $casts = ['is_default' => 'boolean', 'lat' => 'float', 'lng' => 'float'];
 
     public function zone(): BelongsTo
     {

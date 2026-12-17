@@ -17,10 +17,13 @@
     <p class="card pad">{{ __('shop.done_bank', ['number' => $order->number, 'iban' => setting('pay.iban', '-')]) }}</p>
   @endif
   <div class="card pad">
-    @foreach ($order->items as $i)<div class="sum-line"><span>{{ $i->qty }} × {{ $i->product?->tr('name') ?? $i->name }}</span><span>{{ money($i->total_cents) }}</span></div>@endforeach
+    @foreach ($order->items as $i)<div class="sum-line"><span>{{ $i->label() }}@foreach ($i->detailLines() as $d)<small class="muted d-block">{{ $d['slot'] }}: {{ $d['product'] }}</small>@endforeach</span><span>{{ money($i->total_cents) }}</span></div>@endforeach
     @if ($order->voucher_cents)<div class="sum-line"><span>{{ __('extra.voucher_line', ['code' => $order->voucher_code]) }}</span><span>-{{ money($order->voucher_cents) }}</span></div>@endif
     <div class="sum-line grand"><span>{{ __('shop.total') }}</span><span>{{ money($order->total_cents) }}</span></div>
   </div>
   <a href="{{ lr('menu') }}" class="btn btn-gold">{{ __('shop.continue_shopping') }}</a>
 </section>
+@push('scripts')
+<script>try{var k='pir-p-{{ $order->number }}';if(!localStorage.getItem(k)){localStorage.setItem(k,'1');pirTrack('Purchase',@json(['value' => $order->total_cents / 100, 'event_id' => $order->number, 'qty' => $order->items->sum('qty')]))}}catch(e){}</script>
+@endpush
 @endsection

@@ -39,6 +39,11 @@
     </div>
   </div>
 
+  @if ($packages->isNotEmpty())
+    <div class="block-head menu-pkgs-head"><h2 class="sub">{{ __('extra.pkg_title') }}</h2><a href="{{ lr('packages') }}" class="more">{{ __('extra.pkg_all') }} →</a></div>
+    <div class="grid3">@foreach ($packages as $package)@include('theme::partials.package-card')@endforeach</div>
+    <h2 class="sub">{{ __('extra.pkg_single') }}</h2>
+  @endif
   @if ($products->isEmpty())
     <p class="empty">{{ __('shop.no_products') }}</p>
   @else

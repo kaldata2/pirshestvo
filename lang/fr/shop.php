@@ -46,7 +46,7 @@ return [
     'checkout_title' => 'Commande',
     'step_delivery' => 'Livraison', 'step_details' => 'Vos coordonnées', 'step_payment' => 'Paiement',
     'delivery' => 'Livraison', 'pickup' => 'Retrait à la cuisine', 'pickup_text' => 'Sans frais de livraison',
-    'zone' => 'Zone', 'address' => 'Adresse de livraison', 'address_ph' => 'Rue, numéro, entrée, étage',
+    'zone' => 'Zone', 'address' => 'Adresse de livraison', 'address_ph' => 'Rue et numéro, quartier',
     'date' => 'Jour', 'date_ph' => 'Choisir une date', 'slot' => 'Heure', 'more_dates' => 'Plus de jours',
     'name' => 'Nom et prénom', 'phone' => 'Téléphone', 'email' => 'E-mail',
     'want_invoice' => 'Je souhaite une facture', 'company' => 'Société', 'eik' => 'N° d\'entreprise', 'vat' => 'N° de TVA', 'mol' => 'Représentant', 'company_address' => 'Adresse de la société',

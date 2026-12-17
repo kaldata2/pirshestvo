@@ -24,4 +24,10 @@ return [
     'gallery_desc' => 'Fotos von unserem Catering bei Hochzeiten, Firmenfeiern, Empfängen und Festen: Tische, Fingerfood und Platten.',
     'voucher_title' => 'Catering-Gutschein - Genuss verschenken',
     'voucher_desc' => 'Verschenken Sie einen Catering-Gutschein von 20 bis 1000 €. Sofort per E-Mail, 12 Monate für jede Bestellung gültig.',
+    'packages_title' => 'Fertige Catering-Menüs für Feiern mit Lieferung',
+    'packages_desc' => 'Fertige Catering-Menüs für Hochzeiten, Firmenfeiern und Geburtstage. Gästezahl wählen, Gerichte tauschen und online mit Lieferung bestellen.',
+    'package_title' => ':name - Catering-Menü ab :price pro Person',
+    'package_desc' => 'Catering-Menü :name ab :n Personen, :price pro Person. Gerichte nach Geschmack tauschen und mit Lieferung bestellen.',
+    'delivery_title' => 'Catering-Lieferung - Gebiete und Preise',
+    'delivery_desc' => 'Sehen Sie auf der Karte, wohin wir liefern, was die Lieferung kostet, und prüfen Sie Ihre Adresse.',
 ];

@@ -28,11 +28,16 @@
         <div class="lbl">{{ __('shop.my_addresses') }}</div>
         <div class="tiles tiles-2">
           @foreach ($addresses as $a)
-            <label class="tile tile-sm"><input type="radio" name="saved" value="{{ $a->id }}" data-zone="{{ $a->delivery_zone_id }}" data-address="{{ $a->address }}" @checked($a->is_default && ! old('address'))><span>{{ $a->label ?: $a->address }}@if ($a->label)<small>{{ $a->address }}</small>@endif</span></label>
+            <label class="tile tile-sm"><input type="radio" name="saved" value="{{ $a->id }}" data-zone="{{ $a->delivery_zone_id }}" data-address="{{ $a->address }}" data-details="{{ $a->details }}" @checked($a->is_default && ! old('address'))><span>{{ $a->label ?: $a->address }}@if ($a->label)<small>{{ $a->address }}</small>@endif</span></label>
           @endforeach
         </div>
         @endif
-        <label class="fld"><span>{{ __('shop.address') }}</span><input name="address" class="input" value="{{ old('address', $addresses->firstWhere('is_default', true)?->address) }}" placeholder="{{ __('shop.address_ph') }}" autocomplete="street-address"></label>
+        <label class="fld"><span>{{ __('shop.address') }}</span><input name="address" class="input" value="{{ old('address', $addresses->firstWhere('is_default', true)?->address) }}" placeholder="{{ __('shop.address_ph') }}" autocomplete="street-address" @if ($map) data-addr-check="addr-out" @endif></label>
+        @if ($map)<p id="addr-out" class="dz-result" hidden aria-live="polite"></p>@endif
+        <label class="fld"><span>{{ __('extra.addr_details') }}</span><input name="address_details" class="input" maxlength="255" value="{{ old('address_details', $addresses->firstWhere('is_default', true)?->details) }}" placeholder="{{ __('extra.addr_details_ph') }}"></label>
+        @if ($map)
+        <details class="dz-details"><summary>{{ __('extra.dz_see_map') }}</summary>@include('theme::partials.delivery-map')</details>
+        @endif
       </div>
       <div class="lbl">{{ __('shop.date') }}</div>
       <div class="dates">
@@ -86,18 +91,20 @@
   <aside class="card summary">
     <h2 class="sub">{{ __('shop.summary') }}</h2>
     @foreach ($totals['lines'] as $line)
-      <div class="sum-line"><span>{{ $line->qty }} × {{ $line->product->tr('name') }}</span><span>{{ money($line->total) }}</span></div>
+      <div class="sum-line"><span>@if ($line->type === 'set'){{ $line->name }} · {{ trans_choice('extra.persons', $line->qty, ['n' => $line->qty]) }}@else{{ $line->qty }} × {{ $line->name }}@endif</span><span>{{ money($line->total) }}</span></div>
     @endforeach
     @include('theme::partials.totals')
     <div class="form-btns"><a href="{{ lr('cart') }}" class="btn btn-line">{{ __('shop.cancel') }}</a><button class="btn btn-gold">{{ __('shop.place_order') }}</button></div>
   </aside>
 </form>
+@include('theme::partials.address-check')
 @push('scripts')
+<script>pirTrack('InitiateCheckout',@json(['value' => $totals['subtotal'] / 100, 'qty' => $totals['lines']->count()]));</script>
 <script>
 (function(){const f=document.getElementById('checkout');
   const sync=()=>{const pick=f.querySelector('[name=delivery_method]:checked')?.value==='pickup';f.querySelector('.only-delivery').hidden=pick;f.querySelector('[name=address]').required=!pick};
   f.querySelectorAll('[name=delivery_method]').forEach(r=>r.addEventListener('change',sync));sync();
-  f.querySelectorAll('[name=saved]').forEach(r=>r.addEventListener('change',()=>{f.querySelector('[name=address]').value=r.dataset.address;const z=f.querySelector('[name=zone][value="'+r.dataset.zone+'"]');if(z)z.checked=true}));
+  f.querySelectorAll('[name=saved]').forEach(r=>r.addEventListener('change',()=>{const a=f.querySelector('[name=address]');a.value=r.dataset.address;a.dispatchEvent(new Event('change'));f.querySelector('[name=address_details]').value=r.dataset.details||'';const z=f.querySelector('[name=zone][value="'+r.dataset.zone+'"]');if(z)z.checked=true}));
   document.getElementById('inv').addEventListener('change',e=>f.querySelector('.invoice').hidden=!e.target.checked);
   document.getElementById('more-dates').addEventListener('click',e=>{f.querySelector('.dates').classList.add('all');e.target.remove()});
 })();

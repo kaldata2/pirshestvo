@@ -13,7 +13,7 @@
     </div>
     <div class="product-foot">
       <span class="price">{{ $product->price() }} @if ($old = $product->oldPrice())<s>{{ $old }}</s>@endif</span>
-      <form method="post" action="{{ lr('cart.add') }}" data-add>@csrf<input type="hidden" name="product" value="{{ $product->id }}"><input type="hidden" name="qty" value="{{ $product->min_qty }}">
+      <form method="post" action="{{ lr('cart.add') }}" data-add data-track='@json(['id' => $product->id, 'name' => $product->tr('name'), 'value' => $product->price_cents * $product->min_qty / 100, 'qty' => $product->min_qty])'>@csrf<input type="hidden" name="product" value="{{ $product->id }}"><input type="hidden" name="qty" value="{{ $product->min_qty }}">
         <button class="btn btn-gold btn-sm">@include('theme::partials.icon', ['name' => 'cart', 'size' => 16]){{ __('shop.add_to_cart') }}</button>
       </form>
     </div>

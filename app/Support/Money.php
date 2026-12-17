@@ -21,6 +21,16 @@ class Money
         return $style['symbol'] === 'before' ? $symbol.$space.$number : $number.$space.$symbol;
     }
 
+    /** Как се пише сума на езика - за скриптове в браузъра (moneyText). */
+    public static function style(?string $locale = null): array
+    {
+        $locale ??= app()->getLocale();
+        $style = config("site.languages.$locale.money") ?? config('site.languages.bg.money');
+
+        return ['symbol' => config('site.currency.symbol', '€'), 'before' => $style['symbol'] === 'before', 'space' => (bool) $style['space'],
+            'decimal' => $style['decimal'], 'group' => $style['group'] === ' ' ? "\u{00A0}" : $style['group']];
+    }
+
     /** От текст в админ панела ("12,50") към центове. */
     public static function toCents(mixed $value): ?int
     {

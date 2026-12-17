@@ -11,6 +11,9 @@ class ListDeliveryZones extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [\Filament\Actions\CreateAction::make()];
+        return [
+            \Filament\Actions\Action::make('map')->label('Виж картата в сайта')->color('gray')->url(fn () => lr('delivery'))->openUrlInNewTab(),
+            \Filament\Actions\CreateAction::make(),
+        ];
     }
 }

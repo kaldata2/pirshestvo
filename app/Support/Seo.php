@@ -134,6 +134,35 @@ class Seo
         ]));
     }
 
+    /** Готово меню: продукт с цена на човек (цената за предложения брой хора е в описанието). */
+    public static function package(\App\Models\Package $p): string
+    {
+        return self::json(array_filter([
+            '@context' => 'https://schema.org', '@type' => 'Product',
+            'name' => $p->tr('name'), 'description' => $p->tr('description') ?: $p->tr('short'),
+            'sku' => 'menu-'.$p->id, 'image' => $p->imageUrl(),
+            'brand' => ['@type' => 'Brand', 'name' => config('site.brand')],
+            'offers' => [
+                '@type' => 'Offer', 'url' => lr('package', $p->slug), 'priceCurrency' => config('site.currency.code'),
+                'price' => number_format($p->price_per_person_cents / 100, 2, '.', ''),
+                'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'price' => number_format($p->price_per_person_cents / 100, 2, '.', ''), 'priceCurrency' => config('site.currency.code'), 'unitText' => 'person',
+                    'eligibleQuantity' => ['@type' => 'QuantitativeValue', 'minValue' => $p->min_persons, 'maxValue' => $p->max_persons]],
+                'availability' => 'https://schema.org/InStock', 'itemCondition' => 'https://schema.org/NewCondition',
+                'priceValidUntil' => now()->addYear()->endOfYear()->toDateString(), 'seller' => ['@id' => url('/').'#org'],
+            ],
+        ]));
+    }
+
+    public static function packageList(iterable $packages): string
+    {
+        $items = [];
+        foreach ($packages as $p) {
+            $items[] = ['@type' => 'ListItem', 'position' => count($items) + 1, 'url' => lr('package', $p->slug), 'name' => $p->tr('name')];
+        }
+
+        return $items ? self::json(['@context' => 'https://schema.org', '@type' => 'ItemList', 'numberOfItems' => count($items), 'itemListElement' => $items]) : '';
+    }
+
     /** Всички публични адреси за sitemap.xml: [адрес на основния език => [език => адрес]]. */
     public static function sitemap(): array
     {
@@ -142,11 +171,12 @@ class Seo
         $add = function (string $name, mixed $params = []) use (&$rows, $langs) {
             $rows[] = collect($langs)->mapWithKeys(fn ($l) => [$l => lr($name, $params, $l)])->all();
         };
-        foreach (['home', 'menu', 'events', 'office', 'contacts', 'reviews', 'gallery', 'voucher'] as $r) {
+        foreach (['home', 'menu', 'packages', 'events', 'office', 'contacts', 'delivery', 'reviews', 'gallery', 'voucher'] as $r) {
             $add($r);
         }
         Category::where('is_active', true)->orderBy('sort_order')->pluck('slug')->each(fn ($s) => $add('category', $s));
         Product::active()->orderBy('sort_order')->pluck('slug')->each(fn ($s) => $add('product', $s));
+        \App\Models\Package::active()->orderBy('sort_order')->pluck('slug')->each(fn ($s) => $add('package', $s));
         \App\Models\Page::where('is_active', true)->pluck('slug')->each(fn ($s) => $add('page', $s));
         \App\Models\GalleryAlbum::active()->pluck('slug')->each(fn ($s) => $add('album', $s));
 

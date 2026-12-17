@@ -46,7 +46,7 @@ return [
     'checkout_title' => 'Checkout',
     'step_delivery' => 'Delivery', 'step_details' => 'Your details', 'step_payment' => 'Payment',
     'delivery' => 'Delivery', 'pickup' => 'Pick-up from the kitchen', 'pickup_text' => 'No delivery fee',
-    'zone' => 'Area', 'address' => 'Delivery address', 'address_ph' => 'Street, number, entrance, floor',
+    'zone' => 'Area', 'address' => 'Delivery address', 'address_ph' => 'Street and number, district',
     'date' => 'Day', 'date_ph' => 'Choose a date', 'slot' => 'Time', 'more_dates' => 'More days',
     'name' => 'Full name', 'phone' => 'Phone', 'email' => 'Email',
     'want_invoice' => 'I need an invoice', 'company' => 'Company', 'eik' => 'Company ID', 'vat' => 'VAT number', 'mol' => 'Representative', 'company_address' => 'Company address',

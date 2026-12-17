@@ -24,4 +24,10 @@ return [
     'gallery_desc' => 'Photos de notre service traiteur lors de mariages, soirées d’entreprise, cocktails et fêtes : tables, canapés et plateaux.',
     'voucher_title' => 'Bon cadeau traiteur - offrez un moment gourmand',
     'voucher_desc' => 'Offrez un bon cadeau traiteur de 20 à 1000 €. Envoyé par e-mail tout de suite, valable 12 mois sur toute commande.',
+    'packages_title' => 'Menus traiteur pour événements livrés',
+    'packages_desc' => 'Menus traiteur pour mariages, soirées d’entreprise et anniversaires. Choisissez le nombre d’invités, changez les plats et commandez en ligne.',
+    'package_title' => ':name - menu traiteur dès :price par personne',
+    'package_desc' => 'Menu traiteur :name dès :n personnes, :price par personne. Changez les plats à votre goût et commandez avec livraison.',
+    'delivery_title' => 'Livraison traiteur - zones et tarifs',
+    'delivery_desc' => 'Voyez sur la carte où nous livrons, le prix de la livraison, et vérifiez votre adresse.',
 ];

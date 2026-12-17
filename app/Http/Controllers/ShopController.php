@@ -44,6 +44,8 @@ class ShopController extends Controller
             'products' => $products,
             'diets' => $diets,
             'sort' => $sort,
+            // Готовите менюта горе в общото меню, без филтри.
+            'packages' => ! $category && ! $diets ? \App\Models\Package::withAll()->active()->orderBy('sort_order')->take(3)->get() : collect(),
         ]);
     }
 

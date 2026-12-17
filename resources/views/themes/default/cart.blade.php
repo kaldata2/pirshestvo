@@ -11,18 +11,21 @@
   <div class="two-col">
     <div class="lines">
       @foreach ($totals['lines'] as $line)
+        @php($field = $line->type === 'set' ? 'set' : 'product')
         <div class="line card">
-          <a href="{{ lr('product', $line->product->slug) }}" class="line-img">@if ($img = $line->product->imageUrl())<img src="{{ $img }}" alt="">@endif</a>
+          <a href="{{ $line->url }}" class="line-img">@if ($line->image)<img src="{{ $line->image }}" alt="">@endif</a>
           <div class="line-info">
-            <a href="{{ lr('product', $line->product->slug) }}" class="line-name">{{ $line->product->tr('name') }}</a>
-            <span class="muted">{{ $line->product->price() }}</span>
+            <a href="{{ $line->url }}" class="line-name">{{ $line->name }}</a>
+            <span class="muted">{{ $line->unit }}@if ($line->type === 'set') · {{ trans_choice('extra.persons', $line->qty, ['n' => $line->qty]) }}@endif</span>
+            @if ($line->details)<ul class="line-details">@foreach ($line->details as $d)<li><span>{{ $d['slot'] }}:</span> {{ $d['product'] }}</li>@endforeach</ul>@endif
           </div>
+          @php($step = $line->type === 'set' ? 5 : 1)
           <form method="post" action="{{ lr('cart.update') }}" class="qty qty-sm">@csrf
-            <input type="hidden" name="product" value="{{ $line->product->id }}">
-            <button name="qty" value="{{ $line->qty - 1 }}" aria-label="-">−</button><span>{{ $line->qty }}</span><button name="qty" value="{{ $line->qty + 1 }}" aria-label="+">+</button>
+            <input type="hidden" name="{{ $field }}" value="{{ $line->key }}">
+            <button name="qty" value="{{ max($line->type === 'set' ? $line->package->min_persons : 0, $line->qty - $step) }}" aria-label="-">−</button><span>{{ $line->qty }}</span><button name="qty" value="{{ $line->qty + $step }}" aria-label="+">+</button>
           </form>
           <strong class="line-total">{{ money($line->total) }}</strong>
-          <form method="post" action="{{ lr('cart.update') }}">@csrf<input type="hidden" name="product" value="{{ $line->product->id }}"><button name="qty" value="0" class="link-btn">{{ __('shop.remove') }}</button></form>
+          <form method="post" action="{{ lr('cart.update') }}">@csrf<input type="hidden" name="{{ $field }}" value="{{ $line->key }}"><button name="qty" value="0" class="link-btn">{{ __('shop.remove') }}</button></form>
         </div>
       @endforeach
 

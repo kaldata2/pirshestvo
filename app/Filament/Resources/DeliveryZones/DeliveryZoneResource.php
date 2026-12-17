@@ -46,7 +46,10 @@ class DeliveryZoneResource extends Resource
             Section::make('1. Име на зоната')->schema([
                 Fields::translated('zone', ['name' => ['Име (напр. "София - център")', 'text']]),
             ]),
-            Section::make('2. Цени')->columns(2)->schema([
+            Section::make('2. Докъде стига зоната')->description('Зоните са кръгове около кухнята (точката е в Настройки > Поръчки). Адресът на клиента се проверява по картата и попада в най-малкия кръг, който го съдържа. Без радиус зоната се избира само ръчно.')->schema([
+                TextInput::make('radius_km')->label('До колко км от кухнята (по права линия)')->numeric()->step(0.5)->suffix('км')->placeholder('напр. 5'),
+            ]),
+            Section::make('3. Цени')->columns(2)->schema([
                 Fields::money('fee_cents', 'Цена на доставката')->required(),
                 Fields::money('free_from_cents', 'Безплатна доставка над')->helperText('Празно - никога безплатна.'),
                 Fields::money('min_order_cents', 'Минимална поръчка'),
@@ -63,6 +66,7 @@ class DeliveryZoneResource extends Resource
             ->reorderable('sort_order')
             ->columns([
                 TextColumn::make('name')->label('Зона')->state(fn ($record) => $record->tr('name', 'bg')),
+                TextColumn::make('radius_km')->label('До')->formatStateUsing(fn ($state) => $state ? rtrim(rtrim(number_format($state, 1, ',', ''), '0'), ',').' км' : '-'),
                 TextColumn::make('fee_cents')->label('Доставка')->formatStateUsing(fn ($state) => Money::format($state, 'bg')),
                 TextColumn::make('free_from_cents')->label('Безплатна над')->formatStateUsing(fn ($state) => $state ? Money::format($state, 'bg') : '-'),
                 TextColumn::make('min_order_cents')->label('Мин. поръчка')->formatStateUsing(fn ($state) => Money::format($state, 'bg')),
