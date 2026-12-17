@@ -12,6 +12,11 @@ class Category extends Model
 
     protected $guarded = ['id'];
 
+    protected static function booted(): void
+    {
+        static::saving(fn (self $c) => $c->image = \App\Support\Images::optimize($c->image));
+    }
+
     protected $casts = ['name' => 'array', 'description' => 'array', 'is_active' => 'boolean'];
 
     public function products(): HasMany

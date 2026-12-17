@@ -1,0 +1,160 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\EventInquiry;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\Setting;
+use App\Models\User;
+use Database\Seeders\DemoSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class SiteTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(DemoSeeder::class);
+    }
+
+    public function test_public_pages_open_in_every_language(): void
+    {
+        foreach (['', '/en', '/de', '/fr', '/ru', '/uk', '/tr'] as $p) {
+            foreach (['/', '/menu', '/menu/plata', '/p/kanapeta-asorti', '/events', '/office', '/contacts', '/cart', '/login', '/register', '/forgot-password', '/page/terms'] as $u) {
+                $res = $this->get(rtrim($p.$u, '/') ?: '/');
+                $res->assertOk();
+                $this->assertSame(1, substr_count($res->getContent(), '<h1'), "едно H1 на $p$u");
+            }
+        }
+        $this->get('/menu?diet[]=vegan&sort=price_asc')->assertOk();
+        $this->get('/nyama-takava')->assertNotFound();
+    }
+
+    public function test_seo_files(): void
+    {
+        $this->get('/robots.txt')->assertOk()->assertSee('Disallow: /');
+        Setting::put('site.indexing', true);
+        $this->get('/robots.txt')->assertOk()->assertSee('Sitemap:');
+        $this->get('/sitemap.xml')->assertOk()->assertSee('/p/kanapeta-asorti');
+        $this->get('/llms.txt')->assertOk();
+        $this->get('/p/kanapeta-asorti')->assertSee('application/ld+json', false)->assertSee('rel="canonical"', false);
+    }
+
+    public function test_cart_and_cash_order(): void
+    {
+        $p = Product::where('slug', 'goliamo-plato')->first();
+        $this->post('/cart/add', ['product' => $p->id, 'qty' => 2])->assertRedirect();
+        $this->get('/cart')->assertOk()->assertSee($p->tr('name'));
+        $this->post('/cart/coupon', ['code' => 'pirshestvo10'])->assertSessionHasNoErrors();
+        $this->get('/checkout')->assertOk();
+        $res = $this->post('/checkout', $this->orderData());
+        $res->assertSessionHasNoErrors();
+        $order = Order::first();
+        $this->assertNotNull($order);
+        $this->assertSame(23800, $order->subtotal_cents);
+        $this->assertSame(2380, $order->discount_cents);
+        $this->assertSame(0, $order->delivery_cents); // над прага за безплатна доставка
+        $this->assertSame(21420, $order->total_cents);
+        $this->get('/order/'.$order->number)->assertOk();
+    }
+
+    public function test_deposit_is_required_over_threshold(): void
+    {
+        Setting::put('pay.deposit_from_cents', 10000);
+        Setting::put('pay.deposit_percent', 30);
+        $p = Product::where('slug', 'goliamo-plato')->first();
+        $this->post('/cart/add', ['product' => $p->id, 'qty' => 1]);
+        $this->post('/checkout', $this->orderData())->assertSessionHasNoErrors();
+        $order = Order::first();
+        $this->assertSame((int) round($order->total_cents * 0.3), $order->deposit_cents);
+        $this->get('/order/'.$order->number)->assertOk();
+    }
+
+    public function test_event_inquiry_and_contact(): void
+    {
+        $this->post('/events', ['event_type' => 'wedding', 'service_style' => 'buffet', 'guests' => 50, 'extras' => ['drinks', 'staff'],
+            'name' => 'Иван', 'phone' => '0888', 'email' => 'ivan@example.com'])->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame(50 * 3200 + 50 * 800 + 2 * 9000, EventInquiry::first()->estimate_cents);
+        $this->post('/contacts', ['name' => 'Иван', 'email' => 'ivan@example.com', 'message' => 'Здравейте', 'consent' => 1])->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('contact_messages', 1);
+        $this->post('/newsletter', ['email' => 'ivan@example.com'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('newsletter_subscribers', ['email' => 'ivan@example.com', 'confirmed_at' => null]);
+    }
+
+    public function test_bots_are_stopped_by_the_hidden_field(): void
+    {
+        $this->post('/contacts', ['name' => 'Bot', 'email' => 'b@example.com', 'message' => 'spam', 'consent' => 1, 'website' => 'http://spam'])->assertStatus(422);
+        $this->assertDatabaseCount('contact_messages', 0);
+    }
+
+    public function test_register_account_address_and_reorder(): void
+    {
+        $this->post('/register', ['name' => 'Мария', 'email' => 'maria@example.com', 'phone' => '0899', 'password' => 'parola-12345', 'password_confirmation' => 'parola-12345', 'terms' => 1])
+            ->assertSessionHasNoErrors()->assertRedirect('/account');
+        $user = User::where('email', 'maria@example.com')->first();
+        $this->assertSame('customer', $user->role);
+        $this->actingAs($user)->get('/account')->assertOk();
+        $p = Product::where('slug', 'goliamo-plato')->first();
+        $this->post('/cart/add', ['product' => $p->id, 'qty' => 1]);
+        $this->post('/checkout', $this->orderData())->assertSessionHasNoErrors();
+        $this->assertSame(1, $user->addresses()->count());
+        $order = $user->orders()->first();
+        $this->assertNotNull($order);
+        $this->post('/account/reorder/'.$order->number)->assertRedirect('/cart');
+        $this->get('/account')->assertOk()->assertSee($order->number);
+        $this->post('/account/delete', ['password' => 'parola-12345'])->assertRedirect('/');
+        $this->assertDatabaseMissing('users', ['email' => 'maria@example.com']);
+        $this->assertDatabaseHas('orders', ['number' => $order->number, 'user_id' => null]);
+    }
+
+    public function test_guest_cannot_open_account_and_role_cannot_be_forged(): void
+    {
+        $this->get('/account')->assertRedirect('/login');
+        $this->post('/register', ['name' => 'X', 'email' => 'x@example.com', 'phone' => '1', 'password' => 'parola-12345', 'password_confirmation' => 'parola-12345', 'terms' => 1, 'role' => 'admin']);
+        $this->assertSame('customer', User::where('email', 'x@example.com')->value('role'));
+    }
+
+    public function test_admin_panel_roles(): void
+    {
+        $path = '/'.config('site.admin_path');
+        $this->get($path)->assertRedirect();
+        $mk = function (string $role) {
+            $u = User::create(['name' => $role, 'email' => $role.'@example.com', 'password' => 'parola-12345']);
+            $u->forceFill(['role' => $role, 'app_authentication_secret' => 'JBSWY3DPEHPK3PXP'])->save();
+
+            return $u;
+        };
+        $this->actingAs($mk('customer'))->get($path)->assertForbidden();
+        $editor = $mk('editor');
+        foreach (['', '/products', '/products/create', '/categories', '/orders', '/event-inquiries', '/coupons', '/newsletter-subscribers', '/pages', '/messages', '/errors'] as $u) {
+            $this->actingAs($editor)->get($path.$u)->assertOk();
+        }
+        foreach (['/settings', '/users', '/delivery-zones'] as $u) {
+            $this->actingAs($editor)->get($path.$u)->assertForbidden();
+        }
+        $admin = $mk('admin');
+        foreach (['/settings', '/users', '/users/create', '/delivery-zones', '/products/'.Product::first()->id.'/edit'] as $u) {
+            $this->actingAs($admin)->get($path.$u)->assertOk();
+        }
+    }
+
+    public function test_errors_are_logged(): void
+    {
+        \App\Models\ErrorLog::record(new \RuntimeException('проба'));
+        \App\Models\ErrorLog::record(new \RuntimeException('проба'));
+        $this->assertDatabaseCount('error_logs', 1);
+    }
+
+    private function orderData(): array
+    {
+        return [
+            'delivery_method' => 'delivery', 'zone' => \App\Models\DeliveryZone::orderBy('sort_order')->first()->id, 'address' => 'ул. Проба 1',
+            'date' => \App\Http\Controllers\CheckoutController::dates()[0]->format('Y-m-d'), 'slot' => \App\Http\Controllers\CheckoutController::slots()[0],
+            'name' => 'Иван Иванов', 'phone' => '0888123456', 'email' => 'ivan@example.com', 'payment' => 'cash', 'terms' => 1,
+        ];
+    }
+}

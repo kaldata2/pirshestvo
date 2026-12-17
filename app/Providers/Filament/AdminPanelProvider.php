@@ -47,6 +47,9 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path(config('site.admin_path'))
             ->login()
+            // Двуфакторен вход с приложение (Google Authenticator и др.) - задължителен за всички в панела.
+            ->profile()
+            ->multiFactorAuthentication([\Filament\Auth\MultiFactor\App\AppAuthentication::make()->recoverable()], isRequired: true)
             ->brandName('Пиршество')
             ->brandLogo(fn () => view('filament.brand'))
             ->brandLogoHeight('1.6rem')

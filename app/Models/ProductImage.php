@@ -9,6 +9,11 @@ class ProductImage extends Model
 {
     protected $guarded = ['id'];
 
+    protected static function booted(): void
+    {
+        static::saving(fn (self $i) => $i->path = \App\Support\Images::optimize($i->path));
+    }
+
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);

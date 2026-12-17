@@ -162,6 +162,9 @@ class SettingsPage extends Page
                     if ($def[1] === 'secret') {
                         $value = encrypt($value);
                     }
+                    if ($def[1] === 'image') {
+                        $value = \App\Support\Images::optimize(is_array($value) ? (array_values($value)[0] ?? null) : $value, 2000);
+                    }
                     if ($def[1] === 'number') {
                         $value = (int) $value;
                     }
