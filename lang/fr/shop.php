@@ -158,4 +158,5 @@ return [
     'cookies_more' => 'En savoir plus',
     'cookies_yes' => 'Accepter',
     'cookies_no' => 'Refuser',
+    'newsletter_plain' => 'Menus de saison et nouveautés - rarement, sans spam.',
 ];

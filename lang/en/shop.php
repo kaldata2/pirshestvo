@@ -158,4 +158,5 @@ return [
     'cookies_more' => 'Learn more',
     'cookies_yes' => 'Accept',
     'cookies_no' => 'Decline',
+    'newsletter_plain' => 'Seasonal menus and news - rarely, no spam.',
 ];

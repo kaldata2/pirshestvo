@@ -158,4 +158,5 @@ return [
     'cookies_more' => 'Докладніше',
     'cookies_yes' => 'Приймаю',
     'cookies_no' => 'Відхиляю',
+    'newsletter_plain' => 'Сезонні меню та новини - рідко і без спаму.',
 ];

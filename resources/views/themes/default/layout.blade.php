@@ -81,7 +81,7 @@
 <section class="news">
   <div class="wrap news-in">
     <div><h2>{{ __('shop.newsletter_title') }}</h2>
-    @if ((int) setting('mkt.newsletter_discount', 10) > 0)<p class="muted">{{ __('shop.newsletter_text', ['percent' => setting('mkt.newsletter_discount', 10)]) }}</p>@endif</div>
+    <p class="muted">{{ (int) setting('mkt.newsletter_discount', 0) > 0 ? __('shop.newsletter_text', ['percent' => setting('mkt.newsletter_discount', 0)]) : __('shop.newsletter_plain') }}</p></div>
     @if (session('newsletter'))
       <div class="flash">{{ session('newsletter') }}</div>
     @else

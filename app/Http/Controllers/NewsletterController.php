@@ -45,7 +45,7 @@ class NewsletterController extends Controller
         $text = __('shop.newsletter_ok');
         if (! $sub->confirmed_at) {
             $sub->update(['confirmed_at' => now(), 'unsubscribed_at' => null]);
-            $percent = (int) setting('mkt.newsletter_discount', 10);
+            $percent = (int) setting('mkt.newsletter_discount', 0);
             if ($percent > 0 && ! Coupon::where('note', 'Абонат: '.$sub->email)->exists()) {
                 $code = 'ABO-'.Str::upper(Str::random(6));
                 Coupon::create(['code' => $code, 'type' => 'percent', 'value' => $percent, 'max_uses' => 1, 'first_order_only' => true, 'ends_at' => now()->addDays(60), 'note' => 'Абонат: '.$sub->email]);

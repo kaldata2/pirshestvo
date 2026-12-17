@@ -158,4 +158,5 @@ return [
     'cookies_more' => 'Daha fazla bilgi',
     'cookies_yes' => 'Kabul ediyorum',
     'cookies_no' => 'Reddediyorum',
+    'newsletter_plain' => 'Mevsim menüleri ve haberler - seyrek, spam yok.',
 ];

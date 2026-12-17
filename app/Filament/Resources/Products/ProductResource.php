@@ -14,8 +14,6 @@ use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Actions;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\Utilities\Set;
 use Filament\Actions\ReplicateAction;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\FileUpload;
@@ -66,51 +64,53 @@ class ProductResource extends Resource
                 Actions::make([
                     Action::make('aiDescribe')->label('Описание, състав и алергени с AI')->icon(Heroicon::OutlinedSparkles)
                         ->disabled(fn () => ! Ai::hasText())->tooltip(fn () => Ai::hasText() ? null : 'Въведете ключ за Claude в Настройки > Изкуствен интелект')
-                        ->action(function (Get $get, Set $set) {
-                            $name = trim((string) $get('name.bg'));
+                        ->action(function ($livewire) {
+                            // Четем и пишем направо в данните на формата - работи и за полетата в скритите раздели за език.
+                            $name = trim((string) data_get($livewire->data, 'name.bg'));
                             if ($name === '') {
-                                Notification::make()->warning()->title('Първо напишете името на български')->send();
+                                Notification::make()->warning()->title('Първо напишете името на български')->seconds(10)->send();
 
                                 return;
                             }
                             try {
-                                $r = ProductAi::describe($name, $get('description.bg'));
+                                $r = ProductAi::describe($name, data_get($livewire->data, 'description.bg'));
                             } catch (\Throwable $e) {
                                 report($e);
-                                Notification::make()->danger()->title('Не стана')->body(mb_substr($e->getMessage(), 0, 200))->send();
+                                Notification::make()->danger()->title('Не стана')->body(mb_substr($e->getMessage(), 0, 200))->persistent()->send();
 
                                 return;
                             }
                             foreach (['short', 'description', 'ingredients'] as $f) {
-                                $r[$f] !== '' && $set($f.'.bg', $r[$f]);
+                                $r[$f] !== '' && data_set($livewire->data, $f.'.bg', $r[$f]);
                             }
-                            $set('allergens', $r['allergens']);
-                            $set('diets', $r['diets']);
-                            Notification::make()->success()->title('Попълнено - прегледайте и запазете')->body('Алергените са предложение: проверете ги по вашата рецепта.')->send();
+                            data_set($livewire->data, 'allergens', $r['allergens']);
+                            data_set($livewire->data, 'diets', $r['diets']);
+                            Notification::make()->success()->title('Попълнено - прегледайте и запазете')->body('Алергените са предложение: проверете ги по вашата рецепта.')->seconds(12)->send();
                         }),
                     Action::make('aiTranslate')->label('Преведи на всички езици')->icon(Heroicon::OutlinedLanguage)
                         ->disabled(fn () => ! Ai::hasText())->tooltip(fn () => Ai::hasText() ? null : 'Въведете ключ за Claude в Настройки > Изкуствен интелект')
-                        ->action(function (Get $get, Set $set) {
+                        ->action(function ($livewire) {
                             $bg = [];
                             foreach (ProductAi::TEXT_FIELDS as $f) {
-                                $bg[$f] = (string) $get($f.'.bg');
+                                $bg[$f] = (string) data_get($livewire->data, $f.'.bg');
                             }
                             try {
                                 $t = ProductAi::translate($bg);
                             } catch (\Throwable $e) {
                                 report($e);
-                                Notification::make()->danger()->title('Не стана')->body(mb_substr($e->getMessage(), 0, 200))->send();
+                                Notification::make()->danger()->title('Не стана')->body(mb_substr($e->getMessage(), 0, 200))->persistent()->send();
 
                                 return;
                             }
                             $n = 0;
                             foreach ($t as $field => $langs) {
                                 foreach ($langs as $code => $text) {
-                                    $set($field.'.'.$code, $text);
+                                    data_set($livewire->data, $field.'.'.$code, $text);
                                     $n++;
                                 }
                             }
-                            Notification::make()->{$n ? 'success' : 'warning'}()->title($n ? 'Преведено - прегледайте езиците и запазете' : 'Няма български текст за превод')->send();
+                            Notification::make()->{$n ? 'success' : 'warning'}()->seconds(12)
+                                ->title($n ? 'Преведени текстове: '.$n.' - прегледайте езиците и запазете' : 'Няма превод - опитайте пак')->send();
                         }),
                 ]),
             ]),
