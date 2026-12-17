@@ -19,6 +19,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="x-apple-disable-message-reformatting">
     <meta name="color-scheme" content="light only">
     <meta name="supported-color-schemes" content="light">
     <title>{{ config('site.brand') }}</title>
@@ -30,15 +31,16 @@
         }
     </style>
 </head>
-<body style="margin:0;padding:0;background-color:#F1EDE3;-webkit-text-size-adjust:100%;">
+<body style="margin:0;padding:0;width:100%;background-color:#F1EDE3;-webkit-text-size-adjust:100%;">
+<center style="width:100%;background-color:#F1EDE3;">
     @hasSection('preheader')
         <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">@yield('preheader')</div>
     @endif
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F1EDE3" style="background-color:#F1EDE3;">
+    <table role="presentation" width="100%" align="center" cellpadding="0" cellspacing="0" border="0" bgcolor="#F1EDE3" style="width:100%;background-color:#F1EDE3;">
         <tr>
             <td align="center" style="padding:32px 12px;">
                 <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-                <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="width:100%;max-width:600px;background-color:#FFFFFF;">
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" align="center" bgcolor="#FFFFFF" style="width:100%;max-width:600px;margin:0 auto;background-color:#FFFFFF;">
                     {{-- Шапка с логото. --}}
                     <tr>
                         <td align="center" bgcolor="{{ $green }}" style="background-color:{{ $green }};padding:26px 24px 20px;">
@@ -75,5 +77,6 @@
             </td>
         </tr>
     </table>
+</center>
 </body>
 </html>
