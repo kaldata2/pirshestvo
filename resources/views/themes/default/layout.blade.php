@@ -61,9 +61,9 @@
       <div class="dd nav-dd">
         <button type="button" data-dd aria-haspopup="true" @class(['on' => request()->routeIs('*.menu', '*.category', '*.product', '*.packages', '*.package', '*.voucher*')])>{{ __('shop.nav_menu') }}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="dd-menu">
-          <a href="{{ lr('menu') }}" @class(['on' => request()->routeIs('*.menu', '*.category', '*.product')])>@include('theme::partials.icon', ['name' => 'plate', 'size' => 18]){{ __('extra.nav_all_products') }}</a>
-          <a href="{{ lr('packages') }}" @class(['on' => request()->routeIs('*.packages', '*.package')])>@include('theme::partials.icon', ['name' => 'glass', 'size' => 18]){{ __('extra.pkg_title') }}</a>
-          <a href="{{ lr('voucher') }}" @class(['on' => request()->routeIs('*.voucher*')])>@include('theme::partials.icon', ['name' => 'case', 'size' => 18]){{ __('extra.nav_voucher') }}</a>
+          <a href="{{ lr('menu') }}" @class(['on' => request()->routeIs('*.menu', '*.category', '*.product')])>{{ __('extra.nav_all_products') }}</a>
+          <a href="{{ lr('packages') }}" @class(['on' => request()->routeIs('*.packages', '*.package')])>{{ __('extra.pkg_title') }}</a>
+          <a href="{{ lr('voucher') }}" @class(['on' => request()->routeIs('*.voucher*')])>{{ __('extra.nav_voucher') }}</a>
         </div>
       </div>
       <a href="{{ lr('events') }}" @class(['on' => request()->routeIs('*.events')])>{{ __('shop.nav_events') }}</a>
@@ -71,10 +71,10 @@
       <div class="dd nav-dd">
         <button type="button" data-dd aria-haspopup="true" @class(['on' => request()->routeIs('*.gallery', '*.album', '*.reviews', '*.delivery', '*.contacts')])>{{ __('extra.nav_about') }}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="dd-menu">
-          <a href="{{ lr('gallery') }}" @class(['on' => request()->routeIs('*.gallery', '*.album')])>@include('theme::partials.icon', ['name' => 'share', 'size' => 18]){{ __('extra.nav_gallery') }}</a>
-          <a href="{{ lr('reviews') }}" @class(['on' => request()->routeIs('*.reviews')])>@include('theme::partials.icon', ['name' => 'check', 'size' => 18]){{ __('extra.nav_reviews') }}</a>
-          <a href="{{ lr('delivery') }}" @class(['on' => request()->routeIs('*.delivery')])>@include('theme::partials.icon', ['name' => 'truck', 'size' => 18]){{ __('extra.dz_title') }}</a>
-          <a href="{{ lr('contacts') }}" @class(['on' => request()->routeIs('*.contacts')])>@include('theme::partials.icon', ['name' => 'doc', 'size' => 18]){{ __('shop.nav_contacts') }}</a>
+          <a href="{{ lr('gallery') }}" @class(['on' => request()->routeIs('*.gallery', '*.album')])>{{ __('extra.nav_gallery') }}</a>
+          <a href="{{ lr('reviews') }}" @class(['on' => request()->routeIs('*.reviews')])>{{ __('extra.nav_reviews') }}</a>
+          <a href="{{ lr('delivery') }}" @class(['on' => request()->routeIs('*.delivery')])>{{ __('extra.dz_title') }}</a>
+          <a href="{{ lr('contacts') }}" @class(['on' => request()->routeIs('*.contacts')])>{{ __('shop.nav_contacts') }}</a>
         </div>
       </div>
     </nav>
