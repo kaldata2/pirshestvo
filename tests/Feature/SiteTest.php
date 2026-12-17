@@ -134,7 +134,7 @@ class SiteTest extends TestCase
         };
         $this->actingAs($mk('customer'))->get($path)->assertForbidden();
         $editor = $mk('editor');
-        foreach (['', '/products', '/products/create', '/categories', '/orders', '/event-inquiries', '/coupons', '/newsletter-subscribers', '/pages', '/messages', '/errors', '/reviews', '/gallery', '/gallery/create', '/campaigns', '/campaigns/create', '/vouchers', '/vouchers/create'] as $u) {
+        foreach (['', '/products', '/products/create', '/categories', '/orders', '/event-inquiries', '/coupons', '/newsletter-subscribers', '/pages', '/messages', '/errors', '/reviews', '/gallery', '/gallery/create', '/campaigns', '/campaigns/create', '/vouchers', '/vouchers/create', '/packages', '/packages/create'] as $u) {
             $this->actingAs($editor)->get($path.$u)->assertOk();
         }
         foreach (['/settings', '/users', '/delivery-zones'] as $u) {
@@ -142,7 +142,8 @@ class SiteTest extends TestCase
         }
         $admin = $mk('admin');
         $this->flushSession(); // друг потребител в същия тест
-        foreach (['/settings', '/users', '/users/create', '/delivery-zones', '/products/'.Product::first()->id.'/edit'] as $u) {
+        $this->seed(\Database\Seeders\PackageDemoSeeder::class);
+        foreach (['/settings', '/users', '/users/create', '/delivery-zones', '/delivery-zones/'.\App\Models\DeliveryZone::first()->id.'/edit', '/products/'.Product::first()->id.'/edit', '/packages/'.\App\Models\Package::first()->id.'/edit', '/orders/'.Order::create(['number' => 'T-1', 'name' => 'x', 'email' => 'x@x.bg', 'phone' => '1', 'delivery_date' => now(), 'delivery_slot' => '10:00', 'subtotal_cents' => 1, 'total_cents' => 1])->id.'/edit'] as $u) {
             $this->actingAs($admin)->get($path.$u)->assertOk();
         }
     }
