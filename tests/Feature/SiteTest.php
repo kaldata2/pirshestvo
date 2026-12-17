@@ -168,7 +168,8 @@ class SiteTest extends TestCase
         Setting::put('ai.anthropic_key', encrypt('sk-ant-test'));
         \Illuminate\Support\Facades\Http::fake(['api.anthropic.com/*' => \Illuminate\Support\Facades\Http::sequence()
             ->push(['content' => [['type' => 'text', 'text' => '```json'."\n".'{"short":"Сьомга и копър","description":"Хапки със сьомга.","ingredients":"сьомга, хляб","allergens":["fish","gluten","nonsense"],"diets":[]}'."\n".'```']]])
-            ->push(['content' => [['type' => 'text', 'text' => '{"name":{"en":"Salmon bites","de":"Lachshäppchen","fr":"Bouchées au saumon","ru":"Закуски с лососем","uk":"Закуски з лососем","tr":"Somonlu lokmalar"}}']]])]);
+            ->push(['content' => [['type' => 'text', 'text' => '{"name":{"en":"Salmon bites","de":"Lachshäppchen","fr":"Bouchées au saumon","ru":"Закуски с лососем","uk":"Закуски з лососем","tr":"Somonlu lokmalar"}}']]])
+            ->push(['content' => [['type' => 'text', 'text' => '{"en":{"name":"Salmon bites","short":"Salmon"},"de":{"name":"Lachs","short":"Lachs"}}']]])]);
         $r = \App\Support\ProductAi::describe('Хапки със сьомга');
         $this->assertSame(['gluten', 'fish'], $r['allergens']);
         $this->assertSame('Сьомга и копър', $r['short']);
@@ -176,7 +177,6 @@ class SiteTest extends TestCase
         $this->assertSame('Lachshäppchen', $t['name']['de']);
         $this->assertCount(6, $t['name']);
         // Моделът понякога връща език -> поле; и това се приема.
-        \Illuminate\Support\Facades\Http::fake(['api.anthropic.com/*' => \Illuminate\Support\Facades\Http::response(['content' => [['type' => 'text', 'text' => '{"en":{"name":"Salmon bites","short":"Salmon"},"de":{"name":"Lachs","short":"Lachs"}}']]])]);
         $t = \App\Support\ProductAi::translate(['name' => 'Хапки', 'short' => 'Сьомга']);
         $this->assertSame('Lachs', $t['short']['de']);
     }
