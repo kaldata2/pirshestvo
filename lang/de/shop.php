@@ -153,4 +153,9 @@ return [
     'contact_sent' => 'Wir haben Ihre Nachricht erhalten und antworten bald.',
     'message' => 'Nachricht',
     'send' => 'Senden',
+    'cookies_title' => 'Cookies',
+    'cookies_text' => 'Wir verwenden Cookies für Besuchsstatistiken nur mit Ihrer Einwilligung. Die für Warenkorb und Anmeldung nötigen sind immer aktiv.',
+    'cookies_more' => 'Mehr erfahren',
+    'cookies_yes' => 'Akzeptieren',
+    'cookies_no' => 'Ablehnen',
 ];

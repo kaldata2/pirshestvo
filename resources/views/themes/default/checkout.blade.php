@@ -1,6 +1,7 @@
 @extends('theme::layout')
 @section('title', __('shop.checkout_title'))
 
+@section('noindex', '1')
 @section('content')
 <section class="wrap page-head"><h1>{{ __('shop.checkout_title') }}</h1></section>
 <form method="post" action="{{ lr('checkout.store') }}" class="wrap two-col" id="checkout">@csrf

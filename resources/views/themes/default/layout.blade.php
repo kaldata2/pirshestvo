@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@hasSection('title')@yield('title') - {{ config('site.brand') }}@else{{ __('shop.meta_title') }}@endif</title>
 <meta name="description" content="@yield('description', __('shop.meta_desc'))">
-@if (! setting('site.indexing', false))<meta name="robots" content="noindex, nofollow">@endif
+@if (! setting('site.indexing', false))<meta name="robots" content="noindex, nofollow">@elseif (request()->hasAny(['diet', 'sort']) || View::hasSection('noindex'))<meta name="robots" content="noindex, follow">@endif
 <link rel="canonical" href="{{ url()->current() }}">
 @foreach ($langs as $code => $l)<link rel="alternate" hreflang="{{ $code }}" href="{{ \App\Support\Lang::switchUrl($code) }}">
 @endforeach
@@ -24,6 +24,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="/favicon.ico">
+@if ($gsc = setting('analytics.gsc'))<meta name="google-site-verification" content="{{ $gsc }}">@endif
 @yield('schema')
 <meta name="theme-color" content="#0E1D18">
 <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -103,6 +104,21 @@
   <div class="wrap legal">{{ setting('company.name') }}@if (setting('company.eik')), {{ __('shop.eik') }} {{ setting('company.eik') }}@endif @if (setting('company.vat')), {{ __('shop.vat') }} {{ setting('company.vat') }}@endif @if (setting('company.address')), {{ setting('company.address') }}@endif @if (setting('contact.email')), {{ setting('contact.email') }}@endif. {{ __('shop.supervisor') }}</div>
   @endif
 </footer>
+@if ($ga = setting('analytics.ga_id'))
+<div class="consent" id="consent" hidden role="dialog" aria-label="{{ __('shop.cookies_title') }}">
+  <p>{{ __('shop.cookies_text') }} <a href="{{ lr('page', 'cookies') }}">{{ __('shop.cookies_more') }}</a></p>
+  <div class="consent-btns"><button type="button" class="btn btn-gold btn-sm" data-consent="yes">{{ __('shop.cookies_yes') }}</button><button type="button" class="btn btn-gold btn-sm" data-consent="no">{{ __('shop.cookies_no') }}</button></div>
+</div>
+<script>
+(function(){var id=@json($ga),box=document.getElementById('consent'),k='pir-consent';
+  function load(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);document.head.appendChild(s);
+    window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',id,{anonymize_ip:true})}
+  var v=null;try{v=localStorage.getItem(k)}catch(e){}
+  if(v==='yes')load();else if(v!=='no')box.hidden=false;
+  box.querySelectorAll('[data-consent]').forEach(function(b){b.addEventListener('click',function(){try{localStorage.setItem(k,b.dataset.consent)}catch(e){}box.hidden=true;if(b.dataset.consent==='yes')load()})});
+})();
+</script>
+@endif
 <div class="toast" id="toast" hidden><span id="toast-text"></span><a href="{{ lr('cart') }}" class="btn btn-gold btn-sm">{{ __('shop.view_cart') }}</a></div>
 <script>
 (function(){

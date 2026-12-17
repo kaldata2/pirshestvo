@@ -24,14 +24,14 @@
     <div class="diet-chips only-desktop">
       @foreach (config('site.diets') as $d)
         @php($on = in_array($d, $diets, true))
-        <a href="{{ $q(['diet' => $on ? array_values(array_diff($diets, [$d])) : [...$diets, $d]]) }}" @class(['chip', 'chip-sm', 'on' => $on])>{{ __('shop.diets.'.$d) }}</a>
+        <a href="{{ $q(['diet' => $on ? array_values(array_diff($diets, [$d])) : [...$diets, $d]]) }}" @class(['chip', 'chip-sm', 'on' => $on]) rel="nofollow">{{ __('shop.diets.'.$d) }}</a>
       @endforeach
     </div>
     <div class="dd dd-right">
       <button type="button" class="btn btn-line btn-sm" data-dd>{{ __('shop.sort') }}: {{ __('shop.sort_'.($sort ?? 'default')) }}</button>
       <div class="dd-menu">
         @foreach (['default' => null, 'price_asc' => 'price_asc', 'price_desc' => 'price_desc', 'new' => 'new'] as $label => $val)
-          <a href="{{ $q(['sort' => $val]) }}" @class(['on' => $sort === $val])>{{ __('shop.sort_'.$label) }}</a>
+          <a href="{{ $q(['sort' => $val]) }}" @class(['on' => $sort === $val]) rel="nofollow">{{ __('shop.sort_'.$label) }}</a>
         @endforeach
       </div>
     </div>

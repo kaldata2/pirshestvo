@@ -1,6 +1,7 @@
 @extends('theme::layout')
 @section('title', __('shop.done_title'))
 
+@section('noindex', '1')
 @section('content')
 <section class="wrap narrow done">
   <span class="ico big">@include('theme::partials.icon', ['name' => 'glass'])</span>

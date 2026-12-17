@@ -21,6 +21,8 @@ class RobotsController extends Controller
                     $body .= "Disallow: $p/$path\n";
                 }
             }
+            // Филтрите и подредбата не се обхождат - не създават отделни страници.
+            $body .= "Disallow: /*?*diet\nDisallow: /*?*sort=\n";
             $body .= "\nSitemap: ".url('/sitemap.xml')."\n";
         }
 

@@ -153,4 +153,9 @@ return [
     'contact_sent' => 'Mesajınızı aldık, yakında yanıtlayacağız.',
     'message' => 'Mesaj',
     'send' => 'Gönder',
+    'cookies_title' => 'Çerezler',
+    'cookies_text' => 'Ziyaret istatistikleri için çerezleri yalnızca onayınızla kullanırız. Sepet ve giriş için gerekli olanlar her zaman çalışır.',
+    'cookies_more' => 'Daha fazla bilgi',
+    'cookies_yes' => 'Kabul ediyorum',
+    'cookies_no' => 'Reddediyorum',
 ];

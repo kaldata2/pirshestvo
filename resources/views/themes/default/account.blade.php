@@ -1,5 +1,6 @@
 @extends('theme::layout')
 @section('title', __('shop.account'))
+@section('noindex', '1')
 @section('content')
 <section class="wrap page-head">
   <h1>{{ __('shop.account') }}</h1>

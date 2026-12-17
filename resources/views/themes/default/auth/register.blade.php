@@ -1,5 +1,6 @@
 @extends('theme::layout')
 @section('title', __('shop.register'))
+@section('noindex', '1')
 @section('content')
 <section class="wrap auth">
   <h1>{{ __('shop.register') }}</h1>

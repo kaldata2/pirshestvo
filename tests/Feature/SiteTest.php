@@ -38,7 +38,10 @@ class SiteTest extends TestCase
     {
         $this->get('/robots.txt')->assertOk()->assertSee('Disallow: /');
         Setting::put('site.indexing', true);
-        $this->get('/robots.txt')->assertOk()->assertSee('Sitemap:');
+        $this->get('/robots.txt')->assertOk()->assertSee('Sitemap:')->assertSee('Disallow: /*?*sort=');
+        $this->get('/menu?sort=price_asc')->assertSee('noindex, follow', false);
+        $this->get('/menu')->assertDontSee('noindex', false);
+        $this->get('/cart')->assertSee('noindex, follow', false);
         $this->get('/sitemap.xml')->assertOk()->assertSee('/p/kanapeta-asorti');
         $this->get('/llms.txt')->assertOk();
         $this->get('/p/kanapeta-asorti')->assertSee('application/ld+json', false)->assertSee('rel="canonical"', false);
