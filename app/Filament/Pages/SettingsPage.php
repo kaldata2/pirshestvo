@@ -1,0 +1,166 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Models\Setting;
+use App\Support\Lang;
+use BackedEnum;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+
+/**
+ * Всички настройки на една страница: раздел за всяка група, всяка настройка на свой ред
+ * (име вляво, поле вдясно, обяснение под полето). Нова настройка = нов ред в groups().
+ */
+class SettingsPage extends Page
+{
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+
+    protected static ?int $navigationSort = 90;
+
+    protected static ?string $slug = 'settings';
+
+    protected string $view = 'filament.pages.settings';
+
+    public ?array $data = [];
+
+    public static function getNavigationGroup(): ?string { return 'Сайт и настройки'; }
+    public static function getNavigationLabel(): string { return 'Настройки'; }
+    public function getTitle(): string { return 'Настройки'; }
+
+    /** Ключ => [етикет, тип, обяснение, по подразбиране, опции] */
+    public static function groups(): array
+    {
+        return [
+            'Фирма и контакти' => [
+                'company.name' => ['Име на фирмата', 'text', 'За фактури и общите условия.', ''],
+                'company.eik' => ['ЕИК', 'text', '', ''],
+                'company.vat' => ['ДДС номер', 'text', 'Празно, ако фирмата не е по ДДС.', ''],
+                'company.address' => ['Адрес на управление', 'text', '', ''],
+                'contact.phone' => ['Телефон', 'text', 'Показва се горе на сайта и в долната част.', ''],
+                'contact.email' => ['Имейл', 'text', 'Тук идват известията за нови поръчки и запитвания.', ''],
+                'contact.address' => ['Адрес на кухнята', 'text', 'За взимане на място.', ''],
+                'contact.hours' => ['Работно време', 'text', 'Пример: пон-пет 08:00-20:00, съб 09:00-16:00', ''],
+            ],
+            'Поръчки и доставка' => [
+                'shop.enabled' => ['Онлайн поръчки', 'toggle', 'Изключено: продуктите се виждат, но количката е спряна.', true],
+                'shop.min_order_cents' => ['Минимална поръчка (центове)', 'number', 'Пример: 5000 = 50 €.', 5000],
+                'shop.lead_hours' => ['Поръчка поне толкова часа предварително', 'number', 'Важи, ако продуктът няма собствено време.', 24],
+                'shop.slots' => ['Часове за доставка', 'textarea', 'По един на ред, напр. 08:00-10:00.', "08:00-10:00\n10:00-12:00\n12:00-14:00\n14:00-16:00\n16:00-18:00\n18:00-20:00"],
+                'shop.closed_days' => ['Почивни дни (без доставка)', 'textarea', 'Дати по една на ред, напр. 25.12.2026.', ''],
+                'shop.pickup' => ['Взимане на място', 'toggle', 'Клиентът може да вземе поръчката от кухнята.', true],
+            ],
+            'Плащания' => [
+                'pay.card' => ['Плащане с карта (Stripe)', 'toggle', 'Нужни са ключовете от Stripe по-долу.', false],
+                'pay.stripe_public' => ['Stripe публичен ключ', 'text', 'Започва с pk_live_ или pk_test_.', ''],
+                'pay.stripe_secret' => ['Stripe таен ключ', 'secret', 'Започва с sk_live_ или sk_test_. Не се показва след запис.', ''],
+                'pay.stripe_webhook' => ['Stripe webhook ключ', 'secret', 'Започва с whsec_. Адрес за webhook: https://pirshestvo.bg/stripe/webhook', ''],
+                'pay.cash' => ['В брой при доставка', 'toggle', '', true],
+                'pay.bank' => ['Банков превод', 'toggle', 'За фирми и големи поръчки.', true],
+                'pay.iban' => ['IBAN', 'text', 'Показва се при избран банков превод.', ''],
+            ],
+            'Маркетинг' => [
+                'mkt.free_delivery_cents' => ['Безплатна доставка над (центове)', 'number', 'Важи за всички зони. 0 = изключено. Пример: 15000 = 150 €.', 15000],
+                'mkt.newsletter_discount' => ['Отстъпка за абонат на бюлетина (%)', 'number', 'Код за първа поръчка се изпраща при абониране. 0 = без отстъпка.', 10],
+                'mkt.announcement' => ['Лента с обявление най-горе', 'translated', 'Пример: Безплатна доставка над 150 €. Празно - лентата не се показва.', ''],
+                'mkt.upsell' => ['Предложения в количката', 'toggle', 'Показва "Добавете и..." с напитки и десерти.', true],
+                'mkt.reviews' => ['Отзиви от клиенти', 'toggle', 'Клиентите оценяват поръчката по имейл след доставката.', true],
+            ],
+            'Вид на сайта' => [
+                'site.theme' => ['Дизайн', 'select', 'Нов дизайн се добавя като папка в resources/views/themes.', 'default', config('site.themes')],
+                'site.languages' => ['Езици на сайта', 'languages', 'Изключен език не се показва на посетителите, но преводите се пазят.', array_keys(config('site.languages'))],
+                'site.indexing' => ['Сайтът се показва в Google', 'toggle', 'Включете при пускането. Докато е изключено, търсачките не го индексират.', false],
+            ],
+        ];
+    }
+
+    public function mount(): void
+    {
+        $data = [];
+        foreach (self::groups() as $fields) {
+            foreach ($fields as $key => $def) {
+                $value = Setting::get($key, $def[3]);
+                if ($def[1] === 'secret') {
+                    $value = '';
+                }
+                data_set($data, self::field($key), $value);
+            }
+        }
+        $this->form->fill($data);
+    }
+
+    public static function field(string $key): string
+    {
+        return str_replace('.', '__', $key);
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        $tabs = [];
+        foreach (self::groups() as $group => $fields) {
+            $inputs = [];
+            foreach ($fields as $key => $def) {
+                [$label, $type, $help] = $def;
+                $name = self::field($key);
+                $made = match ($type) {
+                    'toggle' => [Toggle::make($name)],
+                    'number' => [TextInput::make($name)->numeric()],
+                    'textarea' => [Textarea::make($name)->rows(4)->autosize()],
+                    'secret' => [TextInput::make($name)->password()->revealable()->placeholder(Setting::get($key) ? 'Записан - оставете празно, за да не се сменя' : 'Не е въведен')],
+                    'select' => [Select::make($name)->options($def[4])->native(false)],
+                    'languages' => [\Filament\Forms\Components\CheckboxList::make($name)->options(collect(Lang::all())->map(fn ($l) => $l['name']))->columns(2)],
+                    'translated' => collect(Lang::all())->map(fn ($l, $code) => TextInput::make($name.'.'.$code)->label($label.' - '.$l['name']))->values()->all(),
+                    default => [TextInput::make($name)],
+                };
+                if ($type !== 'translated') {
+                    $made[0]->label($label);
+                }
+                end($made)->helperText($help ?: null);
+                $inputs = [...$inputs, ...$made];
+            }
+            foreach ($inputs as $input) {
+                $input->inlineLabel();
+            }
+            $tabs[] = Tab::make($group)->schema($inputs);
+        }
+
+        return $schema->components([Tabs::make('groups')->tabs($tabs)->persistTabInQueryString('razdel')])->statePath('data');
+    }
+
+    public function save(): void
+    {
+        try {
+            $state = $this->form->getState();
+            foreach (self::groups() as $fields) {
+                foreach ($fields as $key => $def) {
+                    $value = data_get($state, self::field($key));
+                    if ($def[1] === 'secret' && ($value === null || $value === '')) {
+                        continue;
+                    }
+                    if ($def[1] === 'secret') {
+                        $value = encrypt($value);
+                    }
+                    if ($def[1] === 'number') {
+                        $value = (int) $value;
+                    }
+                    Setting::put($key, $value);
+                }
+            }
+            Notification::make()->title('Настройките са запазени')->success()->send();
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            Notification::make()->title('Не са запазени - проверете полетата')->danger()->send();
+            throw $e;
+        } catch (\Throwable $e) {
+            report($e);
+            Notification::make()->title('Не са запазени: '.$e->getMessage())->danger()->send();
+        }
+    }
+}
