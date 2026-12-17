@@ -100,6 +100,7 @@ class SettingsPage extends Page
                 'bot.turnstile_secret' => ['Cloudflare Turnstile - таен ключ', 'secret', 'Не се показва след запис.', ''],
             ],
             'Вид на сайта' => [
+                'site.theme_mode' => ['Тема по подразбиране', 'select', 'Всеки посетител може да смени темата от бутона до езика; изборът му се помни.', 'dark', ['dark' => 'Тъмна', 'light' => 'Светла', 'auto' => 'Като устройството']],
                 'site.hero_image' => ['Голямата снимка на началната страница', 'image', 'Най-добре изправена снимка (4:5), поне 1200 px широка - красиво подредена маса.', null],
                 'site.theme' => ['Дизайн', 'select', 'Нов дизайн се добавя като папка в resources/views/themes.', 'default', config('site.themes')],
                 'site.languages' => ['Езици на сайта', 'languages', 'Изключен език не се показва на посетителите, но преводите се пазят.', array_keys(config('site.languages'))],

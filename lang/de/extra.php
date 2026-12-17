@@ -62,4 +62,5 @@ return [
     'share' => 'Teilen',
     'share_copy' => 'Link kopieren',
     'share_copied' => 'Link kopiert',
+    'theme_toggle' => 'Helles oder dunkles Design',
 ];

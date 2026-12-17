@@ -38,6 +38,7 @@
 @if ($gsc = setting('analytics.gsc'))<meta name="google-site-verification" content="{{ $gsc }}">@endif
 @yield('schema')
 <meta name="theme-color" content="#0E1D18">
+<script>try{var t=localStorage.getItem('pir-theme')||@json((string) setting('site.theme_mode', 'dark'));if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <link rel="preload" href="/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=1">
@@ -62,6 +63,7 @@
     </nav>
     <div class="hdr-right">
       @if ($phone)<a class="phone" href="tel:{{ preg_replace('/\s+/', '', $phone) }}">{{ $phone }}</a>@endif
+      <button type="button" class="theme-btn" data-theme-toggle aria-label="{{ __('extra.theme_toggle') }}" title="{{ __('extra.theme_toggle') }}"><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg></button>
       <div class="dd">
         <button type="button" class="langbtn" aria-label="{{ __('shop.language') }}" data-dd>{!! flag(app()->getLocale()) !!}<span>{{ strtoupper(app()->getLocale()) }}</span></button>
         <div class="dd-menu">
@@ -174,6 +176,7 @@ el.setAttribute('aria-invalid','true');const s=document.createElement('span');s.
 const host=el.closest('.check,.tile,.tiles,.rate-in')||el;(host.closest('label.fld')||host).insertAdjacentElement(host.closest('label.fld')?'beforeend':'afterend',s);p.remove()});
 if(!box.querySelector('[data-field]'))box.hidden=true;const first=document.querySelector('[aria-invalid="true"]');if(first){first.focus({preventScroll:true});first.scrollIntoView({block:'center'})}});
 </script>
+<script>document.querySelectorAll('[data-theme-toggle]').forEach(b=>b.addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('pir-theme',t)}catch(e){}}));</script>
 @stack('scripts')
 </body>
 </html>

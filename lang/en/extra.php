@@ -62,4 +62,5 @@ return [
     'share' => 'Share',
     'share_copy' => 'Copy link',
     'share_copied' => 'Link copied',
+    'theme_toggle' => 'Light or dark theme',
 ];

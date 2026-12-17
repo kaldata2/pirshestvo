@@ -62,4 +62,5 @@ return [
     'share' => 'Paylaş',
     'share_copy' => 'Bağlantıyı kopyala',
     'share_copied' => 'Bağlantı kopyalandı',
+    'theme_toggle' => 'Açık veya koyu tema',
 ];
