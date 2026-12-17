@@ -65,8 +65,7 @@ class SettingsPage extends Page
                 'shop.pickup' => ['Взимане на място', 'toggle', 'Клиентът може да вземе поръчката от кухнята.', true],
             ],
             'Плащания' => [
-                'pay.card' => ['Плащане с карта (Stripe)', 'toggle', 'Нужни са ключовете от Stripe по-долу.', false],
-                'pay.stripe_public' => ['Stripe публичен ключ', 'text', 'Започва с pk_live_ или pk_test_.', ''],
+                'pay.card' => ['Плащане с карта (Stripe)', 'toggle', 'Нужни са тайният ключ и webhook ключът от Stripe по-долу.', false],
                 'pay.stripe_secret' => ['Stripe таен ключ', 'secret', 'Започва с rk_live_ или sk_live_ (sk_test_ за проби). Не се показва след запис.', ''],
                 'pay.stripe_webhook' => ['Stripe webhook ключ', 'secret', 'Започва с whsec_. Адрес за webhook: https://pirshestvo.bg/stripe/webhook', ''],
                 'pay.cash' => ['В брой при доставка', 'toggle', '', true],
