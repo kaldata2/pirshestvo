@@ -18,8 +18,8 @@
       <li>@include('theme::partials.icon', ['name' => 'doc', 'size' => 18]){{ __('shop.perk_invoice') }}</li>
     </ul>
   </div>
-  @php($heroImg = $featured->first()?->imageUrl())
-  <div class="hero-photo">@if ($heroImg)<img src="{{ $heroImg }}" alt="">@endif</div>
+  @php($heroImg = setting('site.hero_image') ? asset('storage/'.setting('site.hero_image')) : (is_file(storage_path('app/public/demo/hero.jpg')) ? asset('storage/demo/hero.jpg') : $featured->first()?->imageUrl()))
+  <div class="hero-photo">@if ($heroImg)<img src="{{ $heroImg }}" alt="{{ __('shop.tagline') }}" fetchpriority="high">@endif</div>
 </section>
 
 <section class="wrap grid3 paths">

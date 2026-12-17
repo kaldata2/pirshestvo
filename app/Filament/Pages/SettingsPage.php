@@ -87,6 +87,7 @@ class SettingsPage extends Page
                 'bot.turnstile_secret' => ['Cloudflare Turnstile - таен ключ', 'secret', 'Не се показва след запис.', ''],
             ],
             'Вид на сайта' => [
+                'site.hero_image' => ['Голямата снимка на началната страница', 'image', 'Най-добре изправена снимка (4:5), поне 1200 px широка - красиво подредена маса.', null],
                 'site.theme' => ['Дизайн', 'select', 'Нов дизайн се добавя като папка в resources/views/themes.', 'default', config('site.themes')],
                 'site.languages' => ['Езици на сайта', 'languages', 'Изключен език не се показва на посетителите, но преводите се пазят.', array_keys(config('site.languages'))],
                 'site.indexing' => ['Сайтът се показва в Google', 'toggle', 'Включете при пускането. Докато е изключено, търсачките не го индексират.', false],
@@ -127,6 +128,7 @@ class SettingsPage extends Page
                     'number' => [TextInput::make($name)->numeric()],
                     'textarea' => [Textarea::make($name)->rows(4)->autosize()],
                     'secret' => [TextInput::make($name)->password()->revealable()->placeholder(Setting::get($key) ? 'Записан - оставете празно, за да не се сменя' : 'Не е въведен')],
+                    'image' => [\Filament\Forms\Components\FileUpload::make($name)->image()->disk('public')->directory(\App\Filament\Support\Fields::datedDir('site'))->imageEditor()],
                     'select' => [Select::make($name)->options($def[4])->native(false)],
                     'languages' => [\Filament\Forms\Components\CheckboxList::make($name)->options(collect(Lang::all())->map(fn ($l) => $l['name']))->columns(2)],
                     'translated' => collect(Lang::all())->map(fn ($l, $code) => TextInput::make($name.'.'.$code)->label($label.' - '.$l['name']))->values()->all(),
