@@ -35,7 +35,7 @@ class OrderResource extends Resource
     public static function getNavigationGroup(): ?string { return 'За преглед'; }
     public static function getNavigationLabel(): string { return 'Поръчки'; }
     public static function getModelLabel(): string { return 'поръчка'; }
-    public static function getPluralModelLabel(): string { return 'поръчки'; }
+    public static function getPluralModelLabel(): string { return 'Поръчки'; }
 
     public static function getNavigationBadge(): ?string
     {

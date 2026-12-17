@@ -36,7 +36,7 @@ class CouponResource extends Resource
     public static function getNavigationGroup(): ?string { return 'Маркетинг'; }
     public static function getNavigationLabel(): string { return 'Кодове за отстъпка'; }
     public static function getModelLabel(): string { return 'код за отстъпка'; }
-    public static function getPluralModelLabel(): string { return 'кодове за отстъпка'; }
+    public static function getPluralModelLabel(): string { return 'Кодове за отстъпка'; }
 
     public static function form(Schema $schema): Schema
     {

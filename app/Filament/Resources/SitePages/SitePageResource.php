@@ -33,7 +33,7 @@ class SitePageResource extends Resource
     public static function getNavigationGroup(): ?string { return 'Сайт и настройки'; }
     public static function getNavigationLabel(): string { return 'Страници'; }
     public static function getModelLabel(): string { return 'страница'; }
-    public static function getPluralModelLabel(): string { return 'страници'; }
+    public static function getPluralModelLabel(): string { return 'Страници'; }
     public static function getRecordTitle(?Model $record): ?string { return $record?->tr('title', 'bg'); }
 
     public static function form(Schema $schema): Schema
@@ -54,7 +54,7 @@ class SitePageResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->defaultSort('sort_order')->columns([
-            TextColumn::make('title')->label('Страница')->formatStateUsing(fn ($record) => $record->tr('title', 'bg'))->description(fn ($record) => '/page/'.$record->slug),
+            TextColumn::make('title')->label('Страница')->state(fn ($record) => $record->tr('title', 'bg'))->description(fn ($record) => '/page/'.$record->slug),
             ToggleColumn::make('in_footer')->label('В долната част'),
             ToggleColumn::make('is_active')->label('Активна'),
         ])->recordActions([EditAction::make()]);

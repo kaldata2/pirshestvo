@@ -35,7 +35,7 @@ class ErrorLogResource extends Resource
     public static function getNavigationGroup(): ?string { return 'За преглед'; }
     public static function getNavigationLabel(): string { return 'Грешки'; }
     public static function getModelLabel(): string { return 'грешка'; }
-    public static function getPluralModelLabel(): string { return 'грешки'; }
+    public static function getPluralModelLabel(): string { return 'Грешки'; }
 
     public static function getNavigationBadge(): ?string
     {

@@ -36,7 +36,7 @@ class UserResource extends Resource
     public static function getNavigationGroup(): ?string { return 'Сайт и настройки'; }
     public static function getNavigationLabel(): string { return 'Потребители и роли'; }
     public static function getModelLabel(): string { return 'потребител'; }
-    public static function getPluralModelLabel(): string { return 'потребители'; }
+    public static function getPluralModelLabel(): string { return 'Потребители'; }
 
     public static function form(Schema $schema): Schema
     {

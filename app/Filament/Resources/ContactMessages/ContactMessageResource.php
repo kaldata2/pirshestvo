@@ -30,7 +30,7 @@ class ContactMessageResource extends Resource
     public static function getNavigationGroup(): ?string { return 'За преглед'; }
     public static function getNavigationLabel(): string { return 'Съобщения'; }
     public static function getModelLabel(): string { return 'съобщение'; }
-    public static function getPluralModelLabel(): string { return 'съобщения'; }
+    public static function getPluralModelLabel(): string { return 'Съобщения'; }
 
     public static function getNavigationBadge(): ?string
     {

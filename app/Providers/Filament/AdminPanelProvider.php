@@ -66,10 +66,11 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->pages([Dashboard::class])
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => '<style>'
-                // Без хоризонтален скрол в таблиците: текстът се пренася.
-                .'.fi-ta-cell,.fi-ta-cell *{white-space:normal!important;overflow-wrap:anywhere}'
+                // Без хоризонтален скрол в таблиците: текстът в клетките се пренася, действията остават на един ред.
+                .'.fi-ta-cell .fi-ta-text,.fi-ta-cell .fi-ta-text-item,.fi-ta-cell .fi-ta-text-item-label,.fi-ta-cell .fi-ta-text-description{white-space:normal!important;overflow-wrap:break-word}'
                 .'.fi-ta-header-cell,.fi-ta-header-cell *{white-space:normal!important}'
-                .'.fi-ta-actions-cell,.fi-ta-actions{white-space:nowrap!important}'
+                .'.fi-ta-cell .fi-badge{white-space:normal}'
+                .'.fi-ta-actions-cell,.fi-ta-actions,.fi-ta-actions *{white-space:nowrap!important}'
                 .'.fi-sidebar-group-label{font-weight:700}'
                 .'</style>')
             ->middleware([

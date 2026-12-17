@@ -34,7 +34,7 @@ class NewsletterSubscriberResource extends Resource
     public static function getNavigationGroup(): ?string { return 'Маркетинг'; }
     public static function getNavigationLabel(): string { return 'Абонати за бюлетин'; }
     public static function getModelLabel(): string { return 'абонат'; }
-    public static function getPluralModelLabel(): string { return 'абонати за бюлетин'; }
+    public static function getPluralModelLabel(): string { return 'Абонати за бюлетин'; }
 
     public static function form(Schema $schema): Schema
     {

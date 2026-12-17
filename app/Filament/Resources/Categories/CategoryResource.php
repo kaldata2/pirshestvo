@@ -32,7 +32,7 @@ class CategoryResource extends Resource
     public static function getNavigationGroup(): ?string { return 'Меню и продукти'; }
     public static function getNavigationLabel(): string { return 'Категории'; }
     public static function getModelLabel(): string { return 'категория'; }
-    public static function getPluralModelLabel(): string { return 'категории'; }
+    public static function getPluralModelLabel(): string { return 'Категории'; }
     public static function getRecordTitle(?Model $record): ?string { return $record?->tr('name', 'bg'); }
 
     public static function form(Schema $schema): Schema
@@ -58,7 +58,7 @@ class CategoryResource extends Resource
             ->defaultSort('sort_order')
             ->reorderable('sort_order')
             ->columns([
-                TextColumn::make('name')->label('Име')->formatStateUsing(fn ($record) => $record->tr('name', 'bg'))->searchable(),
+                TextColumn::make('name')->label('Име')->state(fn ($record) => $record->tr('name', 'bg'))->searchable(),
                 TextColumn::make('products_count')->label('Продукти')->counts('products'),
                 IconColumn::make('is_active')->label('Активна')->boolean(),
             ])

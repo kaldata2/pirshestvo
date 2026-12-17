@@ -34,7 +34,7 @@ class EventInquiryResource extends Resource
     public static function getNavigationGroup(): ?string { return 'За преглед'; }
     public static function getNavigationLabel(): string { return 'Запитвания за събития'; }
     public static function getModelLabel(): string { return 'запитване'; }
-    public static function getPluralModelLabel(): string { return 'запитвания за събития'; }
+    public static function getPluralModelLabel(): string { return 'Запитвания за събития'; }
 
     public static function getNavigationBadge(): ?string
     {

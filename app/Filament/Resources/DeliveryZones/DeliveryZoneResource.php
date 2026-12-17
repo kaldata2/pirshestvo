@@ -37,7 +37,7 @@ class DeliveryZoneResource extends Resource
     public static function getNavigationGroup(): ?string { return 'Сайт и настройки'; }
     public static function getNavigationLabel(): string { return 'Зони за доставка'; }
     public static function getModelLabel(): string { return 'зона за доставка'; }
-    public static function getPluralModelLabel(): string { return 'зони за доставка'; }
+    public static function getPluralModelLabel(): string { return 'Зони за доставка'; }
     public static function getRecordTitle(?Model $record): ?string { return $record?->tr('name', 'bg'); }
 
     public static function form(Schema $schema): Schema
@@ -62,7 +62,7 @@ class DeliveryZoneResource extends Resource
             ->defaultSort('sort_order')
             ->reorderable('sort_order')
             ->columns([
-                TextColumn::make('name')->label('Зона')->formatStateUsing(fn ($record) => $record->tr('name', 'bg')),
+                TextColumn::make('name')->label('Зона')->state(fn ($record) => $record->tr('name', 'bg')),
                 TextColumn::make('fee_cents')->label('Доставка')->formatStateUsing(fn ($state) => Money::format($state, 'bg')),
                 TextColumn::make('free_from_cents')->label('Безплатна над')->formatStateUsing(fn ($state) => $state ? Money::format($state, 'bg') : '-'),
                 TextColumn::make('min_order_cents')->label('Мин. поръчка')->formatStateUsing(fn ($state) => Money::format($state, 'bg')),

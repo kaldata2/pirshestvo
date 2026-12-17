@@ -41,7 +41,7 @@ class ProductResource extends Resource
     public static function getNavigationGroup(): ?string { return 'Меню и продукти'; }
     public static function getNavigationLabel(): string { return 'Продукти'; }
     public static function getModelLabel(): string { return 'продукт'; }
-    public static function getPluralModelLabel(): string { return 'продукти'; }
+    public static function getPluralModelLabel(): string { return 'Продукти'; }
     public static function getRecordTitle(?Model $record): ?string { return $record?->tr('name', 'bg'); }
 
     public static function form(Schema $schema): Schema
@@ -98,7 +98,7 @@ class ProductResource extends Resource
             ->modifyQueryUsing(fn ($query) => $query->with(['images', 'category']))
             ->columns([
                 ImageColumn::make('images.path')->label('')->disk('public')->limit(1)->square()->imageSize(48),
-                TextColumn::make('name')->label('Продукт')->formatStateUsing(fn ($record) => $record->tr('name', 'bg'))
+                TextColumn::make('name')->label('Продукт')->state(fn ($record) => $record->tr('name', 'bg'))
                     ->description(fn ($record) => $record->category?->tr('name', 'bg'))
                     ->searchable(query: fn ($query, $search) => $query->where('name->bg', 'like', "%$search%")),
                 TextColumn::make('price_cents')->label('Цена')->sortable()
