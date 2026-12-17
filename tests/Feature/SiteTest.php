@@ -138,6 +138,7 @@ class SiteTest extends TestCase
             $this->actingAs($editor)->get($path.$u)->assertForbidden();
         }
         $admin = $mk('admin');
+        $this->flushSession(); // друг потребител в същия тест
         foreach (['/settings', '/users', '/users/create', '/delivery-zones', '/products/'.Product::first()->id.'/edit'] as $u) {
             $this->actingAs($admin)->get($path.$u)->assertOk();
         }
