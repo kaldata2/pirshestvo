@@ -65,7 +65,7 @@
 </header>
 <div class="drawer" id="drawer" hidden>
   <div class="drawer-in">
-    <div class="drawer-top"><span class="brand small">@include('partials.logo')</span><button type="button" class="icon-btn" data-close="drawer" aria-label="{{ __('shop.close') }}">×</button></div>
+    <div class="drawer-top"><span class="brand small">@include('partials.logo', ['tag' => false])</span><button type="button" class="icon-btn" data-close="drawer" aria-label="{{ __('shop.close') }}">×</button></div>
     <a href="{{ lr('menu') }}">{{ __('shop.nav_menu') }}</a>
     <a href="{{ lr('events') }}">{{ __('shop.nav_events') }}</a>
     <a href="{{ lr('office') }}">{{ __('shop.nav_office') }}</a>
@@ -95,7 +95,7 @@
 </section>
 <footer class="ftr">
   <div class="wrap ftr-in">
-    <div class="ftr-col"><span class="brand small">@include('partials.logo')</span><span>{{ __('shop.tagline') }}</span></div>
+    <div class="ftr-col"><span class="brand small">@include('partials.logo', ['tag' => false])</span><span>{{ __('shop.tagline') }}</span></div>
     <div class="ftr-col"><strong>{{ __('shop.footer_orders') }}</strong><a href="{{ lr('menu') }}">{{ __('shop.nav_menu') }}</a><a href="{{ lr('events') }}">{{ __('shop.nav_events') }}</a><a href="{{ lr('office') }}">{{ __('shop.nav_office') }}</a></div>
     <div class="ftr-col"><strong>{{ __('shop.footer_info') }}</strong>@foreach ($footerPages as $fp)<a href="{{ lr('page', $fp->slug) }}">{{ $fp->tr('title') }}</a>@endforeach</div>
     <div class="ftr-col"><strong>{{ __('shop.nav_contacts') }}</strong>@if ($phone)<a href="tel:{{ preg_replace('/\s+/', '', $phone) }}">{{ $phone }}</a>@endif @if ($m = setting('contact.email'))<a href="mailto:{{ $m }}">{{ $m }}</a>@endif<span>{{ setting('contact.hours') }}</span></div>
