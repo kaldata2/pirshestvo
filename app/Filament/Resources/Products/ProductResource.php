@@ -7,7 +7,15 @@ use App\Models\Product;
 use App\Support\Labels;
 use App\Support\Money;
 use BackedEnum;
+use App\Jobs\EnhanceProductPhoto;
+use App\Support\Ai;
+use App\Support\ProductAi;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Actions\ReplicateAction;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\FileUpload;
@@ -54,6 +62,57 @@ class ProductResource extends Resource
                     'description' => ['Подробно описание', 'textarea'],
                     'ingredients' => ['Състав', 'textarea'],
                 ]),
+                // Бутоните са точно под полетата, които попълват.
+                Actions::make([
+                    Action::make('aiDescribe')->label('Описание, състав и алергени с AI')->icon(Heroicon::OutlinedSparkles)
+                        ->disabled(fn () => ! Ai::hasText())->tooltip(fn () => Ai::hasText() ? null : 'Въведете ключ за Claude в Настройки > Изкуствен интелект')
+                        ->action(function (Get $get, Set $set) {
+                            $name = trim((string) $get('name.bg'));
+                            if ($name === '') {
+                                Notification::make()->warning()->title('Първо напишете името на български')->send();
+
+                                return;
+                            }
+                            try {
+                                $r = ProductAi::describe($name, $get('description.bg'));
+                            } catch (\Throwable $e) {
+                                report($e);
+                                Notification::make()->danger()->title('Не стана')->body(mb_substr($e->getMessage(), 0, 200))->send();
+
+                                return;
+                            }
+                            foreach (['short', 'description', 'ingredients'] as $f) {
+                                $r[$f] !== '' && $set($f.'.bg', $r[$f]);
+                            }
+                            $set('allergens', $r['allergens']);
+                            $set('diets', $r['diets']);
+                            Notification::make()->success()->title('Попълнено - прегледайте и запазете')->body('Алергените са предложение: проверете ги по вашата рецепта.')->send();
+                        }),
+                    Action::make('aiTranslate')->label('Преведи на всички езици')->icon(Heroicon::OutlinedLanguage)
+                        ->disabled(fn () => ! Ai::hasText())->tooltip(fn () => Ai::hasText() ? null : 'Въведете ключ за Claude в Настройки > Изкуствен интелект')
+                        ->action(function (Get $get, Set $set) {
+                            $bg = [];
+                            foreach (ProductAi::TEXT_FIELDS as $f) {
+                                $bg[$f] = (string) $get($f.'.bg');
+                            }
+                            try {
+                                $t = ProductAi::translate($bg);
+                            } catch (\Throwable $e) {
+                                report($e);
+                                Notification::make()->danger()->title('Не стана')->body(mb_substr($e->getMessage(), 0, 200))->send();
+
+                                return;
+                            }
+                            $n = 0;
+                            foreach ($t as $field => $langs) {
+                                foreach ($langs as $code => $text) {
+                                    $set($field.'.'.$code, $text);
+                                    $n++;
+                                }
+                            }
+                            Notification::make()->{$n ? 'success' : 'warning'}()->title($n ? 'Преведено - прегледайте езиците и запазете' : 'Няма български текст за превод')->send();
+                        }),
+                ]),
             ]),
             Section::make('2. Цена и количество')->columns(2)->schema([
                 Fields::money('price_cents', 'Цена')->required(),
@@ -71,6 +130,24 @@ class ProductResource extends Resource
                     ->schema([
                         FileUpload::make('path')->hiddenLabel()->image()->disk('public')->directory(Fields::datedDir('products'))->imageEditor()->required(),
                     ]),
+                Actions::make([
+                    self::photoAction('retouch', 'Подобри снимките с AI', 'Оправя светлината и цветовете. Храната, чинията и фонът остават същите.'),
+                    self::photoAction('studio', 'Студийни снимки с AI', 'Същата храна, но на чист елегантен фон с мека светлина.'),
+                    Action::make('restorePhotos')->label('Върни оригиналите')->icon(Heroicon::OutlinedArrowUturnLeft)->color('gray')
+                        ->visible(fn (?Product $record) => (bool) $record?->images()->whereNotNull('original_path')->exists())
+                        ->requiresConfirmation()
+                        ->action(function (Product $record, $livewire) {
+                            foreach ($record->images()->whereNotNull('original_path')->get() as $img) {
+                                $ai = $img->path;
+                                $img->path = $img->original_path;
+                                $img->original_path = null;
+                                $img->saveQuietly();
+                                $ai !== $img->path && \Illuminate\Support\Facades\Storage::disk('public')->delete($ai);
+                            }
+                            Notification::make()->success()->title('Оригиналните снимки са върнати')->send();
+                            $livewire->redirect(static::getUrl('edit', ['record' => $record]));
+                        }),
+                ])->visible(fn (?Product $record) => (bool) $record?->exists),
             ]),
             Section::make('4. Алергени и хранене')->columns(2)->schema([
                 CheckboxList::make('allergens')->label('Алергени')->options(Labels::ALLERGENS)->columns(2),
@@ -89,6 +166,22 @@ class ProductResource extends Resource
                 Toggle::make('is_new')->label('Знак "Ново"'),
             ]),
         ]);
+    }
+
+    private static function photoAction(string $mode, string $label, string $help): Action
+    {
+        return Action::make('photos_'.$mode)->label($label)->icon(Heroicon::OutlinedSparkles)
+            ->disabled(fn () => ! Ai::hasImages())->tooltip(fn () => Ai::hasImages() ? null : 'Въведете ключ за OpenAI в Настройки > Изкуствен интелект')
+            ->requiresConfirmation()->modalHeading($label)
+            ->modalDescription($help.' Отнема 1-2 минути на снимка и се плаща на OpenAI за всяка. Първо запазете новите снимки. Ще получите известие в камбанката.')
+            ->action(function (Product $record) use ($mode) {
+                $n = 0;
+                foreach ($record->images as $img) {
+                    EnhanceProductPhoto::dispatch($img->id, $mode, auth()->id());
+                    $n++;
+                }
+                Notification::make()->{$n ? 'success' : 'warning'}()->title($n ? 'Започнах: '.$n.' снимки' : 'Продуктът няма запазени снимки')->send();
+            });
     }
 
     public static function table(Table $table): Table

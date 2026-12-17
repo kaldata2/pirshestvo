@@ -163,6 +163,20 @@ class SiteTest extends TestCase
         $this->get('/'.config('site.admin_path').'/login')->assertOk();
     }
 
+    public function test_ai_fills_and_translates_a_product(): void
+    {
+        Setting::put('ai.anthropic_key', encrypt('sk-ant-test'));
+        \Illuminate\Support\Facades\Http::fake(['api.anthropic.com/*' => \Illuminate\Support\Facades\Http::sequence()
+            ->push(['content' => [['type' => 'text', 'text' => '```json'."\n".'{"short":"Сьомга и копър","description":"Хапки със сьомга.","ingredients":"сьомга, хляб","allergens":["fish","gluten","nonsense"],"diets":[]}'."\n".'```']]])
+            ->push(['content' => [['type' => 'text', 'text' => '{"name":{"en":"Salmon bites","de":"Lachshäppchen","fr":"Bouchées au saumon","ru":"Закуски с лососем","uk":"Закуски з лососем","tr":"Somonlu lokmalar"}}']]])]);
+        $r = \App\Support\ProductAi::describe('Хапки със сьомга');
+        $this->assertSame(['gluten', 'fish'], $r['allergens']);
+        $this->assertSame('Сьомга и копър', $r['short']);
+        $t = \App\Support\ProductAi::translate(['name' => 'Хапки със сьомга', 'short' => '']);
+        $this->assertSame('Lachshäppchen', $t['name']['de']);
+        $this->assertCount(6, $t['name']);
+    }
+
     public function test_errors_are_logged(): void
     {
         foreach ([1, 2] as $i) {

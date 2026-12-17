@@ -50,6 +50,8 @@ class AdminPanelProvider extends PanelProvider
             // Двуфакторен вход с приложение (Google Authenticator и др.) - задължителен за всички в панела.
             ->profile()
             ->multiFactorAuthentication([\Filament\Auth\MultiFactor\App\AppAuthentication::make()->recoverable()], isRequired: true)
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('60s')
             ->brandName('Пиршество')
             ->brandLogo(fn () => view('filament.brand'))
             ->brandLogoHeight('1.6rem')

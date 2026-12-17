@@ -82,6 +82,12 @@ class SettingsPage extends Page
                 'mkt.upsell' => ['Предложения в количката', 'toggle', 'Показва "Добавете и..." с напитки и десерти.', true],
                 'mkt.reviews' => ['Отзиви от клиенти', 'toggle', 'Клиентите оценяват поръчката по имейл след доставката.', true],
             ],
+            'Изкуствен интелект' => [
+                'ai.anthropic_key' => ['Claude (Anthropic) - ключ', 'secret', 'За описания, състав, алергени и превод на продуктите. От console.anthropic.com > API keys. Започва със sk-ant-.', ''],
+                'ai.anthropic_model' => ['Claude - модел', 'text', 'Оставете както е, освен ако не искате друг модел.', 'claude-sonnet-5-5'],
+                'ai.openai_key' => ['OpenAI - ключ', 'secret', 'Само за подобряване на снимките (Claude не редактира снимки). От platform.openai.com > API keys. Започва със sk-.', ''],
+                'ai.image_model' => ['OpenAI - модел за снимки', 'text', '', 'gpt-image-2'],
+            ],
             'Статистика' => [
                 'analytics.ga_id' => ['Google Analytics - номер на измерването', 'text', 'Започва с G-. Зарежда се само след като посетителят натисне "Приемам" в съобщението за бисквитки. Празно - без статистика и без съобщение.', ''],
                 'analytics.gsc' => ['Google Search Console - код за потвърждение', 'text', 'Само ако домейнът не е потвърден с DNS запис: стойността от мета тага google-site-verification.', ''],
