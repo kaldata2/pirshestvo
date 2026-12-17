@@ -140,7 +140,8 @@
     <div class="ftr-col"><strong>{{ __('shop.nav_contacts') }}</strong>@if ($phone)<a href="tel:{{ preg_replace('/\s+/', '', $phone) }}">{{ $phone }}</a>@endif @if ($m = setting('contact.email'))<a href="mailto:{{ $m }}">{{ $m }}</a>@endif<span>{{ setting('contact.hours') }}</span></div>
   </div>
   @if (setting('company.name'))
-  <div class="wrap legal">{{ setting('company.name') }}@if (setting('company.eik')), {{ __('shop.eik') }} {{ setting('company.eik') }}@endif @if (setting('company.vat')), {{ __('shop.vat') }} {{ setting('company.vat') }}@endif @if (setting('company.address')), {{ setting('company.address') }}@endif @if (setting('contact.email')), {{ setting('contact.email') }}@endif. {{ __('shop.supervisor') }}</div>
+  @php($legalParts = array_filter([setting('company.name'), setting('company.eik') ? __('shop.eik').' '.setting('company.eik') : null, setting('company.vat') ? __('shop.vat').' '.setting('company.vat') : null, trim((string) setting('company.address'), " ,"), setting('contact.email')]))
+  <div class="wrap legal"><span>{{ implode(', ', $legalParts) }}.</span> <span>{{ __('shop.supervisor') }}</span></div>
   @endif
 </footer>
 @php($ga = setting('analytics.ga_id'))
