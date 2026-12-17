@@ -19,6 +19,10 @@ class NewsletterController extends Controller
         if ($sub->exists && $sub->confirmed_at && ! $sub->unsubscribed_at) {
             return;
         }
+        // Чакащ потвърждение: писмото не се праща отново по-често от веднъж на 15 минути.
+        if ($sub->exists && ! $sub->confirmed_at && ! $sub->unsubscribed_at && $sub->updated_at?->gt(now()->subMinutes(15))) {
+            return;
+        }
         $sub->fill(['locale' => app()->getLocale(), 'source' => $sub->source ?? $source, 'unsubscribed_at' => null, 'confirmed_at' => null]);
         $sub->token ??= Str::random(48);
         $sub->save();

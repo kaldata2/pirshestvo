@@ -27,5 +27,7 @@ for f in deploy/run/*.sh; do
 done
 # Задачите на заден план (подобряване на снимки и др.) - няма постоянен работник на споделен хостинг.
 PHPBIN=/opt/alt/php85/usr/bin/php
+# Задачите по график (routes/console.php) - веднъж в минута от същия cron.
+[ -f vendor/autoload.php ] && $PHPBIN artisan schedule:run >/dev/null 2>>"$LOG"
 [ -f vendor/autoload.php ] && $PHPBIN artisan queue:work --stop-when-empty --max-time=50 --tries=1 --timeout=280 >/dev/null 2>>"$LOG"
 tail -n 400 "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"

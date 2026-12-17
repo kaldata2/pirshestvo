@@ -448,5 +448,21 @@ class SiteTest extends TestCase
         $this->post('/reviews', ['name' => 'Ана', 'rating' => 5, 'text' => 'Много вкусно и навреме, благодарим!', 'consent' => 1])->assertSessionHasErrors('bot');
         $this->post('/newsletter', ['email' => 'bot@example.com', 'website' => 'http://spam'])->assertStatus(422);
     }
+
+    public function test_newsletter_keeps_only_confirmed_emails(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $this->post('/newsletter', ['email' => 'Nova@Example.com'])->assertSessionHasNoErrors();
+        $this->post('/newsletter', ['email' => 'nova@example.com']);
+        \Illuminate\Support\Facades\Mail::assertSentCount(1); // второ писмо не се праща веднага
+        $sub = \App\Models\NewsletterSubscriber::where('email', 'nova@example.com')->first();
+        $this->assertNull($sub->confirmed_at);
+        // Непотвърден след 7 дни - изтрит; потвърденият остава.
+        $sub->forceFill(['created_at' => now()->subDays(8)])->save();
+        \App\Models\NewsletterSubscriber::create(['email' => 'ok@example.com', 'token' => 'x1', 'locale' => 'bg', 'confirmed_at' => now()->subDays(20), 'created_at' => now()->subDays(20)]);
+        $this->artisan('newsletter:prune')->assertSuccessful();
+        $this->assertDatabaseMissing('newsletter_subscribers', ['email' => 'nova@example.com']);
+        $this->assertDatabaseHas('newsletter_subscribers', ['email' => 'ok@example.com']);
+    }
 }
 

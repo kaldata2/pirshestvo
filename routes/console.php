@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -37,3 +38,12 @@ Artisan::command('site:minify', function () {
         $this->info(basename(dirname($file)).': '.round(filesize($file) / 1024, 1).' KB -> '.round(strlen($css) / 1024, 1).' KB');
     }
 })->purpose('Минифицира стиловете на темите');
+
+// Бюлетин: непотвърдените имейли се трият след 7 дни, отписаните - след 30 (нищо ненужно не се пази).
+Artisan::command('newsletter:prune', function () {
+    $pending = \App\Models\NewsletterSubscriber::whereNull('confirmed_at')->where('created_at', '<', now()->subDays(7))->delete();
+    $gone = \App\Models\NewsletterSubscriber::whereNotNull('unsubscribed_at')->where('unsubscribed_at', '<', now()->subDays(30))->delete();
+    $this->info("непотвърдени: $pending, отписани: $gone");
+})->purpose('Трие непотвърдените и отписаните абонати');
+Schedule::command('newsletter:prune')->dailyAt('03:40');
+
