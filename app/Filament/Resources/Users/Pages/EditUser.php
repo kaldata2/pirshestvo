@@ -11,7 +11,11 @@ class EditUser extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [\Filament\Actions\DeleteAction::make()->hidden(fn ($record) => $record->id === auth()->id())];
+        return [\Filament\Actions\Action::make('forgetDevices')->label('Забрави запомнените устройства')->color('gray')->requiresConfirmation()
+            ->action(function () {
+                $n = \App\Support\TrustedDevices::forget($this->record);
+                \Filament\Notifications\Notification::make()->title('Забравени устройства: '.$n)->success()->send();
+            }), \Filament\Actions\DeleteAction::make()->hidden(fn ($record) => $record->id === auth()->id())];
     }
 
     protected function getRedirectUrl(): ?string

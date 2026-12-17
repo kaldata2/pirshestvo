@@ -144,6 +144,22 @@ class SiteTest extends TestCase
         }
     }
 
+    public function test_trusted_device_skips_the_code_until_password_changes(): void
+    {
+        $u = User::create(['name' => 'A', 'email' => 'a@example.com', 'password' => 'parola-12345']);
+        $this->assertFalse(\App\Support\TrustedDevices::trusts($u));
+        \App\Support\TrustedDevices::remember($u, '30');
+        $cookie = collect(\Illuminate\Support\Facades\Cookie::getQueuedCookies())->first(fn ($c) => $c->getName() === \App\Support\TrustedDevices::COOKIE);
+        $this->assertNotNull($cookie);
+        request()->cookies->set(\App\Support\TrustedDevices::COOKIE, $cookie->getValue());
+        $this->assertTrue(\App\Support\TrustedDevices::trusts($u));
+        $other = User::create(['name' => 'B', 'email' => 'b@example.com', 'password' => 'parola-12345']);
+        $this->assertFalse(\App\Support\TrustedDevices::trusts($other));
+        $u->update(['password' => 'druga-parola-1']);
+        $this->assertFalse(\App\Support\TrustedDevices::trusts($u->fresh()));
+        $this->get('/'.config('site.admin_path').'/login')->assertOk();
+    }
+
     public function test_errors_are_logged(): void
     {
         foreach ([1, 2] as $i) {

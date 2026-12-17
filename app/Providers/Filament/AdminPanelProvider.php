@@ -46,7 +46,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path(config('site.admin_path'))
-            ->login()
+            ->login(\App\Filament\Pages\Auth\Login::class)
             // Двуфакторен вход с приложение (Google Authenticator и др.) - задължителен за всички в панела.
             ->profile()
             ->multiFactorAuthentication([\Filament\Auth\MultiFactor\App\AppAuthentication::make()->recoverable()], isRequired: true)
