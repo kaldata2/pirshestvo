@@ -36,3 +36,5 @@
 - Тестове: `tests/Feature/SiteTest.php`, пускат се в GitHub Actions при всеки push (`.github/workflows/tests.yml`); резултатът се гледа с `gh api repos/kaldata2/pirshestvo/actions/runs`. Push в `main` качва на живо веднага - преди тестовете.
 - Вход в панела: двуфакторен вход е задължителен; "Запомни това устройство" е в `App\Support\TrustedDevices` и `App\Filament\Pages\Auth\Login`.
 - Преводимо поле в колона на таблица: `->state(fn ($record) => $record->tr('name', 'bg'))`, не `formatStateUsing`. В closure на Filament параметрите са с точните имена (`$query`, `$record`, `$state`, `$get`, `$set`).
+- Писма: всяко писмо е `@extends('mail.layout')` (таблици, 600 px, тъмнозелена шапка с `public/brand/mail-logo.png`, долна част с контактите от настройките), бутоните са `@include('mail.partials.button', ['url' => …, 'label' => …])`. Без `Mail::raw` и без готовия изглед на Laravel.
+- Поща: pirshestvo.bg е домейн-псевдоним в Google Workspace на kaldata.com (MX `smtp.google.com`), затова info@ и sales@pirshestvo.bg влизат в кутиите info@ и sales@kaldata.com. Сайтът праща от noreply@pirshestvo.bg през хостинга (SPF включва и Google).

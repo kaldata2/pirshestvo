@@ -19,13 +19,11 @@ class ResetPasswordLink extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $locale = $notifiable->locale ?: 'bg';
+        app()->setLocale($locale);
         $url = lr('password.reset', ['token' => $this->token], $locale).'?email='.urlencode($notifiable->email);
 
         return (new MailMessage)
             ->subject(__('shop.reset_subject', [], $locale))
-            ->greeting(__('shop.reset_subject', [], $locale))
-            ->line(__('shop.reset_mail', [], $locale))
-            ->action(__('shop.reset_btn', [], $locale), $url)
-            ->salutation(config('site.brand'));
+            ->view('mail.reset', ['url' => $url]);
     }
 }

@@ -207,4 +207,17 @@ class SiteTest extends TestCase
             'name' => 'Иван Иванов', 'phone' => '0888123456', 'email' => 'ivan@example.com', 'payment' => 'cash', 'terms' => 1,
         ];
     }
+
+    public function test_mails_use_the_brand_layout(): void
+    {
+        Setting::put('contact.email', 'info@pirshestvo.bg');
+        $sub = \App\Models\NewsletterSubscriber::create(['email' => 'a@example.com', 'locale' => 'de', 'token' => 'tok123']);
+        $html = (new \App\Mail\NewsletterConfirm($sub))->locale('de')->render();
+        $this->assertStringContainsString('brand/mail-logo.png', $html);
+        $this->assertStringContainsString('info@pirshestvo.bg', $html);
+        $this->assertStringContainsString('role="presentation"', $html);
+        $user = User::create(['name' => 'A', 'email' => 'm@example.com', 'password' => 'parola-12345']);
+        $mail = (new \App\Notifications\ResetPasswordLink('abc'))->toMail($user);
+        $this->assertStringContainsString('brand/mail-logo.png', (string) $mail->render());
+    }
 }

@@ -40,7 +40,7 @@ class PageController extends Controller
         $msg = \App\Models\ContactMessage::create($data + ['locale' => app()->getLocale()]);
         try {
             if ($admin = setting('contact.email')) {
-                \Illuminate\Support\Facades\Mail::raw($msg->name.' ('.$msg->email.', '.$msg->phone.")\n\n".$msg->message, fn ($m) => $m->to($admin)->replyTo($msg->email)->subject('Ново съобщение от сайта - '.$msg->name));
+                \Illuminate\Support\Facades\Mail::send('mail.contact', ['msg' => $msg], fn ($m) => $m->to($admin)->replyTo($msg->email)->subject('Ново съобщение от сайта - '.$msg->name));
             }
         } catch (\Throwable $e) {
             report($e);
