@@ -11,6 +11,8 @@ class ProductImage extends Model
 
     protected static function booted(): void
     {
+        static::saved(fn () => \App\Support\PageCache::flush());
+        static::deleted(fn () => \App\Support\PageCache::flush());
         static::saving(fn (self $i) => $i->path = \App\Support\Images::optimize($i->path));
     }
 

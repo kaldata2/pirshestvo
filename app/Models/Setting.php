@@ -34,5 +34,6 @@ class Setting extends Model
     {
         static::query()->updateOrCreate(['key' => $key], ['value' => $value]);
         Cache::forget('settings:all');
+        \App\Support\PageCache::flush();
     }
 }

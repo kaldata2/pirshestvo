@@ -18,4 +18,10 @@ return [
     'contacts_desc' => 'Contactez le traiteur Pirshestvo : téléphone, e-mail et formulaire de demande. Nous répondons vite aux questions sur les commandes et les événements.',
     'service_events' => 'Traiteur événementiel',
     'service_office' => 'Traiteur d’entreprise',
+    'reviews_title' => 'Avis sur le traiteur Pirshestvo - témoignages clients',
+    'reviews_desc' => 'Lisez les avis de nos clients sur notre traiteur pour mariages, événements d’entreprise et fêtes. Partagez le vôtre.',
+    'gallery_title' => 'Galerie - photos de traiteur mariage et événements',
+    'gallery_desc' => 'Photos de notre service traiteur lors de mariages, soirées d’entreprise, cocktails et fêtes : tables, canapés et plateaux.',
+    'voucher_title' => 'Bon cadeau traiteur - offrez un moment gourmand',
+    'voucher_desc' => 'Offrez un bon cadeau traiteur de 20 à 1000 €. Envoyé par e-mail tout de suite, valable 12 mois sur toute commande.',
 ];

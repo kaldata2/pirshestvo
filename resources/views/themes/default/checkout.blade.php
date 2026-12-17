@@ -7,7 +7,7 @@
 <form method="post" action="{{ lr('checkout.store') }}" class="wrap two-col" id="checkout">@csrf
   <div class="steps-form">
     @guest<p class="flash" style="margin:0">{{ __('shop.login_hint') }} <a href="{{ lr('login') }}">{{ __('shop.login') }}</a></p>@endguest
-    @if ($errors->any())<div class="err-box">@foreach ($errors->all() as $e)<p>{{ $e }}</p>@endforeach</div>@endif
+    @include('theme::partials.errs')
 
     <div class="card fstep">
       <h2><span class="num">1</span>{{ __('shop.step_delivery') }}</h2>

@@ -53,6 +53,20 @@
   </div>
 </section>
 
+@if ($reviews->isNotEmpty())
+<section class="wrap block">
+  <div class="block-head"><h2>{{ __('extra.reviews_home') }}</h2><a href="{{ lr('reviews') }}" class="more">{{ __('extra.reviews_all') }} →</a></div>
+  <div class="reviews-grid">@foreach ($reviews as $r)@include('theme::partials.review-card', ['r' => $r])@endforeach</div>
+</section>
+@endif
+
+@if ($photos->isNotEmpty())
+<section class="wrap block">
+  <div class="block-head"><h2>{{ __('extra.gallery_home') }}</h2><a href="{{ lr('gallery') }}" class="more">{{ __('extra.gallery_all') }} →</a></div>
+  <div class="photos home-photos">@foreach ($photos as $p)<a href="{{ lr('album', $p->album->slug) }}" class="photo"><img src="{{ asset('storage/'.$p->path) }}" alt="{{ $p->tr('alt') ?: $p->album->tr('title') }}" loading="lazy"></a>@endforeach</div>
+</section>
+@endif
+
 <section class="wrap block">
   <div class="calc calc-teaser">
     <div><h2>{{ __('shop.calc_teaser') }}</h2><p class="muted">{{ __('shop.calc_teaser_text') }}</p></div>

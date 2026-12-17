@@ -8,7 +8,7 @@
     @if ($user->isStaff()) <a href="{{ url(config('site.admin_path')) }}" class="btn btn-line btn-sm">Админ панел</a>@endif</form>
 </section>
 <section class="wrap acc-grid">
-  @if ($errors->any())<div class="err-box wide">@foreach ($errors->all() as $e)<p>{{ $e }}</p>@endforeach</div>@endif
+  @include('theme::partials.errs', ['class' => 'wide'])
 
   <div class="card fstep wide">
     <h2><span class="num">1</span>{{ __('shop.my_orders') }}</h2>

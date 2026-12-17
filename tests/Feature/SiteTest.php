@@ -241,7 +241,7 @@ class SiteTest extends TestCase
         $product = Product::first();
         foreach (['bg' => '', 'de' => '/de'] as $lang => $prefix) {
             $titles = [];
-            foreach (['', '/menu', '/menu/'.$product->category->slug, '/p/'.$product->slug, '/events', '/office', '/contacts'] as $path) {
+            foreach (['', '/menu', '/menu/'.$product->category->slug, '/p/'.$product->slug, '/events', '/office', '/contacts', '/reviews', '/gallery', '/gift-voucher'] as $path) {
                 $html = $this->get(($prefix.$path) ?: '/')->assertOk()->getContent();
                 preg_match('~<title>(.*?)</title>~s', $html, $m);
                 $this->assertNotEmpty($m[1] ?? '', $lang.$path);
@@ -262,5 +262,78 @@ class SiteTest extends TestCase
         $this->assertStringContainsString('"@type":"Service"', $this->get('/events')->getContent());
         $this->assertStringContainsString('"@type":"ItemList"', $this->get('/menu')->getContent());
         $this->assertStringContainsString('"@type":"Product"', $this->get('/p/'.$product->slug)->getContent());
+    }
+
+    public function test_reviews_are_shown_only_after_approval(): void
+    {
+        $this->post('/reviews', ['name' => 'Мария', 'rating' => 5, 'text' => 'Всичко беше вкусно и навреме.', 'consent' => 1])->assertRedirect();
+        $this->assertDatabaseHas('reviews', ['name' => 'Мария', 'is_approved' => false]);
+        $this->get('/reviews')->assertDontSee('Всичко беше вкусно');
+        $this->post('/reviews', ['name' => 'X', 'rating' => 9, 'text' => 'кратко'])->assertSessionHasErrors(['rating', 'text', 'consent']);
+        \App\Models\Review::first()->update(['is_approved' => true]);
+        $this->get('/reviews')->assertSee('Всичко беше вкусно')->assertSee('AggregateRating', false);
+        $this->get('/')->assertSee('Всичко беше вкусно');
+    }
+
+    public function test_gallery_album_is_public(): void
+    {
+        $album = \App\Models\GalleryAlbum::create(['title' => ['bg' => 'Сватба в Банско'], 'slug' => 'svatba-bansko', 'is_active' => true]);
+        $album->photos()->create(['path' => 'demo/hero.jpg', 'alt' => ['bg' => 'Маса']]);
+        $this->get('/gallery')->assertOk()->assertSee('Сватба в Банско');
+        $this->get('/gallery/svatba-bansko')->assertOk()->assertSee('ImageGallery', false)->assertSee('Маса');
+        $this->get('/en/gallery/svatba-bansko')->assertOk();
+        $album->update(['is_active' => false]);
+        $this->get('/gallery/svatba-bansko')->assertNotFound();
+    }
+
+    public function test_gift_voucher_pays_part_of_an_order(): void
+    {
+        $v = \App\Models\GiftVoucher::create(['amount_cents' => 3000, 'buyer_name' => 'Иван', 'buyer_email' => 'i@example.com', 'status' => 'active', 'expires_at' => now()->addYear()]);
+        $this->assertStringStartsWith('PIR-', $v->code);
+        $product = Product::first();
+        $this->post('/cart/add', ['product' => $product->id, 'qty' => $product->min_qty]);
+        $this->post('/cart/coupon', ['code' => strtolower($v->code)])->assertSessionHas('voucher', $v->code);
+        $this->get('/cart')->assertSee($v->code);
+        $zone = \App\Models\DeliveryZone::first();
+        $date = collect(\App\Http\Controllers\CheckoutController::dates())->first()->format('Y-m-d');
+        $this->post('/checkout', [
+            'delivery_method' => 'delivery', 'zone' => $zone->id, 'address' => 'ул. Тест 1', 'date' => $date,
+            'slot' => \App\Http\Controllers\CheckoutController::slots()[0], 'name' => 'Иван', 'phone' => '0888', 'email' => 'i@example.com',
+            'payment' => 'cash', 'terms' => 1,
+        ])->assertRedirect();
+        $order = Order::latest('id')->first();
+        $this->assertSame($v->code, $order->voucher_code);
+        $this->assertSame(min(3000, $order->subtotal_cents - $order->discount_cents + $order->delivery_cents), $order->voucher_cents);
+        $this->assertSame(3000 - $order->voucher_cents, $v->fresh()->balance_cents);
+        $this->assertNull(\App\Models\GiftVoucher::findUsable('NOPE'));
+    }
+
+    public function test_campaign_goes_to_confirmed_subscribers_in_their_language(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        \App\Models\NewsletterSubscriber::create(['email' => 'a@example.com', 'locale' => 'de', 'confirmed_at' => now()]);
+        \App\Models\NewsletterSubscriber::create(['email' => 'b@example.com', 'locale' => 'bg']);
+        \App\Models\NewsletterSubscriber::create(['email' => 'c@example.com', 'locale' => 'bg', 'confirmed_at' => now(), 'unsubscribed_at' => now()]);
+        $c = \App\Models\NewsletterCampaign::create(['subject' => ['bg' => 'Ново меню', 'de' => 'Neues Menü'], 'body' => ['bg' => "Текст\n\n[Меню](https://pirshestvo.bg/menu)"], 'status' => 'sending']);
+        (new \App\Jobs\SendCampaign($c->id))->handle();
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\CampaignMail::class, 1);
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\CampaignMail::class, fn ($m) => $m->hasTo('a@example.com'));
+        $this->assertSame('sent', $c->fresh()->status);
+        $html = (new \App\Mail\CampaignMail($c, \App\Models\NewsletterSubscriber::first()))->locale('de')->render();
+        $this->assertStringContainsString('newsletter/unsubscribe', $html);
+    }
+
+    public function test_guest_pages_are_cached_with_a_fresh_csrf_token(): void
+    {
+        $first = $this->get('/contacts');
+        $first->assertHeader('X-Page-Cache', 'MISS');
+        $this->flushSession();
+        $second = $this->get('/contacts');
+        $second->assertHeader('X-Page-Cache', 'HIT');
+        $this->assertStringNotContainsString(\App\Support\PageCache::TOKEN, $second->getContent());
+        $this->assertStringContainsString(csrf_token(), $second->getContent());
+        Setting::put('contact.hours', 'пон-пет 09:00-18:00');
+        $this->get('/contacts')->assertHeader('X-Page-Cache', 'MISS')->assertSee('пон-пет 09:00-18:00');
+        $this->get('/cart')->assertHeaderMissing('X-Page-Cache');
     }
 }

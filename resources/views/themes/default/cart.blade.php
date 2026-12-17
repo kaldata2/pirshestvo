@@ -39,6 +39,9 @@
         <p class="muted small">{{ $totals['subtotal'] >= $free ? __('shop.free_delivery_ok') : __('shop.free_delivery_left', ['sum' => money($free - $totals['subtotal'])]) }}</p>
       @endif
       @include('theme::partials.totals')
+      @if ($totals['voucher'])
+      <form method="post" action="{{ lr('cart.coupon') }}" class="coupon">@csrf<input type="hidden" name="remove_voucher" value="1"><span class="chip on">{{ $totals['voucher']->code }}</span><span class="muted small">{{ __('extra.voucher_balance', ['sum' => money($totals['voucher']->balance_cents)]) }}</span><button class="link-btn">{{ __('shop.coupon_remove') }}</button></form>
+      @endif
       <form method="post" action="{{ lr('cart.coupon') }}" class="coupon">@csrf
         @if ($totals['coupon'])
           <input type="hidden" name="code" value=""><span class="chip on">{{ $totals['coupon']->code }}</span><button class="link-btn">{{ __('shop.coupon_remove') }}</button>

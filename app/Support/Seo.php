@@ -30,7 +30,47 @@ class Seo
             'acceptsReservations' => false,
             'paymentAccepted' => 'Cash, Credit Card, Bank transfer',
             'currenciesAccepted' => config('site.currency.code'),
+            'sameAs' => array_values(array_filter([setting('social.facebook'), setting('social.instagram'), setting('social.tiktok'), setting('social.youtube')])) ?: null,
+            'aggregateRating' => self::rating(),
         ]);
+    }
+
+    /** Средна оценка от одобрените отзиви (само ако има истински отзиви). */
+    public static function rating(): ?array
+    {
+        try {
+            $s = \App\Http\Controllers\ExtraController::reviewStats();
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $s['count'] ? ['@type' => 'AggregateRating', 'ratingValue' => $s['avg'], 'reviewCount' => $s['count'], 'bestRating' => 5, 'worstRating' => 1] : null;
+    }
+
+    /** Отзивите на страницата като Review към фирмата. */
+    public static function reviews(iterable $reviews): string
+    {
+        $items = [];
+        foreach ($reviews as $r) {
+            $items[] = ['@type' => 'Review', 'author' => ['@type' => 'Person', 'name' => $r->name], 'datePublished' => $r->created_at?->toDateString(),
+                'reviewBody' => $r->text, 'reviewRating' => ['@type' => 'Rating', 'ratingValue' => $r->rating, 'bestRating' => 5]];
+        }
+        if (! $items) {
+            return '';
+        }
+
+        return self::json(['@context' => 'https://schema.org'] + self::business() + ['review' => $items]);
+    }
+
+    /** Албум от галерията като ImageGallery. */
+    public static function gallery(\App\Models\GalleryAlbum $album): string
+    {
+        return self::json(array_filter([
+            '@context' => 'https://schema.org', '@type' => 'ImageGallery', 'name' => $album->tr('title'), 'url' => lr('album', $album->slug),
+            'description' => $album->tr('description') ?: null, 'dateCreated' => $album->event_date?->toDateString(),
+            'image' => $album->photos->map(fn ($p) => ['@type' => 'ImageObject', 'contentUrl' => asset('storage/'.$p->path), 'caption' => $p->tr('alt') ?: $album->tr('title')])->all(),
+            'author' => ['@id' => url('/').'#org'],
+        ]));
     }
 
     public static function organization(): string
@@ -102,12 +142,13 @@ class Seo
         $add = function (string $name, mixed $params = []) use (&$rows, $langs) {
             $rows[] = collect($langs)->mapWithKeys(fn ($l) => [$l => lr($name, $params, $l)])->all();
         };
-        foreach (['home', 'menu', 'events', 'office', 'contacts'] as $r) {
+        foreach (['home', 'menu', 'events', 'office', 'contacts', 'reviews', 'gallery', 'voucher'] as $r) {
             $add($r);
         }
         Category::where('is_active', true)->orderBy('sort_order')->pluck('slug')->each(fn ($s) => $add('category', $s));
         Product::active()->orderBy('sort_order')->pluck('slug')->each(fn ($s) => $add('product', $s));
         \App\Models\Page::where('is_active', true)->pluck('slug')->each(fn ($s) => $add('page', $s));
+        \App\Models\GalleryAlbum::active()->pluck('slug')->each(fn ($s) => $add('album', $s));
 
         return $rows;
     }

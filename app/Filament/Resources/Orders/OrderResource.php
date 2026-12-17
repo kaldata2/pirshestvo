@@ -83,7 +83,7 @@ class OrderResource extends Resource
                     ->description(fn ($record) => $record->created_at->format('d.m.Y H:i')),
                 TextColumn::make('name')->label('Клиент')->searchable()->description(fn ($record) => $record->phone),
                 TextColumn::make('delivery_date')->label('Доставка')->date('d.m.Y')->sortable()->description(fn ($record) => $record->delivery_slot),
-                TextColumn::make('total_cents')->label('Сума')->formatStateUsing(fn ($state) => Money::format($state, 'bg'))->sortable(),
+                TextColumn::make('total_cents')->label('Сума')->formatStateUsing(fn ($state) => Money::format($state, 'bg'))->description(fn ($record) => $record->voucher_cents ? 'Ваучер '.$record->voucher_code.': -'.Money::format($record->voucher_cents, 'bg') : null)->sortable(),
                 TextColumn::make('status')->label('Състояние')->badge()->formatStateUsing(fn ($state) => Labels::ORDER_STATUS[$state] ?? $state)
                     ->color(fn ($state) => match ($state) { 'new' => 'warning', 'cancelled' => 'danger', 'done' => 'success', default => 'info' }),
                 TextColumn::make('payment_status')->label('Плащане')->badge()->formatStateUsing(fn ($state) => Labels::PAYMENT_STATUS[$state] ?? $state)

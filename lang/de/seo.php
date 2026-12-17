@@ -18,4 +18,10 @@ return [
     'contacts_desc' => 'Kontakt zum Catering Pirshestvo: Telefon, E-Mail und Anfrageformular. Wir antworten schnell auf Fragen zu Bestellungen und Events.',
     'service_events' => 'Event-Catering',
     'service_office' => 'Firmencatering',
+    'reviews_title' => 'Bewertungen Catering Pirshestvo - Kundenmeinungen',
+    'reviews_desc' => 'Lesen Sie Kundenbewertungen zu unserem Catering für Hochzeiten, Firmenfeiern und Feste. Teilen Sie Ihre Erfahrung.',
+    'gallery_title' => 'Galerie - Fotos vom Hochzeits- und Event-Catering',
+    'gallery_desc' => 'Fotos von unserem Catering bei Hochzeiten, Firmenfeiern, Empfängen und Festen: Tische, Fingerfood und Platten.',
+    'voucher_title' => 'Catering-Gutschein - Genuss verschenken',
+    'voucher_desc' => 'Verschenken Sie einen Catering-Gutschein von 20 bis 1000 €. Sofort per E-Mail, 12 Monate für jede Bestellung gültig.',
 ];

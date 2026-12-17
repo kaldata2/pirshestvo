@@ -62,6 +62,49 @@ class Stripe
         return $session->url;
     }
 
+    /** Плащане на подаръчен ваучер. */
+    public static function voucherUrl(\App\Models\GiftVoucher $v): string
+    {
+        $session = self::client()->checkout->sessions->create([
+            'mode' => 'payment',
+            'locale' => in_array($v->locale, ['bg', 'en', 'de', 'fr', 'ru', 'tr'], true) ? $v->locale : 'auto',
+            'customer_email' => $v->buyer_email,
+            'client_reference_id' => 'voucher:'.$v->token,
+            'metadata' => ['voucher' => $v->token],
+            'line_items' => [[
+                'quantity' => 1,
+                'price_data' => [
+                    'currency' => strtolower(config('site.currency.code')),
+                    'unit_amount' => $v->amount_cents,
+                    'product_data' => ['name' => config('site.brand').' - '.__('extra.voucher_title', [], $v->locale)],
+                ],
+            ]],
+            'success_url' => lr('voucher.done', $v->token, $v->locale).'?session_id={CHECKOUT_SESSION_ID}',
+            'cancel_url' => lr('voucher', [], $v->locale),
+        ]);
+        $v->update(['payment_ref' => $session->id]);
+
+        return $session->url;
+    }
+
+    /** Проверява плащането на ваучер и го активира. */
+    public static function confirmVoucher(\App\Models\GiftVoucher $v, string $sessionId): bool
+    {
+        try {
+            $session = self::client()->checkout->sessions->retrieve($sessionId);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
+        if ($session->client_reference_id !== 'voucher:'.$v->token || $session->payment_status !== 'paid') {
+            return false;
+        }
+        $v->activate((string) ($session->payment_intent ?? $session->id));
+
+        return true;
+    }
+
     /** Проверява сесията в Stripe и отбелязва поръчката като платена. */
     public static function confirm(Order $order, string $sessionId): bool
     {

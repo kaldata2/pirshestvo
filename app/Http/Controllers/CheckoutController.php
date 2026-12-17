@@ -137,6 +137,8 @@ class CheckoutController extends Controller
                 'subtotal_cents' => $t['subtotal'], 'discount_cents' => $t['discount'],
                 'delivery_cents' => $t['delivery'], 'total_cents' => $t['total'],
                 'coupon_code' => $t['discount'] || ($t['coupon'] && $t['coupon']->type === 'delivery') ? $t['coupon']?->code : null,
+                'voucher_code' => $t['voucher_cents'] ? $t['voucher']?->code : null,
+                'voucher_cents' => $t['voucher_cents'],
                 'payment_method' => $data['payment'],
                 'deposit_cents' => self::depositFor($t['total'], $data['payment']),
                 'notes' => $data['notes'] ?? null,
@@ -152,6 +154,12 @@ class CheckoutController extends Controller
             }
             if ($order->coupon_code) {
                 $t['coupon']->increment('used_count');
+            }
+            if ($order->voucher_cents) {
+                $v = \App\Models\GiftVoucher::whereKey($t['voucher']->id)->lockForUpdate()->first();
+                abort_unless($v && $v->isUsable() && $v->balance_cents >= $order->voucher_cents, 409);
+                $left = $v->balance_cents - $order->voucher_cents;
+                $v->update(['balance_cents' => $left, 'status' => $left > 0 ? 'active' : 'used']);
             }
 
             return $order;
@@ -176,8 +184,12 @@ class CheckoutController extends Controller
 
         Cart::clear();
 
+        if ($order->total_cents === 0) {
+            $order->update(['payment_status' => 'paid', 'deposit_cents' => 0]);
+        }
+
         // С карта се плаща цялата сума или само капарото (при плащане при доставка над прага).
-        if ($order->payment_method === 'card' || ($order->deposit_cents && self::cardEnabled())) {
+        if ($order->total_cents > 0 && ($order->payment_method === 'card' || ($order->deposit_cents && self::cardEnabled()))) {
             try {
                 return redirect()->away(Stripe::checkoutUrl($order));
             } catch (\Throwable $e) {

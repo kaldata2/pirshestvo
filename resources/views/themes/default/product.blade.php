@@ -45,6 +45,7 @@
     @if ($ing = $product->tr('ingredients'))<div class="pdp-sec"><h3>{{ __('shop.ingredients') }}</h3><p class="muted">{{ $ing }}</p></div>@endif
     <div class="pdp-sec"><h3>{{ __('shop.allergens') }}</h3>
       <p class="muted">{{ $product->allergens ? collect($product->allergens)->map(fn ($a) => __('shop.allergen_names.'.$a))->implode(', ') : __('shop.no_allergens') }}</p></div>
+    @include('theme::partials.share', ['title' => $product->tr('name'), 'url' => lr('product', $product->slug)])
   </div>
 </section>
 @if ($related->isNotEmpty())

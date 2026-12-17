@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->web(append: [\App\Http\Middleware\CachePages::class]);
         // Нелогнат клиент отива на входа на своя език; логнат - в профила си.
         $middleware->redirectGuestsTo(fn () => lr('login', [], \App\Support\Lang::fromRequest()));
         $middleware->redirectUsersTo(fn () => lr('account', [], \App\Support\Lang::fromRequest()));

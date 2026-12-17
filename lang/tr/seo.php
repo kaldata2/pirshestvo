@@ -18,4 +18,10 @@ return [
     'contacts_desc' => 'Pirshestvo catering ile iletişime geçin: telefon, e-posta ve talep formu. Sipariş ve etkinlik sorularına hızlı yanıt veriyoruz.',
     'service_events' => 'Etkinlik catering',
     'service_office' => 'Ofis catering',
+    'reviews_title' => 'Pirshestvo catering yorumları - müşteri görüşleri',
+    'reviews_desc' => 'Düğün, kurumsal etkinlik ve kutlamalar için catering hizmetimiz hakkında müşteri yorumlarını okuyun.',
+    'gallery_title' => 'Galeri - düğün ve etkinlik catering fotoğrafları',
+    'gallery_desc' => 'Düğün, şirket partisi, kokteyl ve kutlamalardaki catering hizmetimizden fotoğraflar: masalar, kanepeler ve tabaklar.',
+    'voucher_title' => 'Catering hediye çeki - lezzet hediye edin',
+    'voucher_desc' => '20 ile 1000 € arası catering hediye çeki verin. Hemen e-postayla gönderilir, her sipariş için 12 ay geçerlidir.',
 ];

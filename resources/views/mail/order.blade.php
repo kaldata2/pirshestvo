@@ -12,6 +12,7 @@
   @endforeach
   @if ($order->discount_cents)<tr><td style="{{ $cell }}">{{ __('shop.discount') }}</td><td align="right" style="{{ $cell }}white-space:nowrap;">-{{ money($order->discount_cents) }}</td></tr>@endif
   <tr><td style="{{ $cell }}">{{ __('shop.delivery_fee') }}</td><td align="right" style="{{ $cell }}white-space:nowrap;">{{ money($order->delivery_cents) }}</td></tr>
+  @if ($order->voucher_cents)<tr><td style="{{ $cell }}">{{ __('extra.voucher_line', ['code' => $order->voucher_code]) }}</td><td align="right" style="{{ $cell }}white-space:nowrap;">-{{ money($order->voucher_cents) }}</td></tr>@endif
   <tr><td style="padding:12px 0 0;font-size:17px;font-weight:bold;color:#0E1D18;">{{ __('shop.total') }}</td><td align="right" style="padding:12px 0 0;font-size:17px;font-weight:bold;color:#0E1D18;white-space:nowrap;">{{ money($order->total_cents) }}</td></tr>
 </table>
 @if ($forAdmin)

@@ -12,7 +12,7 @@
 @else
 <form method="post" action="{{ lr('events.store') }}" class="wrap two-col" id="evform">@csrf
   <div class="steps-form">
-    @if ($errors->any())<div class="err-box">@foreach ($errors->all() as $e)<p>{{ $e }}</p>@endforeach</div>@endif
+    @include('theme::partials.errs')
     <div class="card fstep">
       <h2><span class="num">1</span>{{ __('shop.ev_step1') }}</h2>
       <div class="lbl">{{ __('shop.ev_type') }}</div>

@@ -12,6 +12,8 @@ class PageController extends Controller
         return view('theme::home', [
             'featured' => Product::active()->with('images')->where('is_featured', true)->orderBy('sort_order')->take(8)->get(),
             'categories' => Category::where('is_active', true)->orderBy('sort_order')->get(),
+            'reviews' => \App\Models\Review::approved()->latest()->take(3)->get(),
+            'photos' => \App\Models\GalleryPhoto::with('album')->whereHas('album', fn ($q) => $q->where('is_active', true))->latest()->take(6)->get(),
         ]);
     }
 

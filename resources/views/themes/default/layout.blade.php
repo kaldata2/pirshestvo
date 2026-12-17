@@ -80,6 +80,9 @@
     <a href="{{ lr('menu') }}">{{ __('shop.nav_menu') }}</a>
     <a href="{{ lr('events') }}">{{ __('shop.nav_events') }}</a>
     <a href="{{ lr('office') }}">{{ __('shop.nav_office') }}</a>
+    <a href="{{ lr('gallery') }}">{{ __('extra.nav_gallery') }}</a>
+    <a href="{{ lr('reviews') }}">{{ __('extra.nav_reviews') }}</a>
+    <a href="{{ lr('voucher') }}">{{ __('extra.nav_voucher') }}</a>
     <a href="{{ lr('contacts') }}">{{ __('shop.nav_contacts') }}</a>
     <a href="{{ auth()->check() ? lr('account') : lr('login') }}">{{ auth()->check() ? __('shop.account') : __('shop.login') }}</a>
     @if ($phone)<a href="tel:{{ preg_replace('/\s+/', '', $phone) }}" class="btn btn-gold">{{ $phone }}</a>@endif
@@ -106,8 +109,8 @@
 </section>
 <footer class="ftr">
   <div class="wrap ftr-in">
-    <div class="ftr-col"><span class="brand small">@include('partials.logo', ['tag' => false])</span><span>{{ __('shop.tagline') }}</span></div>
-    <div class="ftr-col"><strong>{{ __('shop.footer_orders') }}</strong><a href="{{ lr('menu') }}">{{ __('shop.nav_menu') }}</a><a href="{{ lr('events') }}">{{ __('shop.nav_events') }}</a><a href="{{ lr('office') }}">{{ __('shop.nav_office') }}</a></div>
+    <div class="ftr-col"><span class="brand small">@include('partials.logo', ['tag' => false])</span><span>{{ __('shop.tagline') }}</span>@include('theme::partials.social')</div>
+    <div class="ftr-col"><strong>{{ __('shop.footer_orders') }}</strong><a href="{{ lr('menu') }}">{{ __('shop.nav_menu') }}</a><a href="{{ lr('events') }}">{{ __('shop.nav_events') }}</a><a href="{{ lr('office') }}">{{ __('shop.nav_office') }}</a><a href="{{ lr('voucher') }}">{{ __('extra.nav_voucher') }}</a><a href="{{ lr('gallery') }}">{{ __('extra.nav_gallery') }}</a><a href="{{ lr('reviews') }}">{{ __('extra.nav_reviews') }}</a></div>
     <div class="ftr-col"><strong>{{ __('shop.footer_info') }}</strong>@foreach ($footerPages as $fp)<a href="{{ lr('page', $fp->slug) }}">{{ $fp->tr('title') }}</a>@endforeach</div>
     <div class="ftr-col"><strong>{{ __('shop.nav_contacts') }}</strong>@if ($phone)<a href="tel:{{ preg_replace('/\s+/', '', $phone) }}">{{ $phone }}</a>@endif @if ($m = setting('contact.email'))<a href="mailto:{{ $m }}">{{ $m }}</a>@endif<span>{{ setting('contact.hours') }}</span></div>
   </div>
@@ -161,6 +164,14 @@
     document.getElementById('langbar-x').onclick=()=>{document.getElementById('langbar').hidden=true;localStorage.setItem('langbar-x','1')};
   }catch(e){}
 })();
+</script>
+<script>
+/* Грешка до полето: намира полето по име (и a.b като a[b]), отбелязва го и слага текста под него. */
+document.querySelectorAll('[data-errs]').forEach(box=>{box.querySelectorAll('[data-field]').forEach(p=>{const f=p.dataset.field,n=f.includes('.')?f.replace(/\.(\w+)/g,'[$1]'):f;
+const el=document.querySelector('[name="'+n+'"]')||document.querySelector('[name="'+n+'[]"]');if(!el||el.type==='hidden')return;
+el.setAttribute('aria-invalid','true');const s=document.createElement('span');s.className='ferr';s.textContent=p.textContent;
+const host=el.closest('.check,.tile,.tiles,.rate-in')||el;(host.closest('label.fld')||host).insertAdjacentElement(host.closest('label.fld')?'beforeend':'afterend',s);p.remove()});
+if(!box.querySelector('[data-field]'))box.hidden=true;const first=document.querySelector('[aria-invalid="true"]');if(first){first.focus({preventScroll:true});first.scrollIntoView({block:'center'})}});
 </script>
 @stack('scripts')
 </body>

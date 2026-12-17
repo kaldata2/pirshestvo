@@ -14,7 +14,7 @@
 <section class="wrap auth" style="padding-top:0">
   <h2 class="sub">{{ __('shop.write_us') }}</h2>
   <form method="post" action="{{ lr('contacts.store') }}" class="card fstep">@csrf
-    @if ($errors->any())<div class="err-box">@foreach ($errors->all() as $e)<p>{{ $e }}</p>@endforeach</div>@endif
+    @include('theme::partials.errs')
     <label class="fld"><span>{{ __('shop.name') }}</span><input name="name" class="input" required value="{{ old('name', auth()->user()?->name) }}" autocomplete="name"></label>
     <div class="row2">
       <label class="fld"><span>{{ __('shop.email') }}</span><input name="email" type="email" class="input" required value="{{ old('email', auth()->user()?->email) }}" autocomplete="email"></label>

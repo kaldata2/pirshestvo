@@ -11,6 +11,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
+    protected static function booted(): void
+    {
+        static::saved(fn () => \App\Support\PageCache::flush());
+        static::deleted(fn () => \App\Support\PageCache::flush());
+    }
+
     use HasTranslations;
 
     protected $guarded = ['id'];

@@ -18,4 +18,10 @@ return [
     'contacts_desc' => 'Get in touch with Pirshestvo catering: phone, email and enquiry form. We reply quickly to questions about orders and events.',
     'service_events' => 'Event catering',
     'service_office' => 'Office catering',
+    'reviews_title' => 'Pirshestvo catering reviews - what clients say',
+    'reviews_desc' => 'Read client reviews of our catering for weddings, corporate events and celebrations. Share your own experience.',
+    'gallery_title' => 'Gallery - wedding and event catering photos',
+    'gallery_desc' => 'Photos of our catering at weddings, corporate parties, receptions and celebrations: our tables, canapés and platters.',
+    'voucher_title' => 'Catering gift voucher - give a delicious gift',
+    'voucher_desc' => 'Give a catering gift voucher from €20 to €1000. Sent by email instantly and valid for 12 months on any order.',
 ];

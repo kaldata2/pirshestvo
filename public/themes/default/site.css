@@ -233,7 +233,7 @@ textarea.input{resize:vertical}
 .dp-grid button{background:none;border:0;color:var(--tx);height:36px;border-radius:8px;cursor:pointer;font:inherit;font-size:14px}
 .dp-grid button:hover{background:var(--s2)}.dp-grid button.on{background:var(--au);color:var(--bt)}.dp-grid button:disabled{color:var(--line);cursor:default;background:none}
 /* как работим и бюлетин */
-.steps .step{display:flex;flex-direction:column;gap:10px}.step h3{font-size:26px}
+.steps .step{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:6px;align-items:center}.steps .step p{grid-column:2;margin:0}.step h3{font-size:26px;margin:0;line-height:1.15}
 .calc-teaser{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .news{border-top:1px solid var(--line);background:var(--s1)}
 .news-in{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-top:40px;padding-bottom:40px}
@@ -313,3 +313,48 @@ textarea.input{resize:vertical}
 }
 
 .cf-turnstile{margin:0}.cf-turnstile:has(iframe[style*="display: none"]),.cf-turnstile:empty{display:none}
+
+/* Грешки до полетата */
+.ferr{display:block;color:#F2A39A;font-size:13px;font-weight:600;margin-top:2px}
+.input[aria-invalid="true"]{border-color:#F2A39A;box-shadow:0 0 0 1px #F2A39A}
+/* Отзиви */
+.stars{display:inline-flex;gap:2px;color:var(--line);font-size:16px;letter-spacing:1px}.stars .on{color:var(--au)}
+.rating-sum{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px}
+.reviews-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.review{margin:0;display:flex;flex-direction:column;gap:12px}
+.review blockquote{margin:0;font-family:var(--serif);font-size:19px;line-height:1.5;color:var(--tx)}
+.review figcaption{font-size:14px;margin-top:auto}
+.rate{border:0;padding:0;margin:0}.rate legend{font-size:13px;color:var(--mu);font-weight:600;margin-bottom:6px}
+.rate-in{display:inline-flex;flex-direction:row-reverse;gap:4px}
+.rate-in input{position:absolute;opacity:0;pointer-events:none}
+.rate-in label{font-size:34px;line-height:1;color:var(--line);cursor:pointer;padding:2px;min-width:44px;text-align:center}
+.rate-in input:checked~label,.rate-in label:hover,.rate-in label:hover~label{color:var(--au)}
+.rate-in input:focus-visible+label{outline:2px solid var(--au);border-radius:6px}
+/* Галерия */
+.albums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.album{padding:0;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:var(--tx)}
+.album img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;transition:transform .3s}.album:hover img{transform:scale(1.03)}
+.album-txt{display:flex;flex-direction:column;gap:4px;padding:14px 16px;font-size:14px}.album-txt strong{font-family:var(--serif);font-size:20px;font-weight:600}
+.photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.photo{display:block;border-radius:10px;overflow:hidden;aspect-ratio:1}.photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}.photo:hover img{transform:scale(1.04)}
+.home-photos{grid-template-columns:repeat(6,minmax(0,1fr))}
+.lightbox{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100vh}
+.lightbox::backdrop{background:rgba(5,12,10,.92)}
+.lightbox img{position:absolute;inset:0;margin:auto;max-width:92vw;max-height:86vh;object-fit:contain;border-radius:8px}
+.lb-x,.lb-nav{position:absolute;background:rgba(14,29,24,.8);color:var(--tx);border:1px solid var(--line);border-radius:50%;width:48px;height:48px;font-size:28px;line-height:1;cursor:pointer}
+.lb-x{top:16px;right:16px}.lb-nav{top:50%;transform:translateY(-50%)}.lb-nav.prev{left:16px}.lb-nav.next{right:16px}
+.center{text-align:center}.block.center{display:flex;flex-direction:column;align-items:center;gap:18px}
+/* Ваучер */
+.amounts{border:0;padding:0;margin:0;display:grid;gap:10px}.amounts legend{font-size:13px;color:var(--mu);font-weight:600;margin-bottom:8px}
+.amounts .tiles{grid-template-columns:repeat(5,minmax(0,1fr))}.amounts .tile>span{align-items:center;text-align:center}
+.voucher-box{display:flex;flex-direction:column;align-items:center;gap:6px;margin:20px auto;padding:22px;border:1px dashed var(--au);border-radius:14px;max-width:360px}
+.voucher-box strong{font-family:Consolas,monospace;font-size:26px;letter-spacing:3px;color:var(--au)}
+.btn-lg{min-height:54px;font-size:16px}
+/* Социални мрежи и споделяне */
+.social{display:flex;gap:8px;margin-top:14px}
+.social a,.share-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);color:var(--tx);background:transparent;cursor:pointer;transition:border-color .2s,color .2s}
+.social a:hover,.share-btn:hover{border-color:var(--au);color:var(--au)}
+.share{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+.share-btn.done{border-color:var(--au);color:var(--au)}
+.small{font-size:13px}
+@media (max-width:860px){.reviews-grid,.albums{grid-template-columns:1fr}.photos{grid-template-columns:repeat(2,minmax(0,1fr))}.home-photos{grid-template-columns:repeat(3,minmax(0,1fr))}.amounts .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}

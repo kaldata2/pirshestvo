@@ -39,7 +39,7 @@ class Cart
 
     public static function clear(): void
     {
-        session()->forget(['cart', 'coupon']);
+        session()->forget(['cart', 'coupon', 'voucher']);
     }
 
     /** @return Collection<int, object{product: Product, qty: int, total: int}> */
@@ -67,6 +67,11 @@ class Cart
         return $code ? Coupon::where('code', $code)->first() : null;
     }
 
+    public static function voucher(): ?\App\Models\GiftVoucher
+    {
+        return \App\Models\GiftVoucher::findUsable(session('voucher'));
+    }
+
     /** Отстъпка, доставка и общо за дадена зона. */
     public static function totals(?DeliveryZone $zone = null, bool $pickup = false): array
     {
@@ -84,12 +89,19 @@ class Cart
             }
         }
 
+        // Подаръчният ваучер плаща от остатъка, след отстъпката и доставката.
+        $voucher = self::voucher();
+        $beforeVoucher = max(0, $subtotal - $discount + $delivery);
+        $voucherCents = $voucher ? min($voucher->balance_cents, $beforeVoucher) : 0;
+
         return [
             'lines' => $lines,
+            'voucher' => $voucher,
+            'voucher_cents' => $voucherCents,
             'subtotal' => $subtotal,
             'discount' => $discount,
             'delivery' => $delivery,
-            'total' => max(0, $subtotal - $discount + $delivery),
+            'total' => $beforeVoucher - $voucherCents,
             'coupon' => $coupon,
             'min_order' => max((int) setting('shop.min_order_cents', 0), (int) ($zone?->min_order_cents ?? 0)),
         ];

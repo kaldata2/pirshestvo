@@ -52,10 +52,20 @@ class CartController extends Controller
     public function coupon(Request $request)
     {
         $code = strtoupper(trim((string) $request->input('code')));
+        if ($request->boolean('remove_voucher')) {
+            session()->forget('voucher');
+
+            return redirect(lr('cart'));
+        }
         if ($code === '') {
             session()->forget('coupon');
 
             return redirect(lr('cart'));
+        }
+        if ($voucher = \App\Models\GiftVoucher::findUsable($code)) {
+            session(['voucher' => $voucher->code]);
+
+            return redirect(lr('cart'))->with('status', __('extra.voucher_applied'));
         }
         $coupon = Coupon::where('code', $code)->first();
         if (! $coupon || ! $coupon->isUsable(Cart::subtotal())) {

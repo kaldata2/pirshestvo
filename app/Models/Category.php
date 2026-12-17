@@ -14,6 +14,8 @@ class Category extends Model
 
     protected static function booted(): void
     {
+        static::saved(fn () => \App\Support\PageCache::flush());
+        static::deleted(fn () => \App\Support\PageCache::flush());
         static::saving(fn (self $c) => $c->image = \App\Support\Images::optimize($c->image));
     }
 

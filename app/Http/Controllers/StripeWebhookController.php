@@ -19,7 +19,13 @@ class StripeWebhookController extends Controller
             abort(400);
         }
         if ($event->type === 'checkout.session.completed' && ($event->data->object->payment_status ?? null) === 'paid') {
-            $order = Order::where('number', $event->data->object->client_reference_id)->first();
+            $ref = (string) $event->data->object->client_reference_id;
+            if (str_starts_with($ref, 'voucher:')) {
+                \App\Models\GiftVoucher::where('token', substr($ref, 8))->first()?->activate((string) ($event->data->object->payment_intent ?? $event->data->object->id));
+
+                return response()->noContent();
+            }
+            $order = Order::where('number', $ref)->first();
             if ($order) {
                 Stripe::markPaid($order, (string) ($event->data->object->payment_intent ?? $event->data->object->id));
             }

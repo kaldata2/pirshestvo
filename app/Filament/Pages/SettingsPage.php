@@ -55,6 +55,10 @@ class SettingsPage extends Page
                 'contact.email' => ['Имейл', 'text', 'Тук идват известията за нови поръчки и запитвания.', ''],
                 'contact.address' => ['Адрес на кухнята', 'text', 'За взимане на място.', ''],
                 'contact.hours' => ['Работно време', 'text', 'Пример: пон-пет 08:00-20:00, съб 09:00-16:00', ''],
+                'social.facebook' => ['Facebook страница', 'text', 'Пълен адрес, например https://www.facebook.com/pirshestvo. Празно - иконата не се показва.', ''],
+                'social.instagram' => ['Instagram профил', 'text', 'Пълен адрес, например https://www.instagram.com/pirshestvo.bg', ''],
+                'social.tiktok' => ['TikTok профил', 'text', '', ''],
+                'social.youtube' => ['YouTube канал', 'text', '', ''],
             ],
             'Поръчки и доставка' => [
                 'shop.enabled' => ['Онлайн поръчки', 'toggle', 'Изключено: продуктите се виждат, но количката е спряна.', true],

@@ -7,6 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class DeliveryZone extends Model
 {
+    protected static function booted(): void
+    {
+        static::saved(fn () => \App\Support\PageCache::flush());
+        static::deleted(fn () => \App\Support\PageCache::flush());
+    }
+
     use HasTranslations;
 
     protected $guarded = ['id'];

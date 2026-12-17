@@ -28,6 +28,13 @@ Route::get('/office', [PageController::class, 'office'])->name('office');
 Route::get('/contacts', [PageController::class, 'contacts'])->name('contacts');
 Route::post('/contacts', [PageController::class, 'contactStore'])->middleware('throttle:5,1')->name('contacts.store');
 Route::get('/page/{page:slug}', [PageController::class, 'page'])->name('page');
+Route::get('/reviews', [\App\Http\Controllers\ExtraController::class, 'reviews'])->name('reviews');
+Route::post('/reviews', [\App\Http\Controllers\ExtraController::class, 'reviewStore'])->middleware('throttle:5,1')->name('reviews.store');
+Route::get('/gallery', [\App\Http\Controllers\ExtraController::class, 'gallery'])->name('gallery');
+Route::get('/gallery/{album:slug}', [\App\Http\Controllers\ExtraController::class, 'album'])->name('album');
+Route::get('/gift-voucher', [\App\Http\Controllers\ExtraController::class, 'voucher'])->name('voucher');
+Route::post('/gift-voucher', [\App\Http\Controllers\ExtraController::class, 'voucherStore'])->middleware('throttle:10,1')->name('voucher.store');
+Route::get('/gift-voucher/{token}', [\App\Http\Controllers\ExtraController::class, 'voucherDone'])->name('voucher.done');
 
 Route::post('/newsletter', [NewsletterController::class, 'store'])->middleware('throttle:10,1')->name('newsletter');
 Route::get('/newsletter/confirm/{token}', [NewsletterController::class, 'confirm'])->name('newsletter.confirm');
