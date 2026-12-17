@@ -24,7 +24,7 @@
     <div class="diet-chips only-desktop">
       @foreach (config('site.diets') as $d)
         @php($on = in_array($d, $diets, true))
-        <a href="{{ $q(['diet' => $on ? array_values(array_diff($diets, [$d])) : [...$diets, $d]]) }}" @class(['chip', 'chip-sm', 'on' => $on]) rel="nofollow">{{ __('shop.diets.'.$d) }}</a>
+        <a href="{{ $q(['diet' => $on ? array_values(array_diff($diets, [$d])) : [...$diets, $d]]) }}" @class(['chip', 'chip-sm', 'chip-diet', 'on' => $on]) rel="nofollow" @if ($on) aria-current="true" @endif>@include('theme::partials.icon', ['name' => $on ? 'check' : 'leaf', 'size' => 14]){{ __('shop.diets.'.$d) }}</a>
       @endforeach
     </div>
     <div class="dd dd-right">
@@ -48,9 +48,9 @@
 <div class="sheet" id="filters" hidden>
   <div class="sheet-in">
     <div class="drawer-top"><strong>{{ __('shop.filters') }}</strong><button type="button" class="icon-btn" data-close="filters" aria-label="{{ __('shop.close') }}">×</button></div>
-    <div class="sheet-list">
+    <div class="sheet-list sheet-chips">
       @foreach (config('site.diets') as $d)
-        <label class="check"><input type="checkbox" value="{{ $d }}" data-diet @checked(in_array($d, $diets, true))><span>{{ __('shop.diets.'.$d) }}</span></label>
+        <label class="fchip"><input type="checkbox" value="{{ $d }}" data-diet @checked(in_array($d, $diets, true))>@include('theme::partials.icon', ['name' => 'leaf', 'size' => 16])<span>{{ __('shop.diets.'.$d) }}</span></label>
       @endforeach
     </div>
     <div class="sheet-foot"><a href="{{ $q(['diet' => []]) }}" class="btn btn-line">{{ __('shop.clear_filters') }}</a><button type="button" class="btn btn-gold" data-close="filters" id="filters-count">{{ __('shop.show_results', ['count' => $products->count()]) }}</button></div>
