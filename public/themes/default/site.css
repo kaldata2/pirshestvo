@@ -322,7 +322,7 @@ details.addr{display:block;padding:0;border-bottom:1px solid var(--line)}
 details.addr>summary{list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:12px 0;cursor:pointer;font-size:14px}
 details.addr>summary::-webkit-details-marker{display:none}
 details.addr[open]>summary .link-btn{color:var(--mu)}
-.addr-form{padding:4px 0 14px;gap:12px}.addr-actions{display:flex;gap:16px;padding:0 0 12px}.addr-actions form{display:inline}
+details.addr .addr-form{display:flex;flex-direction:column;gap:16px;padding:6px 0 18px}details.addr .addr-form .form-btns{margin-top:6px}details.addr .addr-form .lbl{margin-bottom:-8px}.addr-actions{display:flex;gap:16px;padding:0 0 12px}.addr-actions form{display:inline}
 .addr-new>summary{color:var(--au)}
 .flash-bad{border-color:var(--bad);background:var(--bad-soft)}
 .ostep{list-style:none;margin:0 0 24px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
