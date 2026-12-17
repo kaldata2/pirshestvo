@@ -354,7 +354,9 @@ details.addr[open]>summary .link-btn{color:var(--mu)}
  .odl{grid-template-columns:1fr;gap:2px}.odl dd{margin-bottom:8px}
  .acc-head{align-items:flex-start}
 
- .wrap{padding:0 16px}
+ .wrap{padding-left:16px;padding-right:16px}
+ .two-col,.prose,.dz-wrap,.shop{padding-bottom:40px}.done{padding-top:32px;padding-bottom:40px}.ftr-in{padding-top:32px;padding-bottom:28px}
+ .package-card .product-img img,.package-card .photo{aspect-ratio:16/9}.package-card .product-body{padding:14px 16px 16px}.package-card p{display:block;font-size:14px}
  .nav{display:none}.burger{display:inline-flex}
  .hdr-in{min-height:64px}.logo{width:150px}
  .cart{border:0}.cart.acc{display:none}
