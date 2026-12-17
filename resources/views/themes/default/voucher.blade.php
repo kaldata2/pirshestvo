@@ -22,7 +22,7 @@
       @php($sel = old('amount', 100))
       <div class="tiles">
         @foreach ($amounts as $a)
-          <label class="tile"><input type="radio" name="amount_pick" value="{{ $a / 100 }}" @checked((float) $sel === $a / 100)><span>{{ money($a) }}</span></label>
+          <label class="tile"><input type="radio" name="amount_pick" value="{{ $a / 100 }}" @checked(abs((float) $sel - $a / 100) < 0.001)><span>{{ money($a) }}</span></label>
         @endforeach
         <label class="tile"><input type="radio" name="amount_pick" value="other" @checked(! in_array((float) $sel * 100, $amounts))><span>{{ __('extra.voucher_other') }}</span></label>
       </div>
