@@ -228,7 +228,7 @@ class SiteTest extends TestCase
         $this->actingAs($u);
         \Filament\Facades\Filament::setCurrentPanel('admin');
         \Livewire\Livewire::test(\App\Filament\Pages\SettingsPage::class)
-            ->assertSet('data.pay__deposit_from_cents', 0)
+            ->assertSet('data.pay__deposit_from_cents', '0')
             ->set('data.pay__deposit_from_cents', '300')
             ->set('data.shop__min_order_cents', '49,90')
             ->call('save');

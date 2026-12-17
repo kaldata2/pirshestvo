@@ -114,7 +114,7 @@ class SettingsPage extends Page
                     $value = '';
                 }
                 if ($def[1] === 'money') {
-                    $value = round(((int) $value) / 100, 2);
+                    $value = rtrim(rtrim(number_format(((int) $value) / 100, 2, ',', ''), '0'), ',');
                 }
                 data_set($data, self::field($key), $value);
             }
@@ -138,7 +138,7 @@ class SettingsPage extends Page
                 $made = match ($type) {
                     'toggle' => [Toggle::make($name)],
                     'number' => [TextInput::make($name)->numeric()],
-                    'money' => [TextInput::make($name)->numeric()->minValue(0)->step(0.01)->suffix('€')],
+                    'money' => [TextInput::make($name)->inputMode('decimal')->regex('/^\d+([.,]\d{1,2})?$/')->suffix('€')],
                     'textarea' => [Textarea::make($name)->rows(4)->autosize()],
                     'secret' => [TextInput::make($name)->password()->revealable()->placeholder(Setting::get($key) ? 'Записан - оставете празно, за да не се сменя' : 'Не е въведен')],
                     'image' => [\Filament\Forms\Components\FileUpload::make($name)->image()->disk('public')->directory(\App\Filament\Support\Fields::datedDir('site'))->imageEditor()],
