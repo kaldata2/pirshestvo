@@ -19,12 +19,13 @@ class Bots
     }
 
     /** Спира заявката с грешка във формата, ако проверката не мине. */
-    public static function check(Request $request): void
+    /** @param  bool  $turnstile  false - само капанът (бюлетинът: има потвърждение по имейл и формата е на всяка страница) */
+    public static function check(Request $request, bool $turnstile = true): void
     {
         if (filled($request->input('website'))) {
             abort(422);
         }
-        if (! self::siteKey()) {
+        if (! $turnstile || ! self::siteKey()) {
             return;
         }
         $ok = false;

@@ -65,6 +65,7 @@ return [
     'theme_toggle' => 'Açık veya koyu tema',
 
     // Готови менюта, зони за доставка, профил
+    'nav_all_products' => 'Tüm ürünler',
     'nav_about' => 'Hakkımızda',
     'per_person' => 'kişi başı :sum',
     'persons' => '{1} :n kişi|[2,*] :n kişi',

@@ -432,5 +432,21 @@ class SiteTest extends TestCase
         // Скриптът на Meta се добавя само от функцията след "Приемам", не направо в страницата.
         $this->assertStringNotContainsString('<script src="https://connect.facebook.net', $html);
     }
+
+    public function test_header_menu_and_newsletter_with_turnstile(): void
+    {
+        $html = $this->get('/')->getContent();
+        $this->assertStringContainsString('nav-dd', $html);
+        $this->assertStringContainsString('/menus', $html);
+        $this->assertStringContainsString('/delivery', $html);
+        // С ключове за Turnstile формите за гости искат проверката, бюлетинът - само капана.
+        Setting::put('bot.turnstile_site', 'site-key');
+        Setting::put('bot.turnstile_secret', encrypt('secret'));
+        \Illuminate\Support\Facades\Http::fake(['challenges.cloudflare.com/*' => \Illuminate\Support\Facades\Http::response(['success' => false])]);
+        $this->post('/newsletter', ['email' => 'ana@example.com'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('newsletter_subscribers', ['email' => 'ana@example.com']);
+        $this->post('/reviews', ['name' => 'Ана', 'rating' => 5, 'text' => 'Много вкусно и навреме, благодарим!', 'consent' => 1])->assertSessionHasErrors('bot');
+        $this->post('/newsletter', ['email' => 'bot@example.com', 'website' => 'http://spam'])->assertStatus(422);
+    }
 }
 

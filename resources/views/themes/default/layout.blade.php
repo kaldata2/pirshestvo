@@ -56,14 +56,29 @@
   <div class="wrap hdr-in">
     <button type="button" class="burger" aria-label="{{ __('shop.open_menu') }}" data-open="drawer">@include('theme::partials.icon', ['name' => 'menu'])</button>
     <a href="{{ lr('home') }}" class="brand" aria-label="{{ config('site.brand') }}">@include('partials.logo')</a>
-    <nav class="nav">
-      <a href="{{ lr('menu') }}" @class(['on' => request()->routeIs('*.menu', '*.category', '*.product')])>{{ __('shop.nav_menu') }}</a>
+    <nav class="nav" aria-label="{{ __('shop.open_menu') }}">
+      {{-- Вариант А (одобрен 18.12.2026): две падащи менюта, горе само 4 думи. --}}
+      <div class="dd nav-dd">
+        <button type="button" data-dd aria-haspopup="true" @class(['on' => request()->routeIs('*.menu', '*.category', '*.product', '*.packages', '*.package', '*.voucher*')])>{{ __('shop.nav_menu') }}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="dd-menu">
+          <a href="{{ lr('menu') }}" @class(['on' => request()->routeIs('*.menu', '*.category', '*.product')])>@include('theme::partials.icon', ['name' => 'plate', 'size' => 18]){{ __('extra.nav_all_products') }}</a>
+          <a href="{{ lr('packages') }}" @class(['on' => request()->routeIs('*.packages', '*.package')])>@include('theme::partials.icon', ['name' => 'glass', 'size' => 18]){{ __('extra.pkg_title') }}</a>
+          <a href="{{ lr('voucher') }}" @class(['on' => request()->routeIs('*.voucher*')])>@include('theme::partials.icon', ['name' => 'case', 'size' => 18]){{ __('extra.nav_voucher') }}</a>
+        </div>
+      </div>
       <a href="{{ lr('events') }}" @class(['on' => request()->routeIs('*.events')])>{{ __('shop.nav_events') }}</a>
       <a href="{{ lr('office') }}" @class(['on' => request()->routeIs('*.office')])>{{ __('shop.nav_office') }}</a>
-      <a href="{{ lr('contacts') }}" @class(['on' => request()->routeIs('*.contacts')])>{{ __('shop.nav_contacts') }}</a>
+      <div class="dd nav-dd">
+        <button type="button" data-dd aria-haspopup="true" @class(['on' => request()->routeIs('*.gallery', '*.album', '*.reviews', '*.delivery', '*.contacts')])>{{ __('extra.nav_about') }}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="dd-menu">
+          <a href="{{ lr('gallery') }}" @class(['on' => request()->routeIs('*.gallery', '*.album')])>@include('theme::partials.icon', ['name' => 'share', 'size' => 18]){{ __('extra.nav_gallery') }}</a>
+          <a href="{{ lr('reviews') }}" @class(['on' => request()->routeIs('*.reviews')])>@include('theme::partials.icon', ['name' => 'check', 'size' => 18]){{ __('extra.nav_reviews') }}</a>
+          <a href="{{ lr('delivery') }}" @class(['on' => request()->routeIs('*.delivery')])>@include('theme::partials.icon', ['name' => 'truck', 'size' => 18]){{ __('extra.dz_title') }}</a>
+          <a href="{{ lr('contacts') }}" @class(['on' => request()->routeIs('*.contacts')])>@include('theme::partials.icon', ['name' => 'doc', 'size' => 18]){{ __('shop.nav_contacts') }}</a>
+        </div>
+      </div>
     </nav>
     <div class="hdr-right">
-      @if ($phone)<a class="phone" href="tel:{{ preg_replace('/\s+/', '', $phone) }}">{{ $phone }}</a>@endif
       <button type="button" class="theme-btn" data-theme-toggle aria-label="{{ __('extra.theme_toggle') }}" title="{{ __('extra.theme_toggle') }}"><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg></button>
       <div class="dd">
         <button type="button" class="langbtn" aria-label="{{ __('shop.language') }}" data-dd>{!! flag(app()->getLocale()) !!}<span>{{ strtoupper(app()->getLocale()) }}</span></button>

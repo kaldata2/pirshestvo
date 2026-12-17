@@ -65,6 +65,7 @@ return [
     'theme_toggle' => 'Light or dark theme',
 
     // Готови менюта, зони за доставка, профил
+    'nav_all_products' => 'All products',
     'nav_about' => 'About us',
     'per_person' => ':sum per person',
     'persons' => '{1} :n person|[2,*] :n people',

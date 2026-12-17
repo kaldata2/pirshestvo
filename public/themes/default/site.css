@@ -78,6 +78,10 @@ img{max-width:100%;display:block}
 .flash{background:rgba(216,178,106,.12);border:1px solid var(--au);color:var(--tx);border-radius:12px;padding:14px 16px;margin-top:20px;font-size:15px}
 .announce{background:var(--au);color:var(--bt);text-align:center;font-size:13px;font-weight:700;padding:8px 16px}
 .nav a.on{color:var(--au)}
+.nav{align-items:center}.nav-dd>button{background:none;border:0;color:var(--tx);font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:8px 0}
+.nav-dd>button:hover,.nav-dd>button.on,.nav-dd.open>button{color:var(--au)}.nav-dd.open>button svg{transform:rotate(180deg)}
+.nav-dd .dd-menu{left:-12px;min-width:230px}.nav-dd .dd-menu a svg{color:var(--au);flex:none}
+@media (hover:hover){.nav-dd:hover .dd-menu{display:block}.nav-dd:hover>button{color:var(--au)}.nav-dd .dd-menu::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}}
 .input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:13px 14px;font:inherit;font-size:15px;color:var(--tx);min-height:48px}
 .input:focus{outline:none;border-color:var(--au)}
 textarea.input{resize:vertical}

@@ -31,7 +31,7 @@ class NewsletterController extends Controller
 
     public function store(Request $request)
     {
-        \App\Support\Bots::check($request);
+        \App\Support\Bots::check($request, turnstile: false);
         $data = $request->validate(['email' => 'required|email|max:160', 'website' => 'nullable|max:0']);
         self::subscribe($data['email'], (string) $request->input('source', 'footer'));
 
