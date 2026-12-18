@@ -59,7 +59,7 @@ Artisan::command('reviews:ask', function () {
     $n = 0;
     \App\Models\Order::whereNull('review_asked_at')->whereNotNull('email')
         ->whereNotIn('status', ['new', 'cancelled'])
-        ->whereBetween('delivery_date', [now()->subDays(7)->toDateString(), now()->subDay()->toDateString()])
+        ->where('delivery_date', '>=', now()->subDays(7)->startOfDay())->where('delivery_date', '<', now()->startOfDay())
         ->whereDoesntHave('review')
         ->limit(40)->get()
         ->each(function ($order) use (&$n) {
