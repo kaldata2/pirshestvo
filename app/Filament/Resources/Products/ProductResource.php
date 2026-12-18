@@ -131,8 +131,8 @@ class ProductResource extends Resource
                         FileUpload::make('path')->hiddenLabel()->image()->disk('public')->directory(Fields::datedDir('products'))->imageEditor()->required(),
                     ]),
                 Actions::make([
-                    self::photoAction('retouch', 'Подобри снимките с AI', 'Оправя светлината и цветовете. Храната, чинията и фонът остават същите.'),
-                    self::photoAction('studio', 'Студийни снимки с AI', 'Същата храна, но на чист елегантен фон с мека светлина.'),
+                    self::photoAction('retouch', 'Подобри снимките с AI', 'Като от фотограф: светлина, цветове, острота, почистени трохи и петна. Храната, чинията и фонът остават същите.'),
+                    self::photoAction('studio', 'Студийни снимки с AI', 'Снимка като от каталог: същата храна, но на нова маса, покривка и фон, с мека светлина и подредба като от професионален фотограф.'),
                     Action::make('restorePhotos')->label('Върни оригиналите')->icon(Heroicon::OutlinedArrowUturnLeft)->color('gray')
                         ->visible(fn (?Product $record) => (bool) $record?->images()->whereNotNull('original_path')->exists())
                         ->requiresConfirmation()

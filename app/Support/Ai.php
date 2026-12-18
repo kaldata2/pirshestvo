@@ -42,7 +42,8 @@ class Ai
     {
         $key = Setting::secret('ai.openai_key') ?: throw new RuntimeException('Няма ключ за OpenAI в Настройки > Изкуствен интелект.');
         $model = (string) setting('ai.image_model', 'gpt-image-2');
-        foreach ([['quality' => 'high', 'output_format' => 'jpeg'], []] as $extra) {
+        // input_fidelity=high пази храната максимално същата; ако моделът не го познава - опитва без него.
+        foreach ([['quality' => 'high', 'output_format' => 'jpeg', 'input_fidelity' => 'high'], ['quality' => 'high', 'output_format' => 'jpeg'], []] as $extra) {
             $r = Http::timeout(240)->connectTimeout(10)->acceptJson()->withToken($key)
                 ->attach('image[]', $bytes, 'photo.'.($mime === 'image/png' ? 'png' : 'jpg'), ['Content-Type' => $mime])
                 ->post('https://api.openai.com/v1/images/edits', ['model' => $model, 'prompt' => $prompt, 'n' => '1', ...$extra]);

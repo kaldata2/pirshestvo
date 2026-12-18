@@ -21,9 +21,13 @@ class EnhanceProductPhoto implements ShouldQueue
 
     public int $tries = 1;
 
+    /**
+     * Указанията към модела. Храната остава същата (честно към клиента), сменя се всичко около нея -
+     * масата, покривката, фонът, светлината - така, че да изглежда като снимка от професионален фотограф.
+     */
     public const PROMPTS = [
-        'retouch' => 'Retouch this food photo the way a professional food photographer would: correct exposure and white balance, natural appetizing colours, soft highlights, gentle sharpening, and clean small stains or crumbs on the plate rim. Keep the dish, plate, portion, ingredients, garnish, background and composition exactly the same. Do not add, remove or change any food. Photorealistic, no text, no watermark.',
-        'studio' => 'Make this a professional catering menu photo of the SAME food. Keep the food and the plate or platter identical: same ingredients, portion size, arrangement, colours and garnish - do not add or remove anything edible. Replace only the distracting or messy surroundings with a clean, elegant setting (for example dark slate or a neutral linen tablecloth) with soft natural window light and a gently blurred background; keep a similar camera angle. Photorealistic, no people, no hands, no text, no logos, no watermark.',
+        'retouch' => 'Professional food photographer retouch of this catering photo, as if shot for a premium stock photo library. Fix exposure, white balance and contrast; make colours rich, natural and appetising; add soft, flattering light with gentle highlights on the food; sharpen the food slightly; clean crumbs, smudges and stains from the plate, board and table. Straighten and tidy the frame. Keep the food, the dish or platter, the portion, the arrangement and the garnish exactly the same - do not add, remove or change anything edible. Photorealistic, high-end editorial look, no text, no logos, no watermark, no people, no hands.',
+        'studio' => 'Turn this photo into a high-end, stock-quality catering photograph, as if shot by a professional food photographer for a luxury catering company. Keep the food itself EXACTLY the same: same pieces, same ingredients, same quantity, same arrangement, same colours and garnish, and keep it on the same plate, board or platter - do not add, remove or redesign anything edible. Everything around the food may change: replace the table, tablecloth, tray and background with an elegant styled set - for example a dark emerald or charcoal linen tablecloth, a dark marble or slate surface, or a warm wooden table - with a few tasteful, softly blurred props such as fresh herbs, a linen napkin, a glass of wine or sparkling water and subtle warm gold accents. Soft natural side light from a window, gentle shadows, shallow depth of field with the food in crisp focus, rich appetising colours, clean and uncluttered. Choose a flattering camera angle close to the original (three-quarter view or slightly from above). Photorealistic, premium editorial food photography, no text, no logos, no watermark, no people, no hands.',
     ];
 
     public function __construct(public int $imageId, public string $mode, public ?int $userId = null)
@@ -48,7 +52,8 @@ class EnhanceProductPhoto implements ShouldQueue
             }
             ob_start();
             imagejpeg($img, null, 92);
-            $out = Ai::editImage(self::PROMPTS[$this->mode] ?? self::PROMPTS['retouch'], ob_get_clean(), 'image/jpeg');
+            $prompt = (self::PROMPTS[$this->mode] ?? self::PROMPTS['retouch']).($name !== '' ? ' The dish is: '.$image->product->tr('name', 'en').'.' : '');
+            $out = Ai::editImage($prompt, ob_get_clean(), 'image/jpeg');
 
             $new = 'products/'.now()->format('Y/m/d').'/ai-'.Str::lower(Str::random(16)).'.jpg';
             $disk->put($new, $out);
