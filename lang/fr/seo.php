@@ -30,4 +30,5 @@ return [
     'package_desc' => 'Menu traiteur :name dès :n personnes, :price par personne. Changez les plats à votre goût et commandez avec livraison.',
     'delivery_title' => 'Livraison traiteur - zones et tarifs',
     'delivery_desc' => 'Voyez sur la carte où nous livrons, le prix de la livraison, et vérifiez votre adresse.',
+    'page_suffix' => 'traiteur événementiel',
 ];

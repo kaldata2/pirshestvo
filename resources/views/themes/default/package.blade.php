@@ -1,7 +1,7 @@
 @extends('theme::layout')
 @section('title', $package->tr('name'))
 @section('meta_title', __('seo.package_title', ['name' => $package->tr('name'), 'price' => $package->price()]))
-@section('description', $package->tr('short') ?: __('seo.package_desc', ['name' => $package->tr('name'), 'price' => $package->price(), 'n' => $package->min_persons]))
+@section('description', \Illuminate\Support\Str::limit(trim(($package->tr('short') ? rtrim($package->tr('short'), '.').'. ' : '').__('seo.package_desc', ['name' => $package->tr('name'), 'price' => $package->price(), 'n' => $package->min_persons])), 158))
 @section('og_type', 'product')
 @if ($package->imageUrl())@section('og_image', $package->imageUrl())@endif
 @php($crumbs = [[__('shop.home'), lr('home')], [__('extra.pkg_title'), lr('packages')], [$package->tr('name'), lr('package', $package->slug)]])

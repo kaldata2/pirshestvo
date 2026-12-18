@@ -146,4 +146,5 @@ return [
     'rq_already' => 'Wir haben Ihre Bewertung zu dieser Bestellung bereits erhalten. Vielen Dank!',
     'rq_verified' => 'Bestätigte Bestellung',
     'rq_verified_t' => 'Diese Bewertung stammt von einem Kunden, der bei uns bestellt hat',
+    'lang_versions' => 'Sprachversionen',
 ];

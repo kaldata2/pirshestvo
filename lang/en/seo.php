@@ -30,4 +30,5 @@ return [
     'package_desc' => 'Catering menu :name for :n or more people, :price per person. Swap dishes to your taste and order with delivery.',
     'delivery_title' => 'Catering delivery - areas and prices',
     'delivery_desc' => 'See on the map where we deliver catering, what delivery costs, and check your address.',
+    'page_suffix' => 'event catering',
 ];

@@ -17,10 +17,11 @@ class RobotsController extends Controller
             $body = "User-agent: *\n";
             foreach (Lang::codes() as $l) {
                 $p = Lang::isDefault($l) ? '' : '/'.$l;
-                foreach (['cart', 'checkout', 'order', 'account', 'login', 'register', 'forgot-password', 'reset-password'] as $path) {
+                foreach (['cart', 'checkout', 'order', 'account', 'login', 'register', 'forgot-password', 'reset-password', 'review/', 'gift-voucher/', 'newsletter/', 'delivery/check'] as $path) {
                     $body .= "Disallow: $p/$path\n";
                 }
             }
+            $body .= 'Disallow: /'.trim((string) config('site.admin_path'), '/')."\n";
             // Филтрите и подредбата не се обхождат - не създават отделни страници.
             $body .= "Disallow: /*?*diet\nDisallow: /*?*sort=\n";
             $body .= "\nSitemap: ".url('/sitemap.xml')."\n";
@@ -48,17 +49,38 @@ class RobotsController extends Controller
     public function llms()
     {
         app()->setLocale(Lang::default());
-        $t = '# '.config('site.brand')."\n\n> ".__('shop.meta_desc')."\n\n## ".__('shop.footer_orders')."\n";
-        foreach (['menu' => 'nav_menu', 'events' => 'nav_events', 'office' => 'nav_office', 'contacts' => 'nav_contacts'] as $r => $k) {
-            $t .= '- ['.__('shop.'.$k).']('.lr($r).")\n";
-        }
+        $line = fn (string $name, string $url, ?string $note = null) => '- ['.$name.']('.$url.')'.($note ? ': '.$note : '')."\n";
+        $t = '# '.config('site.brand')."\n\n> ".__('shop.meta_desc')."\n\n";
+        $t .= __('seo.home_desc')."\n\n";
+        $t .= "## ".__('shop.footer_orders')."\n";
+        $t .= $line(__('shop.nav_menu'), lr('menu'));
+        $t .= $line(__('extra.pkg_title'), lr('packages'), __('extra.pkg_lead'));
+        $t .= $line(__('shop.nav_events'), lr('events'));
+        $t .= $line(__('shop.nav_office'), lr('office'));
+        $t .= $line(__('extra.nav_voucher'), lr('voucher'));
+        $t .= $line(__('extra.dz_title'), lr('delivery'), __('extra.dz_lead'));
         $t .= "\n## ".__('shop.menu_title')."\n";
         foreach (Category::where('is_active', true)->orderBy('sort_order')->get() as $c) {
-            $t .= '- ['.$c->tr('name').']('.lr('category', $c->slug).")\n";
+            $t .= $line($c->tr('name'), lr('category', $c->slug));
         }
+        $packages = \App\Models\Package::active()->orderBy('sort_order')->get();
+        if ($packages->isNotEmpty()) {
+            $t .= "\n## ".__('extra.pkg_title')."\n";
+            foreach ($packages as $p) {
+                $t .= $line($p->tr('name'), lr('package', $p->slug), __('extra.per_person', ['sum' => $p->price()]));
+            }
+        }
+        $t .= "\n## ".__('extra.nav_about')."\n";
+        $t .= $line(__('extra.nav_reviews'), lr('reviews'));
+        $t .= $line(__('extra.nav_gallery'), lr('gallery'));
+        $t .= $line(__('shop.nav_contacts'), lr('contacts'), trim(implode(', ', array_filter([setting('contact.email'), setting('contact.phone')]))));
         $t .= "\n## ".__('shop.footer_info')."\n";
         foreach (\App\Models\Page::where('is_active', true)->orderBy('sort_order')->get() as $p) {
-            $t .= '- ['.$p->tr('title').']('.lr('page', $p->slug).")\n";
+            $t .= $line($p->tr('title'), lr('page', $p->slug));
+        }
+        $t .= "\n## ".__("extra.lang_versions")."\n";
+        foreach (Lang::all() as $code => $lang) {
+            $t .= $line($lang['name'], lr('home', [], $code));
         }
 
         return response($t)->header('Content-Type', 'text/plain; charset=utf-8');

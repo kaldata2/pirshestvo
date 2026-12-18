@@ -30,4 +30,5 @@ return [
     'package_desc' => ':name catering menüsü, :n kişiden itibaren, kişi başı :price. Yemekleri dilediğiniz gibi değiştirip teslimatla sipariş verin.',
     'delivery_title' => 'Catering teslimatı - bölgeler ve fiyatlar',
     'delivery_desc' => 'Haritada nereye teslimat yaptığımızı ve ücretini görün, adresinizi kontrol edin.',
+    'page_suffix' => 'etkinlik catering',
 ];

@@ -2,7 +2,6 @@
 @section('title', $product->tr('name'))
 @section('meta_title', __('seo.product_title', ['name' => $product->tr('name'), 'price' => money($product->price_cents)]))
 @section('og_type', 'product')
-@if ($product->images->first())@section('og_image', asset('storage/'.$product->images->first()->path))@endif
 @section('meta_extra')<meta property="product:price:amount" content="{{ number_format($product->price_cents / 100, 2, '.', '') }}">
 <meta property="product:price:currency" content="{{ config('site.currency.code') }}">@endsection
 @section('description', $product->tr('description') ?: ($product->tr('short') ?: __('seo.product_desc', ['name' => $product->tr('name'), 'price' => money($product->price_cents)])))

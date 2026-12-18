@@ -25,16 +25,23 @@
 <meta property="og:title" content="{{ $fullTitle }}">
 <meta property="og:description" content="{{ $metaDesc }}">
 <meta property="og:url" content="{{ url()->current() }}">
-<meta property="og:image" content="@yield('og_image', asset('og.png'))">
+@php($ogImage = \App\Support\ShareImage::url(trim($__env->yieldContent('og_image')) ?: null))
+<meta property="og:image" content="{{ $ogImage }}">
+<meta property="og:image:secure_url" content="{{ $ogImage }}">
+<meta property="og:image:type" content="{{ str_ends_with($ogImage, '.png') ? 'image/png' : 'image/jpeg' }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:locale" content="{{ ['bg' => 'bg_BG', 'en' => 'en_GB', 'de' => 'de_DE', 'fr' => 'fr_FR', 'ru' => 'ru_RU', 'uk' => 'uk_UA', 'tr' => 'tr_TR'][app()->getLocale()] ?? app()->getLocale() }}">
 <meta property="og:image:alt" content="{{ $fullTitle }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ $fullTitle }}">
 <meta name="twitter:description" content="{{ $metaDesc }}">
-<meta name="twitter:image" content="@yield('og_image', asset('og.png'))">
+<meta name="twitter:image" content="{{ $ogImage }}">
+<meta name="twitter:image:alt" content="{{ $fullTitle }}">
 @yield('meta_extra')
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 @if ($gsc = setting('analytics.gsc'))<meta name="google-site-verification" content="{{ $gsc }}">@endif
 @yield('schema')
 <meta name="theme-color" content="#0E1D18">

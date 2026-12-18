@@ -1,5 +1,6 @@
 @extends('theme::layout')
 @section('title', $page->tr('title'))
+@section('meta_title', $page->tr('title').' - '.__('seo.page_suffix'))
 @section('description', \Illuminate\Support\Str::limit(strip_tags((string) $page->tr('body')), 155))
 @section('schema'){!! \App\Support\Seo::breadcrumbs([[__('shop.home'), lr('home')], [$page->tr('title'), lr('page', $page->slug)]]) !!}@endsection
 @section('content')

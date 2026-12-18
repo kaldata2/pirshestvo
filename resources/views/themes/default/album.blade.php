@@ -1,7 +1,7 @@
 @extends('theme::layout')
 @section('title', $album->tr('title'))
 @section('meta_title', $album->tr('title').' - '.__('extra.gallery_title'))
-@section('description', $album->tr('description') ?: __('seo.gallery_desc'))
+@section('description', \Illuminate\Support\Str::limit(trim(($album->tr('description') ? rtrim($album->tr('description'), '.').'. ' : '').__('seo.gallery_desc')), 158))
 @if ($cover = $album->coverUrl())@section('og_image', $cover)@endif
 @php($crumbs = [[__('shop.home'), lr('home')], [__('extra.gallery_title'), lr('gallery')], [$album->tr('title'), lr('album', $album->slug)]])
 @section('schema'){!! \App\Support\Seo::breadcrumbs($crumbs) !!}{!! \App\Support\Seo::gallery($album) !!}@endsection

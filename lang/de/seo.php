@@ -30,4 +30,5 @@ return [
     'package_desc' => 'Catering-Menü :name ab :n Personen, :price pro Person. Gerichte nach Geschmack tauschen und mit Lieferung bestellen.',
     'delivery_title' => 'Catering-Lieferung - Gebiete und Preise',
     'delivery_desc' => 'Sehen Sie auf der Karte, wohin wir liefern, was die Lieferung kostet, und prüfen Sie Ihre Adresse.',
+    'page_suffix' => 'Catering für Feiern',
 ];

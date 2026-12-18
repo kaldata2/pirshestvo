@@ -146,4 +146,5 @@ return [
     'rq_already' => 'Nous avons déjà reçu votre avis sur cette commande. Merci !',
     'rq_verified' => 'Commande vérifiée',
     'rq_verified_t' => 'Cet avis provient d’un client qui a reçu une commande de notre part',
+    'lang_versions' => 'Versions linguistiques',
 ];

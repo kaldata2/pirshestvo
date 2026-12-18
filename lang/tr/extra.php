@@ -146,4 +146,5 @@ return [
     'rq_already' => 'Bu sipariş için yorumunuzu zaten aldık. Teşekkürler!',
     'rq_verified' => 'Doğrulanmış sipariş',
     'rq_verified_t' => 'Bu yorum bizden sipariş almış bir müşteriye aittir',
+    'lang_versions' => 'Dil sürümleri',
 ];

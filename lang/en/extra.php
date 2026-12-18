@@ -146,4 +146,5 @@ return [
     'rq_already' => 'We already have your review for this order. Thank you!',
     'rq_verified' => 'Verified order',
     'rq_verified_t' => 'This review is from a customer who received an order from us',
+    'lang_versions' => 'Language versions',
 ];

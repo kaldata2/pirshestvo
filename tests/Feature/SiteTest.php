@@ -501,5 +501,33 @@ class SiteTest extends TestCase
         $this->get('/page/cookies')->assertOk()->assertSee('Google Analytics');
         $this->get('/en/page/privacy')->assertOk()->assertSee('Google and Meta');
     }
+
+    public function test_share_cards_robots_and_llms(): void
+    {
+        $this->seed(\Database\Seeders\PackageDemoSeeder::class);
+        $html = $this->get('/')->getContent();
+        $this->assertStringContainsString('og:image:width" content="1200"', $html);
+        $this->assertStringContainsString('twitter:card" content="summary_large_image"', $html);
+        $this->assertStringContainsString('apple-touch-icon', $html);
+        // Снимка на продукт става JPEG 1200x630 за споделяне.
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $img = imagecreatetruecolor(800, 800);
+        ob_start(); imagewebp($img); $webp = ob_get_clean();
+        \Illuminate\Support\Facades\Storage::disk('public')->put('products/2026/12/18/x.webp', $webp);
+        $url = \App\Support\ShareImage::url('products/2026/12/18/x.webp');
+        $this->assertStringEndsWith('og/products/2026/12/18/x.jpg', $url);
+        [$w, $h] = getimagesize(\Illuminate\Support\Facades\Storage::disk('public')->path('og/products/2026/12/18/x.jpg'));
+        $this->assertSame([1200, 630], [$w, $h]);
+        $this->assertStringEndsWith('/og.png', \App\Support\ShareImage::url(null));
+
+        $llms = $this->get('/llms.txt')->assertOk()->getContent();
+        $this->assertStringContainsString('/menus/demo-menyu-klasik', $llms);
+        $this->assertStringContainsString('/delivery', $llms);
+        Setting::put('site.indexing', true);
+        $robots = $this->get('/robots.txt')->getContent();
+        $this->assertStringContainsString('Disallow: /review/', $robots);
+        $this->assertStringContainsString('Sitemap: ', $robots);
+        $this->assertStringContainsString('Disallow: /'.config('site.admin_path'), $robots);
+    }
 }
 
