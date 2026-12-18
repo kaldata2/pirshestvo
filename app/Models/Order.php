@@ -14,6 +14,11 @@ class Order extends Model
 
     protected $casts = ['invoice' => 'array', 'wants_invoice' => 'boolean', 'delivery_date' => 'date'];
 
+    public function review(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Review::class);
+    }
+
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);

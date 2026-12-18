@@ -75,6 +75,8 @@ class DemoSeeder extends Seeder
             }
         }
 
+        $this->call(PageTranslationsSeeder::class);
+
         Coupon::firstOrCreate(['code' => 'PIRSHESTVO10'], ['type' => 'percent', 'value' => 10, 'first_order_only' => true, 'note' => 'Демо: 10% за първа поръчка']);
         Coupon::firstOrCreate(['code' => 'DOSTAVKA'], ['type' => 'delivery', 'value' => 0, 'min_order_cents' => 8000, 'note' => 'Демо: безплатна доставка над 80 €']);
     }

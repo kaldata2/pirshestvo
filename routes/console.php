@@ -47,3 +47,31 @@ Artisan::command('newsletter:prune', function () {
 })->purpose('Трие непотвърдените и отписаните абонати');
 Schedule::command('newsletter:prune')->dailyAt('03:40');
 
+// Писмо за отзив: ден след доставката (до 7 дни), между 10:00 и 20:00, веднъж на поръчка.
+Artisan::command('reviews:ask', function () {
+    if (! setting('mkt.reviews', true)) {
+        return;
+    }
+    $hour = (int) now()->timezone(config('app.timezone'))->format('G');
+    if ($hour < 10 || $hour >= 20) {
+        return;
+    }
+    $n = 0;
+    \App\Models\Order::whereNull('review_asked_at')->whereNotNull('email')
+        ->whereNotIn('status', ['new', 'cancelled'])
+        ->whereBetween('delivery_date', [now()->subDays(7)->toDateString(), now()->subDay()->toDateString()])
+        ->whereDoesntHave('review')
+        ->limit(40)->get()
+        ->each(function ($order) use (&$n) {
+            try {
+                \Illuminate\Support\Facades\Mail::to($order->email)->locale($order->locale ?: 'bg')->send(new \App\Mail\ReviewRequestMail($order));
+                $order->update(['review_asked_at' => now()]);
+                $n++;
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
+    $this->info("писма за отзив: $n");
+})->purpose('Праща молба за отзив ден след доставката');
+Schedule::command('reviews:ask')->hourly();
+

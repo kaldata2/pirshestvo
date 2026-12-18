@@ -134,4 +134,16 @@ return [
     'reorder_missing' => 'We added the rest to your cart. No longer available: :items.',
     'reorder_none' => 'The items from this order are no longer available.',
     'pay_status' => ['pending' => 'Awaiting payment', 'paid' => 'Paid', 'deposit' => 'Deposit paid', 'refunded' => 'Refunded', 'failed' => 'Payment failed'],
+    // Писмо за отзив
+    'rq_subject' => 'How was your event? Rate :brand',
+    'rq_title' => 'How did you like it?',
+    'rq_hello' => 'Hello :name,',
+    'rq_text' => 'thank you for choosing us on :date. We would love to hear how it went - with a star or a few words. Your review helps others choose and helps us get even better.',
+    'rq_tap' => 'Tap a star to rate',
+    'rq_cta' => 'Write a review',
+    'rq_note' => 'Reviews are published after our team checks them. If something was not right, just reply to this email and we will make it right.',
+    'rq_page_text' => 'Review for order #:number from :date.',
+    'rq_already' => 'We already have your review for this order. Thank you!',
+    'rq_verified' => 'Verified order',
+    'rq_verified_t' => 'This review is from a customer who received an order from us',
 ];

@@ -60,7 +60,7 @@ class ReviewResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->defaultSort('created_at', 'desc')->columns([
-            TextColumn::make('name')->label('От')->searchable()->description(fn ($record) => trim(str_repeat('★', $record->rating).' '.($record->event ?? ''))),
+            TextColumn::make('name')->label('От')->searchable()->description(fn ($record) => trim(str_repeat('★', $record->rating).' '.($record->event ?? '').($record->order_id ? ' · поръчка #'.$record->order?->number : ''))),
             TextColumn::make('text')->label('Отзив')->limit(140),
             TextColumn::make('created_at')->label('Получен')->dateTime('d.m.Y H:i')->sortable(),
             ToggleColumn::make('is_approved')->label('На сайта'),

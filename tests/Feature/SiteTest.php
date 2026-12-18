@@ -464,5 +464,42 @@ class SiteTest extends TestCase
         $this->assertDatabaseMissing('newsletter_subscribers', ['email' => 'nova@example.com']);
         $this->assertDatabaseHas('newsletter_subscribers', ['email' => 'ok@example.com']);
     }
+
+    public function test_review_request_mail_after_delivery_and_signed_review(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $this->travelTo(now()->timezone(config('app.timezone'))->setTime(12, 0));
+        $order = Order::create(['number' => 'R-1', 'name' => 'Мария Иванова', 'email' => 'm@example.com', 'phone' => '1', 'locale' => 'en', 'status' => 'done',
+            'delivery_date' => now()->subDay()->toDateString(), 'delivery_slot' => '10:00', 'subtotal_cents' => 5000, 'total_cents' => 5000]);
+        Order::create(['number' => 'R-2', 'name' => 'x', 'email' => 'x@example.com', 'phone' => '1', 'status' => 'cancelled',
+            'delivery_date' => now()->subDay()->toDateString(), 'delivery_slot' => '10:00', 'subtotal_cents' => 1, 'total_cents' => 1]);
+        $this->artisan('reviews:ask')->assertSuccessful();
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\ReviewRequestMail::class, 1);
+        $this->assertNotNull($order->fresh()->review_asked_at);
+        $this->artisan('reviews:ask');
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\ReviewRequestMail::class, 1); // веднъж на поръчка
+
+        $html = (new \App\Mail\ReviewRequestMail($order))->render();
+        $this->assertStringContainsString('&#9733;', $html);
+        $link = \App\Mail\ReviewRequestMail::link($order, 4);
+        $this->assertStringContainsString('/en/review/R-1', $link);
+        $this->get('/review/R-1')->assertForbidden(); // без подпис
+        $this->get($link)->assertOk()->assertSee('Мария');
+        $this->post($link, ['name' => 'Мария', 'rating' => 4, 'text' => 'Very tasty and on time, thank you!', 'consent' => 1])->assertRedirect();
+        $this->assertDatabaseHas('reviews', ['order_id' => $order->id, 'rating' => 4, 'is_approved' => false]);
+        $this->post($link, ['name' => 'Мария', 'rating' => 1, 'text' => 'Втори път не може да се пише.', 'consent' => 1]);
+        $this->assertSame(1, \App\Models\Review::count());
+        \App\Models\Review::first()->update(['is_approved' => true]);
+        $this->get('/reviews')->assertSee('Потвърдена поръчка');
+    }
+
+    public function test_legal_pages_exist_in_every_language(): void
+    {
+        foreach (['en' => 'Terms and conditions', 'de' => 'Allgemeine Geschäftsbedingungen', 'fr' => 'Conditions générales', 'ru' => 'Общие условия', 'uk' => 'Загальні умови', 'tr' => 'Genel koşullar'] as $l => $title) {
+            $this->get("/$l/page/terms")->assertOk()->assertSee($title)->assertDontSee('coming soon');
+        }
+        $this->get('/page/cookies')->assertOk()->assertSee('Google Analytics');
+        $this->get('/en/page/privacy')->assertOk()->assertSee('Google and Meta');
+    }
 }
 

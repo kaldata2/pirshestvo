@@ -36,6 +36,38 @@ class ExtraController extends Controller
         return redirect(lr('reviews').'#write')->with('status', __('extra.review_thanks'));
     }
 
+    /** Отзив по поръчка: връзката от писмото след доставката (подписана, без вход). */
+    public function reviewOrder(Request $request, string $number)
+    {
+        $order = \App\Models\Order::where('number', $number)->firstOrFail();
+
+        return view('theme::review-order', [
+            'order' => $order,
+            'done' => Review::where('order_id', $order->id)->exists(),
+            'rating' => max(1, min(5, (int) $request->query('r', 5))),
+            'action' => $request->fullUrl(),
+        ]);
+    }
+
+    public function reviewOrderStore(Request $request, string $number)
+    {
+        $order = \App\Models\Order::where('number', $number)->firstOrFail();
+        if (Review::where('order_id', $order->id)->exists()) {
+            return redirect($request->fullUrl());
+        }
+        $data = $request->validate([
+            'name' => 'required|string|max:120',
+            'event' => 'nullable|string|max:120',
+            'rating' => 'required|integer|min:1|max:5',
+            'text' => 'required|string|min:10|max:2000',
+            'consent' => 'accepted',
+        ]);
+        unset($data['consent']);
+        Review::create($data + ['order_id' => $order->id, 'email' => $order->email, 'locale' => app()->getLocale(), 'is_approved' => false]);
+
+        return redirect(lr('reviews'))->with('status', __('extra.review_thanks'));
+    }
+
     /** Брой одобрени отзиви и средна оценка (за звездичките и микроданните). */
     public static function reviewStats(): array
     {

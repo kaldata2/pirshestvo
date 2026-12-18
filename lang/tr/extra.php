@@ -134,4 +134,16 @@ return [
     'reorder_missing' => 'Kalanları sepete ekledik. Artık sunulmuyor: :items.',
     'reorder_none' => 'Bu siparişteki ürünler artık sunulmuyor.',
     'pay_status' => ['pending' => 'Ödeme bekleniyor', 'paid' => 'Ödendi', 'deposit' => 'Kapora ödendi', 'refunded' => 'İade edildi', 'failed' => 'Ödeme başarısız'],
+    // Писмо за отзив
+    'rq_subject' => ':brand nasıldı? Değerlendirin',
+    'rq_title' => 'Beğendiniz mi?',
+    'rq_hello' => 'Merhaba :name,',
+    'rq_text' => ':date tarihinde bizi seçtiğiniz için teşekkür ederiz. Nasıl geçtiğini bir yıldızla ya da birkaç kelimeyle bize anlatırsanız seviniriz. Yorumunuz başkalarının seçim yapmasına, bizim de daha iyi olmamıza yardımcı olur.',
+    'rq_tap' => 'Değerlendirmek için bir yıldıza dokunun',
+    'rq_cta' => 'Yorum yazın',
+    'rq_note' => 'Yorumlar ekibimiz kontrol ettikten sonra yayınlanır. Bir sorun olduysa bu e-postayı yanıtlayın, düzeltelim.',
+    'rq_page_text' => ':date tarihli #:number numaralı sipariş için yorum.',
+    'rq_already' => 'Bu sipariş için yorumunuzu zaten aldık. Teşekkürler!',
+    'rq_verified' => 'Doğrulanmış sipariş',
+    'rq_verified_t' => 'Bu yorum bizden sipariş almış bir müşteriye aittir',
 ];

@@ -12,6 +12,8 @@ Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/menu', [ShopController::class, 'index'])->name('menu');
 Route::get('/menu/{category:slug}', [ShopController::class, 'category'])->name('category');
 Route::get('/p/{product:slug}', [ShopController::class, 'product'])->name('product');
+Route::get('/review/{number}', [\App\Http\Controllers\ExtraController::class, 'reviewOrder'])->middleware('signed')->name('review.order');
+Route::post('/review/{number}', [\App\Http\Controllers\ExtraController::class, 'reviewOrderStore'])->middleware(['signed', 'throttle:10,1'])->name('review.order.store');
 Route::get('/menus', [\App\Http\Controllers\PackageController::class, 'index'])->name('packages');
 Route::get('/menus/{package:slug}', [\App\Http\Controllers\PackageController::class, 'show'])->name('package');
 Route::get('/delivery', [\App\Http\Controllers\DeliveryController::class, 'show'])->name('delivery');

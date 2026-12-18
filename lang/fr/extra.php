@@ -134,4 +134,16 @@ return [
     'reorder_missing' => 'Le reste est dans le panier. Plus disponible : :items.',
     'reorder_none' => 'Les produits de cette commande ne sont plus disponibles.',
     'pay_status' => ['pending' => 'En attente de paiement', 'paid' => 'Payée', 'deposit' => 'Acompte payé', 'refunded' => 'Remboursée', 'failed' => 'Paiement échoué'],
+    // Писмо за отзив
+    'rq_subject' => 'Comment s’est passé votre événement ? Notez :brand',
+    'rq_title' => 'Cela vous a plu ?',
+    'rq_hello' => 'Bonjour :name,',
+    'rq_text' => 'merci de nous avoir choisis le :date. Dites-nous comment cela s’est passé - d’une étoile ou de quelques mots. Votre avis aide d’autres personnes à choisir et nous aide à progresser.',
+    'rq_tap' => 'Touchez une étoile pour noter',
+    'rq_cta' => 'Écrire un avis',
+    'rq_note' => 'Les avis sont publiés après vérification par notre équipe. Si quelque chose n’allait pas, répondez simplement à cet e-mail : nous arrangerons cela.',
+    'rq_page_text' => 'Avis sur la commande n° :number du :date.',
+    'rq_already' => 'Nous avons déjà reçu votre avis sur cette commande. Merci !',
+    'rq_verified' => 'Commande vérifiée',
+    'rq_verified_t' => 'Cet avis provient d’un client qui a reçu une commande de notre part',
 ];

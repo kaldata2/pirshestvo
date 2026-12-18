@@ -134,4 +134,16 @@ return [
     'reorder_missing' => 'Der Rest ist im Warenkorb. Nicht mehr erhältlich: :items.',
     'reorder_none' => 'Die Produkte dieser Bestellung sind nicht mehr erhältlich.',
     'pay_status' => ['pending' => 'Zahlung ausstehend', 'paid' => 'Bezahlt', 'deposit' => 'Anzahlung bezahlt', 'refunded' => 'Erstattet', 'failed' => 'Zahlung fehlgeschlagen'],
+    // Писмо за отзив
+    'rq_subject' => 'Wie war Ihre Feier? Bewerten Sie :brand',
+    'rq_title' => 'Wie hat es Ihnen geschmeckt?',
+    'rq_hello' => 'Hallo :name,',
+    'rq_text' => 'vielen Dank, dass Sie uns am :date gewählt haben. Wir freuen uns zu hören, wie es war - mit einem Stern oder ein paar Worten. Ihre Bewertung hilft anderen bei der Wahl und uns, noch besser zu werden.',
+    'rq_tap' => 'Tippen Sie auf einen Stern',
+    'rq_cta' => 'Bewertung schreiben',
+    'rq_note' => 'Bewertungen werden nach Prüfung durch unser Team veröffentlicht. Wenn etwas nicht gepasst hat, antworten Sie einfach auf diese E-Mail - wir kümmern uns darum.',
+    'rq_page_text' => 'Bewertung zur Bestellung #:number vom :date.',
+    'rq_already' => 'Wir haben Ihre Bewertung zu dieser Bestellung bereits erhalten. Vielen Dank!',
+    'rq_verified' => 'Bestätigte Bestellung',
+    'rq_verified_t' => 'Diese Bewertung stammt von einem Kunden, der bei uns bestellt hat',
 ];

@@ -16,6 +16,11 @@ class Review extends Model
         static::deleted(fn () => \App\Support\PageCache::flush());
     }
 
+    public function order(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Order::class);
+    }
+
     public function scopeApproved($query)
     {
         return $query->where('is_approved', true);
