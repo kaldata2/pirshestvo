@@ -174,7 +174,15 @@ class ProductResource extends Resource
             ->disabled(fn () => ! Ai::hasImages())->tooltip(fn () => Ai::hasImages() ? null : 'Въведете ключ за OpenAI в Настройки > Изкуствен интелект')
             ->requiresConfirmation()->modalHeading($label)
             ->modalDescription($help.' Отнема 1-2 минути на снимка и се плаща на OpenAI за всяка. Първо запазете новите снимки. Ще получите известие в камбанката.')
-            ->action(function (Product $record) use ($mode) {
+            ->schema($mode === 'studio' ? [
+                \Filament\Forms\Components\Select::make('style')->label('Стил (един за всички продукти)')->native(false)
+                    ->options(EnhanceProductPhoto::styleOptions())->default(EnhanceProductPhoto::style())->required()
+                    ->helperText('Изборът се запомня и важи за всички следващи студийни снимки, за да изглежда менюто като един каталог.'),
+            ] : [])
+            ->action(function (Product $record, array $data) use ($mode) {
+                if ($mode === 'studio' && isset(EnhanceProductPhoto::STYLES[$data['style'] ?? ''])) {
+                    \App\Models\Setting::put('ai.photo_style', $data['style']);
+                }
                 $n = 0;
                 foreach ($record->images as $img) {
                     EnhanceProductPhoto::dispatch($img->id, $mode, auth()->id());
