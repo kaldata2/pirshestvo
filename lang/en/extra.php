@@ -147,4 +147,6 @@ return [
     'rq_verified' => 'Verified order',
     'rq_verified_t' => 'This review is from a customer who received an order from us',
     'lang_versions' => 'Language versions',
+    'login_locked' => 'Too many failed attempts for this account. Try again in :minutes min or reset your password with "Forgot password".',
+    'current_password' => 'Current password',
 ];

@@ -147,4 +147,6 @@ return [
     'rq_verified' => 'Bestätigte Bestellung',
     'rq_verified_t' => 'Diese Bewertung stammt von einem Kunden, der bei uns bestellt hat',
     'lang_versions' => 'Sprachversionen',
+    'login_locked' => 'Zu viele Fehlversuche für dieses Konto. Versuchen Sie es in :minutes Min. erneut oder setzen Sie das Passwort über „Passwort vergessen“ zurück.',
+    'current_password' => 'Aktuelles Passwort',
 ];

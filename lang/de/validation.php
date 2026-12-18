@@ -15,5 +15,7 @@ return [
     'unique' => 'Es gibt bereits ein Konto mit dieser E-Mail.',
     'confirmed' => 'Die Passwörter stimmen nicht überein.',
     'current_password' => 'Falsches Passwort.',
+    'required_with' => 'Geben Sie Ihr aktuelles Passwort ein.',
+    'password' => ['uncompromised' => 'Dieses Passwort ist bei einem Datenleck aufgetaucht und unsicher. Bitte wählen Sie ein anderes.'],
     'attributes' => ['name' => 'Name', 'phone' => 'Telefon', 'email' => 'E-Mail', 'address' => 'Adresse', 'terms' => 'AGB', 'guests' => 'Gästezahl', 'date' => 'Tag', 'slot' => 'Uhrzeit', 'zone' => 'Gebiet', 'payment' => 'Zahlung'],
 ];

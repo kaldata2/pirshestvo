@@ -15,5 +15,7 @@ return [
     'unique' => 'Un compte existe déjà avec cet e-mail.',
     'confirmed' => 'Les mots de passe ne correspondent pas.',
     'current_password' => 'Mot de passe incorrect.',
+    'required_with' => 'Saisissez votre mot de passe actuel.',
+    'password' => ['uncompromised' => 'Ce mot de passe est apparu dans une fuite de données et n’est pas sûr. Choisissez-en un autre.'],
     'attributes' => ['name' => 'nom', 'phone' => 'téléphone', 'email' => 'e-mail', 'address' => 'adresse', 'terms' => 'les conditions générales', 'guests' => 'nombre d\'invités', 'date' => 'jour', 'slot' => 'heure', 'zone' => 'zone', 'payment' => 'paiement'],
 ];

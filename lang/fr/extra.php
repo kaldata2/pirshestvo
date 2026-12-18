@@ -147,4 +147,6 @@ return [
     'rq_verified' => 'Commande vérifiée',
     'rq_verified_t' => 'Cet avis provient d’un client qui a reçu une commande de notre part',
     'lang_versions' => 'Versions linguistiques',
+    'login_locked' => 'Trop d’échecs pour ce compte. Réessayez dans :minutes min ou réinitialisez le mot de passe via « Mot de passe oublié ».',
+    'current_password' => 'Mot de passe actuel',
 ];

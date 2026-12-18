@@ -147,4 +147,6 @@ return [
     'rq_verified' => 'Doğrulanmış sipariş',
     'rq_verified_t' => 'Bu yorum bizden sipariş almış bir müşteriye aittir',
     'lang_versions' => 'Dil sürümleri',
+    'login_locked' => 'Bu hesap için çok fazla hatalı deneme. :minutes dk sonra tekrar deneyin veya "Şifremi unuttum" ile şifrenizi sıfırlayın.',
+    'current_password' => 'Mevcut şifre',
 ];

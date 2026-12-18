@@ -103,6 +103,7 @@
     </div>
     <label class="fld"><span>{{ __('shop.company_address') }}</span><input name="invoice[address]" class="input" value="{{ old('invoice.address', $user->invoice['address'] ?? '') }}"></label>
     <div class="lbl">{{ __('shop.change_password') }}</div>
+    <label class="fld"><span>{{ __('extra.current_password') }}</span><input name="current_password" type="password" class="input" autocomplete="current-password"></label>
     <div class="row2">
       <label class="fld"><span>{{ __('shop.new_password') }}</span><input name="password" type="password" class="input" autocomplete="new-password"></label>
       <label class="fld"><span>{{ __('shop.password_confirm') }}</span><input name="password_confirmation" type="password" class="input" autocomplete="new-password"></label>

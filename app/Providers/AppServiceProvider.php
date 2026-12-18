@@ -14,6 +14,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        \Illuminate\Validation\Rules\Password::defaults(fn () => $this->app->runningUnitTests()
+            ? \Illuminate\Validation\Rules\Password::min(8)
+            : \Illuminate\Validation\Rules\Password::min(8)->max(200)->uncompromised());
         // Дизайнът на сайта: view('theme::home') търси първо в активния дизайн, после в default.
         // Нов дизайн = копие на resources/views/themes/default и public/themes/default.
         $theme = preg_replace('/[^a-z0-9_-]/', '', (string) setting('site.theme', 'default')) ?: 'default';

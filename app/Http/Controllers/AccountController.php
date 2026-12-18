@@ -52,14 +52,21 @@ class AccountController extends Controller
             'newsletter' => 'nullable|boolean',
             'invoice.company' => 'nullable|string|max:160', 'invoice.eik' => 'nullable|string|max:20',
             'invoice.vat' => 'nullable|string|max:20', 'invoice.mol' => 'nullable|string|max:120', 'invoice.address' => 'nullable|string|max:255',
-            'password' => ['nullable', 'confirmed', PasswordRule::min(8)],
+            'password' => ['nullable', 'confirmed', PasswordRule::defaults()],
+            // Нова парола само със старата - открадната сесия не може да смени паролата.
+            'current_password' => ['required_with:password', 'nullable', 'current_password'],
         ]);
         $user->fill(['name' => $data['name'], 'phone' => $data['phone'], 'newsletter' => (bool) ($data['newsletter'] ?? false),
             'invoice' => array_filter($data['invoice'] ?? []) ?: null, 'locale' => app()->getLocale()]);
         if (! empty($data['password'])) {
             $user->password = $data['password'];
+            $user->setRememberToken(\Illuminate\Support\Str::random(60));
         }
         $user->save();
+        if (! empty($data['password'])) {
+            \Illuminate\Support\Facades\Auth::login($user, true); // новият знак за това устройство
+            $request->session()->regenerate();
+        }
         if ($user->newsletter) {
             NewsletterController::subscribe($user->email, 'account');
         }

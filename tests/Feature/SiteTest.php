@@ -529,5 +529,27 @@ class SiteTest extends TestCase
         $this->assertStringContainsString('Sitemap: ', $robots);
         $this->assertStringContainsString('Disallow: /'.config('site.admin_path'), $robots);
     }
+
+    public function test_login_lockout_and_password_change_needs_current_password(): void
+    {
+        $user = User::factory()->create(['role' => 'customer', 'email' => 'lock@example.com', 'password' => 'right-password-1']);
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/login', ['email' => 'lock@example.com', 'password' => 'wrong'.$i]);
+        }
+        // Шестият опит е заключен дори с вярна парола (и от друг IP - ключът е имейлът).
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.9'])->post('/login', ['email' => 'LOCK@example.com', 'password' => 'right-password-1'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+        \Illuminate\Support\Facades\RateLimiter::clear('login:'.sha1('lock@example.com'));
+        $this->post('/login', ['email' => 'lock@example.com', 'password' => 'right-password-1']);
+        $this->assertAuthenticatedAs($user);
+
+        $base = ['name' => 'X', 'phone' => '1'];
+        $this->post('/account', $base + ['password' => 'new-password-22', 'password_confirmation' => 'new-password-22'])->assertSessionHasErrors('current_password');
+        $this->post('/account', $base + ['current_password' => 'nope', 'password' => 'new-password-22', 'password_confirmation' => 'new-password-22'])->assertSessionHasErrors('current_password');
+        $this->post('/account', $base + ['current_password' => 'right-password-1', 'password' => 'new-password-22', 'password_confirmation' => 'new-password-22'])->assertSessionHasNoErrors();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('new-password-22', $user->fresh()->password));
+        $this->assertStringStartsWith('$2y$', $user->fresh()->password); // bcrypt
+    }
 }
 

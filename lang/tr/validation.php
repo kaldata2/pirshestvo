@@ -15,5 +15,7 @@ return [
     'unique' => 'Bu e-postayla zaten bir hesap var.',
     'confirmed' => 'Şifreler eşleşmiyor.',
     'current_password' => 'Şifre hatalı.',
+    'required_with' => 'Mevcut şifrenizi girin.',
+    'password' => ['uncompromised' => 'Bu şifre başka bir sitedeki veri sızıntısında ortaya çıktı ve güvenli değil. Başka bir şifre seçin.'],
     'attributes' => ['name' => 'ad', 'phone' => 'telefon', 'email' => 'e-posta', 'address' => 'adres', 'terms' => 'şartlar', 'guests' => 'misafir sayısı', 'date' => 'gün', 'slot' => 'saat', 'zone' => 'bölge', 'payment' => 'ödeme'],
 ];
