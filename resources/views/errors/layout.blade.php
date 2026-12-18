@@ -3,6 +3,9 @@
 <!doctype html>
 <html lang="{{ $loc }}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>{{ $code }} - {{ config('site.brand') }}</title>
 <link rel="stylesheet" href="/fonts/fonts.css?v=1"><link rel="stylesheet" href="/themes/default/site.css"></head>
 <body><main class="wrap narrow done" style="min-height:100vh;justify-content:center">

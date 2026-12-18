@@ -53,6 +53,7 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPolling('60s')
             ->brandName('Пиршество')
+            ->favicon(asset('favicon.svg'))
             ->brandLogo(fn () => view('filament.brand'))
             ->brandLogoHeight('1.6rem')
             ->colors(['primary' => Color::hex('#B8913F'), 'gray' => Color::Stone])
