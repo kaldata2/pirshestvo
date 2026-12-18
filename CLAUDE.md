@@ -45,4 +45,6 @@
 - Събития за статистика: `pirTrack('ViewContent'|'AddToCart'|'InitiateCheckout'|'Purchase', {...})` - чакат в `pirQ` до "Приемам", после отиват към Meta пиксела и Google Analytics. Нова страница с покупка подава събитие така.
 - В Blade не се ползва `@json([...])` с масив (запетаите го чупят) - `{{ json_encode([...]) }}` в атрибут, `{!! json_encode([...], JSON_HEX_TAG) !!}` в скрипт.
 - Промени с риск: първо в клон `wip/...` (тестовете се пускат и там), после в `main`.
+- Задачи по график: `routes/console.php` (`Schedule::`), пускат се от `deploy/pull.sh` (`schedule:run` всяка минута). Сега: `reviews:ask` (писмо за отзив ден след доставката, 10-20 ч., подписан адрес `review.order` за 60 дни, отзивът получава `order_id` и знак „Потвърдена поръчка“) и `newsletter:prune`.
+- Правните страници: черновите са в `database/seeders/data/pages.php` (bg) и `pages.<език>.php`; `PageTranslationsSeeder` попълва само нередактиран текст.
 
