@@ -551,5 +551,33 @@ class SiteTest extends TestCase
         $this->assertTrue(\Illuminate\Support\Facades\Hash::check('new-password-22', $user->fresh()->password));
         $this->assertStringStartsWith('$2y$', $user->fresh()->password); // bcrypt
     }
+    /** Всеки текст на Filament има превод на български - иначе в панела излизат ключове като "filament-panels::...". */
+    public function test_every_filament_text_has_bulgarian_translation(): void
+    {
+        $map = ['actions' => 'filament-actions', 'forms' => 'filament-forms', 'infolists' => 'filament-infolists',
+            'notifications' => 'filament-notifications', 'panels' => 'filament-panels', 'query-builder' => 'filament-query-builder',
+            'schemas' => 'filament-schemas', 'support' => 'filament', 'tables' => 'filament-tables', 'widgets' => 'filament-widgets'];
+        app()->setLocale('bg');
+        $missing = [];
+        foreach ($map as $pkg => $ns) {
+            $dir = base_path("vendor/filament/$pkg/resources/lang/en");
+            if (! is_dir($dir)) {
+                continue;
+            }
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS)) as $file) {
+                $group = substr($file->getPathname(), strlen($dir) + 1, -4);
+                foreach (\Illuminate\Support\Arr::dot(require $file->getPathname()) as $key => $text) {
+                    $full = "$ns::$group.$key";
+                    $bg = trans($full, [], 'bg');
+                    if (! is_string($text) || $text === '' || in_array($text, ['ltr', 'GitHub'], true)) {
+                        continue;
+                    }
+                    if ($bg === $full || ($bg === $text && preg_match('/[a-z]{3}/i', $text))) {
+                        $missing[] = $full;
+                    }
+                }
+            }
+        }
+        $this->assertSame([], $missing, 'Липсва превод: '.implode(', ', array_slice($missing, 0, 30)));
+    }
 }
-
