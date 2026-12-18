@@ -464,7 +464,8 @@ details.addr .addr-form{display:flex;flex-direction:column;gap:16px;padding:6px 
 .theme-btn .sun{display:none}[data-theme=light] .theme-btn .sun{display:block}[data-theme=light] .theme-btn .moon{display:none}
 /* Горната част: иконките по-малки и без рамка, менюто по-едро (18.12.2026) */
 @media (min-width:861px){
- .nav{font-size:15.5px;gap:30px}
+ .nav{font-size:17px;gap:34px}
+ .nav-dd .dd-menu a{font-size:15px}
  .hdr-right{gap:6px}
  .hdr-right .cart,.hdr-right .theme-btn{width:38px;height:38px;border:0;border-radius:8px;background:transparent}
  .hdr-right .langbtn{height:38px;padding:0 8px;border:0;font-size:12px;gap:6px}
