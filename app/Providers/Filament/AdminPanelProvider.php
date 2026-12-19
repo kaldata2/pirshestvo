@@ -68,6 +68,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->pages([Dashboard::class])
+            ->renderHook(PanelsRenderHook::BODY_END, fn (): string => view('filament.filepond-bg')->render())
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => '<style>'
                 // Без хоризонтален скрол в таблиците: текстът в клетките се пренася, действията остават на един ред.
                 .'.fi-ta-cell .fi-ta-text,.fi-ta-cell .fi-ta-text-item,.fi-ta-cell .fi-ta-text-item-label,.fi-ta-cell .fi-ta-text-description{white-space:normal!important;overflow-wrap:break-word}'
