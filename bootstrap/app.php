@@ -32,13 +32,15 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Models\ErrorLog::record($e);
         });
         // Изтекъл CSRF код (страницата е от кеша или стояла дълго): връщаме формата с попълненото и молба да се изпрати пак.
-        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, Request $request) {
+        $retry = function (Request $request) {
             if ($request->expectsJson()) {
                 return null;
             }
 
-            return redirect()->back()->withInput($request->except(['password', 'password_confirmation', '_token']))->with('status', __('extra.retry_form'));
-        });
+            return redirect()->to(url()->previous() ?: '/')->withInput($request->except(['password', 'password_confirmation', 'current_password', '_token']))->with('status', __('extra.retry_form'));
+        };
+        $exceptions->render(fn (\Illuminate\Session\TokenMismatchException $e, Request $request) => $retry($request));
+        $exceptions->render(fn (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e, Request $request) => $e->getStatusCode() === 419 ? $retry($request) : null);
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api', 'api/*') || $request->expectsJson(),
         );

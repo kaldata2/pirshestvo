@@ -604,4 +604,11 @@ class SiteTest extends TestCase
         \App\Models\Setting::put('contact.hours', "Понеделник – Петък 11:00 до 21:00\nСъбота — Неделя");
         $this->assertSame("Понеделник - Петък 11:00 до 21:00\nСъбота - Неделя", setting('contact.hours'));
     }
+    /** Изтекъл CSRF код (419) връща към формата с попълненото и молба да се изпрати пак, вместо страница с грешка. */
+    public function test_expired_csrf_returns_to_form_with_message(): void
+    {
+        \Illuminate\Support\Facades\Route::middleware('web')->post('/_proba-csrf', fn () => throw new \Illuminate\Session\TokenMismatchException);
+        $this->from('/contacts')->post('/_proba-csrf', ['name' => 'Иван'])
+            ->assertRedirect('/contacts')->assertSessionHas('status', __('extra.retry_form'))->assertSessionHasInput('name', 'Иван');
+    }
 }
