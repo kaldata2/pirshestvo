@@ -41,6 +41,7 @@ class LocalText
     public static function hours(string $line, ?string $locale = null): string
     {
         $locale ??= app()->getLocale();
+        $line = str_replace(['—', '–'], '-', $line);
         if ($locale === 'bg') {
             return $line;
         }
@@ -56,7 +57,7 @@ class LocalText
         $line = preg_replace_callback('/\p{L}+\.?/u', function ($m) use ($fmt, $words) {
             $w = mb_strtolower(rtrim($m[0], '.'));
             if (isset(self::DAYS[$w])) {
-                $day = $fmt->format(new \DateTime('2024-01-0'.self::DAYS[$w]));
+                $day = $fmt->format(new \DateTime('2024-01-0'.self::DAYS[$w].' 12:00', new \DateTimeZone('UTC')));
 
                 return mb_strtoupper(mb_substr($m[0], 0, 1)) === mb_substr($m[0], 0, 1) ? mb_convert_case($day, MB_CASE_TITLE) : $day;
             }
