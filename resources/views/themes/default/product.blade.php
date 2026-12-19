@@ -4,7 +4,8 @@
 @section('og_type', 'product')
 @section('meta_extra')<meta property="product:price:amount" content="{{ number_format($product->price_cents / 100, 2, '.', '') }}">
 <meta property="product:price:currency" content="{{ config('site.currency.code') }}">@endsection
-@section('description', $product->tr('description') ?: ($product->tr('short') ?: __('seo.product_desc', ['name' => $product->tr('name'), 'price' => money($product->price_cents)])))
+@php($seoDesc = trim(strip_tags($product->tr('description') ?: (string) $product->tr('short'))))
+@section('description', mb_strlen($seoDesc) >= 70 ? $seoDesc : trim($seoDesc.' '.__('seo.product_desc', ['name' => $product->tr('name'), 'price' => money($product->price_cents)])))
 
 @section('og_type', 'product')
 @if ($product->imageUrl())@section('og_image', $product->imageUrl())@endif

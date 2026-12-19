@@ -18,7 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+        $middleware->prepend(\App\Http\Middleware\CanonicalHost::class);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->web(prepend: [\App\Http\Middleware\GuestPagesWithoutCookies::class]);
         $middleware->web(append: [\App\Http\Middleware\CachePages::class]);
         // Нелогнат клиент отива на входа на своя език; логнат - в профила си.
         $middleware->redirectGuestsTo(fn () => lr('login', [], \App\Support\Lang::fromRequest()));
@@ -28,6 +30,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // Всяка истинска грешка (без 404, невалидни форми и т.н.) влиза в дневника в админ панела.
         $exceptions->report(function (\Throwable $e) {
             \App\Models\ErrorLog::record($e);
+        });
+        // Изтекъл CSRF код (страницата е от кеша или стояла дълго): връщаме формата с попълненото и молба да се изпрати пак.
+        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, Request $request) {
+            if ($request->expectsJson()) {
+                return null;
+            }
+
+            return redirect()->back()->withInput($request->except(['password', 'password_confirmation', '_token']))->with('status', __('extra.retry_form'));
         });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api', 'api/*') || $request->expectsJson(),

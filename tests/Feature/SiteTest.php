@@ -580,4 +580,28 @@ class SiteTest extends TestCase
         }
         $this->assertSame([], $missing, 'Липсва превод: '.implode(', ', array_slice($missing, 0, 30)));
     }
+    /** Един адрес (www и /index.php водят с 301), публичните страници за нов посетител са без бисквитки, а формата взима свеж CSRF код. */
+    public function test_canonical_host_and_cookieless_guest_pages(): void
+    {
+        $this->seed(\Database\Seeders\DemoSeeder::class);
+        config(['app.url' => 'https://pirshestvo.bg']);
+        $this->get('https://www.pirshestvo.bg/menu?x=1')->assertStatus(301)->assertRedirect('https://pirshestvo.bg/menu?x=1');
+        $this->get('https://pirshestvo.bg/index.php/menu')->assertStatus(301)->assertRedirect('https://pirshestvo.bg/menu');
+
+        $page = $this->get('https://pirshestvo.bg/menu')->assertOk();
+        $this->assertSame([], $page->headers->getCookies(), 'Публичната страница слага бисквитки');
+        $this->assertStringContainsString('s-maxage', (string) $page->headers->get('Cache-Control'));
+        $page->assertSee('for="news-email"', false);
+
+        $this->get('https://pirshestvo.bg/csrf-token')->assertOk()->assertJsonStructure(['token']);
+        // Количката и профилът си остават със сесия.
+        $this->assertNotSame([], $this->get('https://pirshestvo.bg/cart')->headers->getCookies());
+    }
+
+    /** Дългите тирета в настройките стават обикновено "-". */
+    public function test_settings_store_plain_hyphen(): void
+    {
+        \App\Models\Setting::put('contact.hours', "Понеделник – Петък 11:00 до 21:00\nСъбота — Неделя");
+        $this->assertSame("Понеделник - Петък 11:00 до 21:00\nСъбота - Неделя", setting('contact.hours'));
+    }
 }

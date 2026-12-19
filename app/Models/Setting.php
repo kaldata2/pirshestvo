@@ -32,6 +32,14 @@ class Setting extends Model
 
     public static function put(string $key, mixed $value): void
     {
+        // В българския текст има само едно тире: дългите стават обикновено "-".
+        if (is_string($value)) {
+            $value = str_replace(['—', '–'], '-', $value);
+        } elseif (is_array($value)) {
+            array_walk_recursive($value, function (&$v) {
+                $v = is_string($v) ? str_replace(['—', '–'], '-', $v) : $v;
+            });
+        }
         static::query()->updateOrCreate(['key' => $key], ['value' => $value]);
         Cache::forget('settings:all');
         \App\Support\PageCache::flush();

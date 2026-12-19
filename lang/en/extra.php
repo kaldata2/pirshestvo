@@ -149,4 +149,5 @@ return [
     'lang_versions' => 'Language versions',
     'login_locked' => 'Too many failed attempts for this account. Try again in :minutes min or reset your password with "Forgot password".',
     'current_password' => 'Current password',
+    'retry_form' => 'The page was open for a while. Please send the form again.',
 ];

@@ -16,7 +16,7 @@ class PageCache
 
     public const TTL = 21600; // 6 часа
 
-    private const SKIP = ['cart', 'checkout', 'order', 'account', 'login', 'register', 'forgot-password', 'reset-password', 'logout', 'newsletter', 'gift-voucher/'];
+    private const SKIP = ['cart', 'checkout', 'order', 'account', 'login', 'register', 'forgot-password', 'reset-password', 'logout', 'newsletter', 'gift-voucher/', 'csrf-token', 'review/'];
 
     public static function flush(): void
     {
@@ -41,8 +41,21 @@ class PageCache
         if (auth()->check() || Cart::count() > 0) {
             return false;
         }
+        if (! self::publicPage($request)) {
+            return false;
+        }
         $session = $request->hasSession() ? $request->session() : null;
         if ($session && ($session->has('status') || $session->has('newsletter') || $session->has('errors') || $session->has('_old_input'))) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /** Публична страница за гости: GET, не е количка, профил, вход, плащане или панел. */
+    public static function publicPage(Request $request): bool
+    {
+        if (! $request->isMethod('GET') || $request->ajax()) {
             return false;
         }
         $path = trim(preg_replace('#^/(?:'.implode('|', array_keys(Lang::all())).')(?=/|$)#', '', $request->getPathInfo()), '/');

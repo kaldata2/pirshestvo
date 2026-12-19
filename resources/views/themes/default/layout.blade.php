@@ -11,7 +11,7 @@
 @php($pageTitle = trim(View::hasSection('meta_title') ? View::getSection('meta_title') : (View::hasSection('title') ? View::getSection('title') : '')))
 {{-- Дълго заглавие остава без името на марката, за да не го реже Google. --}}
 @php($pageTitle = \Illuminate\Support\Str::limit(html_entity_decode($pageTitle, ENT_QUOTES), 70, '...'))
-@php($fullTitle = $pageTitle === '' ? __('shop.meta_title') : (mb_strlen($pageTitle) > 58 ? $pageTitle : $pageTitle.' - '.$brandName))
+@php($fullTitle = $pageTitle === '' ? __('shop.meta_title') : (mb_strlen($pageTitle.' - '.$brandName) > 65 ? $pageTitle : $pageTitle.' - '.$brandName))
 @php($metaDesc = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode(View::hasSection('description') ? View::getSection('description') : __('shop.meta_desc'), ENT_QUOTES)))), 158, '...'))
 <title>{{ $fullTitle }}</title>
 <meta name="description" content="{{ $metaDesc }}">
@@ -131,8 +131,8 @@
       <div class="flash">{{ session('newsletter') }}</div>
     @else
       <form method="post" action="{{ lr('newsletter') }}" class="news-form">@csrf
-        <input type="hidden" name="source" value="footer"><input type="text" name="website" class="hp" tabindex="-1" autocomplete="off">
-        <input type="email" name="email" required placeholder="{{ __('shop.email') }}" class="input">
+        <input type="hidden" name="source" value="footer"><input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label for="news-email" class="sr-only">{{ __('shop.email') }}</label><input type="email" id="news-email" name="email" required placeholder="{{ __('shop.email') }}" class="input" autocomplete="email">
         <button class="btn btn-gold">{{ __('shop.newsletter_btn') }}</button>
       </form>
     @endif
@@ -189,12 +189,15 @@
   document.querySelectorAll('.drawer,.sheet').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){d.hidden=true;document.body.style.overflow=''}}));
   // Esc затваря менютата; бутонът се заключва, докато формата се изпраща.
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'));document.querySelectorAll('.drawer,.sheet,.dp-pop').forEach(d=>{d.hidden=true});document.body.style.overflow=''}});
+  // Страницата може да е от кеша и без бисквитки: преди първото изпращане взимаме свеж CSRF код (това отваря сесията).
+  let fresh=false;window.pirTok=async()=>{if(!fresh){try{const r=await fetch('/csrf-token',{credentials:'same-origin',headers:{'Accept':'application/json'}});const t=(await r.json()).token;document.querySelector('meta[name=csrf-token]').content=t;document.querySelectorAll('input[name=_token]').forEach(i=>i.value=t);fresh=true}catch(e){}}return document.querySelector('meta[name=csrf-token]').content};
+  document.querySelectorAll('form[method=post]:not([data-add]),form[method=POST]:not([data-add])').forEach(f=>f.addEventListener('submit',async e=>{if(fresh||e.defaultPrevented)return;e.preventDefault();const sb=e.submitter;await pirTok();if(sb&&sb.name){const h=document.createElement('input');h.type='hidden';h.name=sb.name;h.value=sb.value;f.appendChild(h)}HTMLFormElement.prototype.submit.call(f)}));
   document.querySelectorAll('form:not([data-add])').forEach(f=>f.addEventListener('submit',()=>setTimeout(()=>f.querySelectorAll('button:not([type=button])').forEach(b=>b.disabled=true),0)));
   // Добавяне в количката без презареждане
-  const tok=document.querySelector('meta[name=csrf-token]').content;
+  const tok0=()=>pirTok();
   document.querySelectorAll('form[data-add]').forEach(f=>f.addEventListener('submit',async e=>{
     e.preventDefault();const btn=f.querySelector('button');btn.disabled=true;
-    try{const r=await fetch(f.action,{method:'POST',headers:{'X-CSRF-TOKEN':tok,'Accept':'application/json'},body:new FormData(f)});const j=await r.json();
+    try{const r=await fetch(f.action,{method:'POST',headers:{'X-CSRF-TOKEN':await tok0(),'Accept':'application/json'},body:new FormData(f)});const j=await r.json();
       const c=document.getElementById('cart-count');c.textContent=j.count;c.hidden=false;
       const t=document.getElementById('toast');document.getElementById('toast-text').textContent=j.message;if(f.dataset.track)pirTrack('AddToCart',JSON.parse(f.dataset.track));t.hidden=false;clearTimeout(window._tt);window._tt=setTimeout(()=>t.hidden=true,4000);
     }catch(err){f.submit()}btn.disabled=false;

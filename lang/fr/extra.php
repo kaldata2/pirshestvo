@@ -149,4 +149,5 @@ return [
     'lang_versions' => 'Versions linguistiques',
     'login_locked' => 'Trop d’échecs pour ce compte. Réessayez dans :minutes min ou réinitialisez le mot de passe via « Mot de passe oublié ».',
     'current_password' => 'Mot de passe actuel',
+    'retry_form' => 'La page est restée ouverte longtemps. Envoyez à nouveau le formulaire.',
 ];

@@ -2,11 +2,11 @@
 @once
 @push('scripts')
 <script>
-(function(){const url=@json(lr('delivery.check')),csrf=document.querySelector('meta[name=csrf-token]').content;
+(function(){const url=@json(lr('delivery.check'));
   document.querySelectorAll('[data-addr-check]').forEach(inp=>{
     const out=document.getElementById(inp.dataset.addrCheck),form=inp.form;let last='',t=null;
     const run=()=>{const v=inp.value.trim();if(v.length<5||v===last)return;last=v;out.hidden=false;out.className='dz-result';out.textContent=@json(__('extra.dz_checking'));
-      fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({address:v})})
+      (window.pirTok?pirTok():Promise.resolve(document.querySelector('meta[name=csrf-token]').content)).then(csrf=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({address:v})}))
         .then(r=>r.json()).then(d=>{if(d.state==='off'){out.hidden=true;return}
           out.className='dz-result '+(d.ok?'ok':'bad');out.textContent=d.message||'';
           if(d.ok&&form){const z=form.querySelector('[name="'+(inp.dataset.zoneField||'zone')+'"][value="'+d.zone+'"]');if(z&&!z.checked){z.checked=true;z.dispatchEvent(new Event('change',{bubbles:true}))}}
