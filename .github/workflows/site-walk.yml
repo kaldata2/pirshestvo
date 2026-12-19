@@ -1,0 +1,66 @@
+# Обиколка на целия сайт и панела (правило: всичко се изпробва преди "готово"). Пуска се на ръка.
+# Сайтът се вдига тук с примерни данни (WalkSeeder) и тестов Stripe (stripe-mock) - никога срещу живия сайт.
+# Резултатът (report.txt, flows.txt и снимки) отива в клона `site-walk`.
+name: Site walk
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    services:
+      stripe:
+        image: stripe/stripe-mock:latest
+        ports: ['12111:12111']
+    env:
+      APP_ENV: local
+      APP_DEBUG: 'false'
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: sqlite
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: log
+      STRIPE_API_BASE: http://localhost:12111
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: intl, mbstring, pdo_sqlite, gd, zip, bcmath
+          coverage: none
+      - run: composer update --prefer-dist --no-interaction --no-progress
+      - name: Site with sample data
+        run: |
+          cp .env.example .env && php artisan key:generate
+          sed -i 's/^SESSION_DRIVER=.*/SESSION_DRIVER=file/; s/^CACHE_STORE=.*/CACHE_STORE=file/; s/^QUEUE_CONNECTION=.*/QUEUE_CONNECTION=sync/' .env
+          touch database/database.sqlite
+          php artisan migrate --force
+          php artisan storage:link
+          php artisan db:seed --class=WalkSeeder --force
+          (PHP_CLI_SERVER_WORKERS=6 php artisan serve --host=0.0.0.0 --port=8000 > /tmp/serve.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf http://localhost:8000/ > /dev/null && break; sleep 1; done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Walk
+        working-directory: tools/shots
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          node crawl.mjs http://localhost:8000 /tmp/walk || true
+          node flows.mjs http://localhost:8000 /tmp/walk/flows || true
+          cp ../../storage/logs/laravel.log /tmp/walk/laravel.log 2>/dev/null || true
+          tail -n 200 /tmp/serve.log > /tmp/walk/serve.log || true
+      - name: Push to the site-walk branch
+        if: always()
+        run: |
+          cd /tmp/walk
+          git init -q -b walk && git add -A
+          git -c user.name=ci -c user.email=ci@pirshestvo.bg commit -qm "Site walk ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:site-walk

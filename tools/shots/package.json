@@ -1,0 +1,9 @@
+{
+  "name": "pirshestvo-site-walk",
+  "private": true,
+  "type": "module",
+  "description": "Обиколка на сайта и панела с Playwright (site-walk.yml)",
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}

@@ -11,7 +11,13 @@ class Stripe
 {
     public static function client(): StripeClient
     {
-        return new StripeClient((string) Setting::secret('pay.stripe_secret'));
+        // STRIPE_API_BASE е само за обиколката в CI (stripe-mock); на сайта е празно - истинският Stripe.
+        $config = ['api_key' => (string) Setting::secret('pay.stripe_secret')];
+        if ($base = config('services.stripe.api_base')) {
+            $config['api_base'] = $base;
+        }
+
+        return new StripeClient($config);
     }
 
     /**

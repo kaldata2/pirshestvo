@@ -611,4 +611,17 @@ class SiteTest extends TestCase
         $this->from('/contacts')->post('/_proba-csrf', ['name' => 'Иван'])
             ->assertRedirect('/contacts')->assertSessionHas('status', __('extra.retry_form'))->assertSessionHasInput('name', 'Иван');
     }
+    /** Всяко ограничение на честотата е с име (throttle:N,M,<име>): без име всички маршрути делят един брояч и клиентът получава "Твърде много опити" при поръчка. */
+    public function test_every_throttle_has_its_own_name(): void
+    {
+        $bad = [];
+        foreach (\Illuminate\Support\Facades\Route::getRoutes() as $route) {
+            foreach ($route->gatherMiddleware() as $m) {
+                if (is_string($m) && str_starts_with($m, 'throttle:') && count(explode(',', substr($m, 9))) < 3 && ! preg_match('/^throttle:[a-z][\w-]*$/i', $m)) {
+                    $bad[] = $route->uri().' '.$m;
+                }
+            }
+        }
+        $this->assertSame([], array_values(array_unique($bad)), 'Ограничение без име');
+    }
 }

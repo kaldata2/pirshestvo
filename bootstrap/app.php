@@ -13,7 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         // Известията от Stripe идват без сесия и без CSRF; пази ги подписът им.
         then: function (): void {
-            Route::post('/stripe/webhook', \App\Http\Controllers\StripeWebhookController::class)->middleware('throttle:240,1')->name('stripe.webhook');
+            Route::post('/stripe/webhook', \App\Http\Controllers\StripeWebhookController::class)->middleware('throttle:240,1,stripe-webhook')->name('stripe.webhook');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

@@ -91,7 +91,7 @@
         <button type="button" class="langbtn" aria-label="{{ __('shop.language') }}" data-dd>{!! flag(app()->getLocale()) !!}<span>{{ strtoupper(app()->getLocale()) }}</span></button>
         <div class="dd-menu">
           @foreach ($langs as $code => $l)
-            <a href="{{ \App\Support\Lang::switchUrl($code) }}" @class(['on' => $code === app()->getLocale()])>{!! flag($code) !!}{{ $l['name'] }}</a>
+            <a href="{{ \App\Support\Lang::switchUrl($code) }}" hreflang="{{ $code }}" lang="{{ $code }}" @class(['on' => $code === app()->getLocale()])>{!! flag($code) !!}{{ $l['name'] }}</a>
           @endforeach
         </div>
       </div>

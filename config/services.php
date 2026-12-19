@@ -14,6 +14,10 @@ return [
     |
     */
 
+    'stripe' => [
+        'api_base' => env('STRIPE_API_BASE'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
