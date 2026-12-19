@@ -68,7 +68,7 @@
                             @if ($email !== '')<a href="mailto:{{ $email }}" style="color:#EFE6D2;text-decoration:none;">{{ $email }}</a>@endif
                             <br><a href="{{ config('app.url') }}" style="color:{{ $gold }};text-decoration:none;">{{ $host }}</a>
                             @if (setting('company.name'))
-                                <div style="padding-top:10px;font-size:12px;color:#7F9087;">{{ setting('company.name') }}@if (setting('company.eik')), {{ __('shop.eik') }} {{ setting('company.eik') }}@endif @if (setting('company.address')), {{ setting('company.address') }}@endif</div>
+                                <div style="padding-top:10px;font-size:12px;color:#7F9087;">{{ \App\Support\LocalText::name(setting('company.name')) }}@if (setting('company.eik')), {{ __('shop.eik') }} {{ setting('company.eik') }}@endif @if (setting('company.address')), {{ \App\Support\LocalText::name(setting('company.address')) }}@endif</div>
                             @endif
                         </td>
                     </tr>

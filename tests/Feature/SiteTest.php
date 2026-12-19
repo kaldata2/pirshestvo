@@ -627,4 +627,13 @@ class SiteTest extends TestCase
         }
         $this->assertSame([], array_values(array_unique($bad)), 'Ограничение без име');
     }
+    /** Работното време и дружеството от настройките са на езика на страницата: дните се превеждат, името на латиница. */
+    public function test_hours_and_company_follow_the_page_language(): void
+    {
+        $this->assertSame('Monday - Friday 11:00 to 21:00', \App\Support\LocalText::hours('Понеделник – Петък 11:00ч. до 21:00ч.', 'en'));
+        $this->assertSame('Samstag und Sonntag 10:00 - 20:00', \App\Support\LocalText::hours('Събота и неделя 10:00 - 20:00', 'de'));
+        $this->assertSame('Понеделник - Петък 11:00ч.', \App\Support\LocalText::hours('Понеделник - Петък 11:00ч.', 'bg'));
+        $this->assertSame('Dzhu - R EOOD, Sofia, zh.k. Lyulin', \App\Support\LocalText::name('Джу - Р ЕООД, София, ж.к. Люлин', 'en'));
+        $this->assertSame('Джу - Р ЕООД', \App\Support\LocalText::name('Джу - Р ЕООД', 'ru'));
+    }
 }

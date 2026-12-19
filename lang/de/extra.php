@@ -151,4 +151,7 @@ return [
     'current_password' => 'Aktuelles Passwort',
     'retry_form' => 'Die Seite war längere Zeit geöffnet. Bitte senden Sie das Formular erneut.',
     'time_ph' => 'Uhrzeit wählen',
+    'hours_words' => ['closed' => 'Ruhetag', 'daily' => 'täglich', 'holidays' => 'Feiertage', 'and' => 'und', 'to' => 'bis', 'from' => 'von'],
+    'qty_minus' => 'Menge verringern',
+    'qty_plus' => 'Menge erhöhen',
 ];

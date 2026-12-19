@@ -142,13 +142,11 @@ async function publicFlows(lang, view) {
   });
   await step(page, errs, `${t}-checkout-deposit-stripe`, async () => {
     stripeUrl = '';
-    await addToCart(page);
-    await go(page, b + '/cart');
-    // над прага за капаро (100 €)
-    for (let i = 0; i < 4; i++) {
-      const plus = page.locator('form.qty button[value]').filter({ visible: true }).last();
-      await Promise.all([page.waitForLoadState('load'), plus.click()]);
-    }
+    // 3 броя от продукта - над прага за капаро (100 €)
+    await go(page, b + `/p/${product}`);
+    await page.locator('.pdp-buy input[name=qty]').fill('3').catch(() => {});
+    await page.locator('form[data-add] button:not([type=button])').filter({ visible: true }).first().click();
+    await page.waitForTimeout(2000);
     await go(page, b + '/checkout');
     const form = page.locator('form:has([name=delivery_method])').first();
     await form.locator('[name=delivery_method][value=pickup]').check({ force: true }).catch(() => {});

@@ -51,7 +51,7 @@
       <dl class="odl">
         <dt>{{ __('shop.date') }}</dt><dd>{{ $order->delivery_date->format('d.m.Y') }}, {{ $order->delivery_slot }}</dd>
         @if ($order->delivery_method === 'pickup')
-          <dt>{{ __('shop.pickup') }}</dt><dd>{{ setting('contact.address') ?: __('shop.pickup_text') }}</dd>
+          <dt>{{ __('shop.pickup') }}</dt><dd>{{ \App\Support\LocalText::name(setting('contact.address')) ?: __('shop.pickup_text') }}</dd>
         @else
           <dt>{{ __('shop.address') }}</dt><dd>{{ $order->address }}@if ($order->address_details)<br><span class="muted">{{ $order->address_details }}</span>@endif</dd>
           @if ($order->zone)<dt>{{ __('shop.zone') }}</dt><dd>{{ $order->zone->tr('name') }}</dd>@endif

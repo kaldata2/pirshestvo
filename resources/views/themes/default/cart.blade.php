@@ -22,7 +22,7 @@
           @php($step = $line->type === 'set' ? 5 : 1)
           <form method="post" action="{{ lr('cart.update') }}" class="qty qty-sm">@csrf
             <input type="hidden" name="{{ $field }}" value="{{ $line->key }}">
-            <button name="qty" value="{{ max($line->type === 'set' ? $line->package->min_persons : 0, $line->qty - $step) }}" aria-label="-">−</button><span>{{ $line->qty }}</span><button name="qty" value="{{ $line->qty + $step }}" aria-label="+">+</button>
+            <button name="qty" value="{{ max($line->type === 'set' ? $line->package->min_persons : 0, $line->qty - $step) }}" aria-label="{{ __('extra.qty_minus') }}">−</button><span>{{ $line->qty }}</span><button name="qty" value="{{ $line->qty + $step }}" aria-label="{{ __('extra.qty_plus') }}">+</button>
           </form>
           <strong class="line-total">{{ money($line->total) }}</strong>
           <form method="post" action="{{ lr('cart.update') }}">@csrf<input type="hidden" name="{{ $field }}" value="{{ $line->key }}"><button name="qty" value="0" class="link-btn">{{ __('shop.remove') }}</button></form>

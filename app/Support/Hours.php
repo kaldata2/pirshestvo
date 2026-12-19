@@ -13,6 +13,6 @@ class Hours
         }
         $parts = preg_split(str_contains($raw, "\n") ? '/\R+/' : '/\s*[,;]\s*(?=\D)/u', $raw);
 
-        return array_values(array_filter(array_map('trim', $parts)));
+        return array_values(array_map(fn ($l) => LocalText::hours($l), array_filter(array_map('trim', $parts))));
     }
 }

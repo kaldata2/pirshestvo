@@ -10,7 +10,7 @@
 @section('content')
 @include('theme::partials.crumbs')
 <section class="wrap pkg-head">
-  <div class="pkg-photo">@if ($img = $package->imageUrl())<img src="{{ $img }}" alt="{{ $package->tr('name') }}">@else<span class="photo">{{ brand() }}</span>@endif</div>
+  <div class="pkg-photo">@if ($img = $package->imageUrl())<img src="{{ $img }}" alt="{{ $package->tr('name') }}">@else<span class="photo photo-empty" aria-hidden="true">@include('partials.logo', ['tag' => false])</span>@endif</div>
   <div class="pkg-intro">
     <a class="eyebrow" href="{{ lr('packages') }}">{{ __('extra.pkg_title') }}</a>
     <h1>{{ $package->tr('name') }}</h1>

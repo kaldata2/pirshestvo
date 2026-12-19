@@ -144,10 +144,10 @@
     <div class="ftr-col"><strong>{{ __('shop.footer_orders') }}</strong><a href="{{ lr('menu') }}">{{ __('shop.nav_menu') }}</a><a href="{{ lr('packages') }}">{{ __('extra.pkg_title') }}</a><a href="{{ lr('events') }}">{{ __('shop.nav_events') }}</a><a href="{{ lr('office') }}">{{ __('shop.nav_office') }}</a><a href="{{ lr('voucher') }}">{{ __('extra.nav_voucher') }}</a></div>
     <div class="ftr-col"><strong>{{ __('shop.footer_info') }}</strong>@foreach ($footerPages as $fp)<a href="{{ lr('page', $fp->slug) }}">{{ $fp->tr('title') }}</a>@endforeach</div>
     <div class="ftr-col"><strong>{{ __('extra.nav_about') }}</strong><a href="{{ lr('gallery') }}">{{ __('extra.nav_gallery') }}</a><a href="{{ lr('reviews') }}">{{ __('extra.nav_reviews') }}</a><a href="{{ lr('delivery') }}">{{ __('extra.dz_title') }}</a></div>
-    <div class="ftr-col"><strong>{{ __('shop.nav_contacts') }}</strong>@if ($phone)<a href="tel:{{ preg_replace('/\s+/', '', $phone) }}">{{ $phone }}</a>@endif @if ($m = setting('contact.email'))<a href="mailto:{{ $m }}">{{ $m }}</a>@endif<span>{{ setting('contact.hours') }}</span></div>
+    <div class="ftr-col"><strong>{{ __('shop.nav_contacts') }}</strong>@if ($phone)<a href="tel:{{ preg_replace('/\s+/', '', $phone) }}">{{ $phone }}</a>@endif @if ($m = setting('contact.email'))<a href="mailto:{{ $m }}">{{ $m }}</a>@endif@if (setting('contact.hours'))<span>{!! implode('<br>', array_map('e', \App\Support\Hours::lines())) !!}</span>@endif</div>
   </div>
   @if (setting('company.name'))
-  @php($legalParts = array_filter([setting('company.name'), setting('company.eik') ? __('shop.eik').' '.setting('company.eik') : null, setting('company.vat') ? __('shop.vat').' '.setting('company.vat') : null, trim((string) setting('company.address'), " ,"), setting('contact.email')]))
+  @php($legalParts = array_filter([\App\Support\LocalText::name(setting('company.name')), setting('company.eik') ? __('shop.eik').' '.setting('company.eik') : null, setting('company.vat') ? __('shop.vat').' '.setting('company.vat') : null, trim(\App\Support\LocalText::name(setting('company.address')), " ,"), setting('contact.email')]))
   <div class="wrap legal"><span>{{ implode(', ', $legalParts) }}.</span> <span>{{ __('shop.supervisor') }}</span></div>
   @endif
 </footer>

@@ -19,7 +19,7 @@
     @forelse ($product->images as $i => $img)
       <img src="{{ asset('storage/'.$img->path) }}" alt="{{ $product->tr('name') }}" @class(['main' => $i === 0]) @if ($i) loading="lazy" @endif>
     @empty
-      <span class="photo">{{ brand() }}</span>
+      <span class="photo photo-empty" aria-hidden="true">@include('partials.logo', ['tag' => false])</span>
     @endforelse
   </div>
   <div class="pdp-info">
@@ -35,7 +35,7 @@
     @if ($d = $product->tr('description'))<p class="lead">{{ $d }}</p>@endif
     <form method="post" action="{{ lr('cart.add') }}" class="pdp-buy" data-add data-track='{{ json_encode(['id' => $product->id, 'name' => $product->tr('name'), 'value' => $product->price_cents / 100]) }}'>@csrf
       <input type="hidden" name="product" value="{{ $product->id }}">
-      <div class="qty"><button type="button" data-step="-1" aria-label="-">−</button><input type="number" name="qty" value="{{ $product->min_qty }}" min="{{ $product->min_qty }}" max="999" aria-label="{{ __('shop.qty') }}"><button type="button" data-step="1" aria-label="+">+</button></div>
+      <div class="qty"><button type="button" data-step="-1" aria-label="{{ __('extra.qty_minus') }}">−</button><input type="number" name="qty" value="{{ $product->min_qty }}" min="{{ $product->min_qty }}" max="999" aria-label="{{ __('shop.qty') }}"><button type="button" data-step="1" aria-label="{{ __('extra.qty_plus') }}">+</button></div>
       <button class="btn btn-gold">@include('theme::partials.icon', ['name' => 'cart', 'size' => 18]){{ __('shop.add_to_cart') }}</button>
     </form>
     <ul class="pdp-notes">

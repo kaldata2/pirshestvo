@@ -31,7 +31,7 @@
             @if ($z->min_order_cents)<small class="muted">{{ __('extra.dz_min', ['sum' => money($z->min_order_cents)]) }}</small>@endif</div>
         </div>
       @endforeach
-      @if (setting('shop.pickup', true))<div class="card dz-zone"><div><strong>{{ __('shop.pickup') }}</strong><small class="muted">{{ setting('contact.address') ?: __('shop.pickup_text') }}</small></div><div class="dz-zone-r"><b>{{ __('extra.dz_free') }}</b></div></div>@endif
+      @if (setting('shop.pickup', true))<div class="card dz-zone"><div><strong>{{ __('shop.pickup') }}</strong><small class="muted">{{ \App\Support\LocalText::name(setting('contact.address')) ?: __('shop.pickup_text') }}</small></div><div class="dz-zone-r"><b>{{ __('extra.dz_free') }}</b></div></div>@endif
     </div>
     <p class="muted small">{{ __('extra.dz_outside_note') }} <a href="{{ lr('contacts') }}">{{ __('shop.nav_contacts') }}</a></p>
   </div>

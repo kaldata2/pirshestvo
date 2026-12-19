@@ -151,4 +151,7 @@ return [
     'current_password' => 'Mevcut şifre',
     'retry_form' => 'Sayfa uzun süre açık kaldı. Formu tekrar gönderin.',
     'time_ph' => 'Saat seçin',
+    'hours_words' => ['closed' => 'kapalı', 'daily' => 'her gün', 'holidays' => 'tatiller', 'and' => 've', 'to' => '-', 'from' => ''],
+    'qty_minus' => 'Miktarı azalt',
+    'qty_plus' => 'Miktarı artır',
 ];

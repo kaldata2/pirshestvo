@@ -151,4 +151,7 @@ return [
     'current_password' => 'Current password',
     'retry_form' => 'The page was open for a while. Please send the form again.',
     'time_ph' => 'Choose a time',
+    'hours_words' => ['closed' => 'closed', 'daily' => 'every day', 'holidays' => 'holidays', 'and' => 'and', 'to' => 'to', 'from' => 'from'],
+    'qty_minus' => 'Decrease quantity',
+    'qty_plus' => 'Increase quantity',
 ];

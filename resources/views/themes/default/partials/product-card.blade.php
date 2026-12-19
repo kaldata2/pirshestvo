@@ -1,6 +1,6 @@
 <article class="card product">
   <a href="{{ lr('product', $product->slug) }}" class="product-img">
-    @if ($img = $product->imageUrl())<img src="{{ $img }}" alt="{{ $product->tr('name') }}" loading="lazy">@else<span class="photo">{{ brand() }}</span>@endif
+    @if ($img = $product->imageUrl())<img src="{{ $img }}" alt="{{ $product->tr('name') }}" loading="lazy">@else<span class="photo photo-empty" aria-hidden="true">@include('partials.logo', ['tag' => false])</span>@endif
     @if ($product->isOnSale())<span class="tag tag-sale">-{{ round(100 - $product->price_cents * 100 / $product->compare_at_cents) }}%</span>@elseif ($product->is_new)<span class="tag">{{ __('shop.new') }}</span>@endif
   </a>
   <div class="product-body">
