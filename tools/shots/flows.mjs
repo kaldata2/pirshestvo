@@ -161,8 +161,9 @@ async function publicFlows(lang, view) {
     await fill(form, lang);
     const r = await submit(page, form);
     await page.waitForTimeout(1500);
-    if (!stripeUrl) throw new Error('не отиде към страницата за плащане на Stripe: ' + r);
-    return 'към Stripe: ' + stripeUrl.slice(0, 60);
+    const at = stripeUrl || (/stripe\.com|\/pay\/c\/cs_test/.test(page.url()) ? page.url() : '');
+    if (!at) throw new Error('не отиде към страницата за плащане на Stripe: ' + r);
+    return 'към Stripe: ' + at.slice(0, 70);
   });
   await step(page, errs, `${t}-event-calc`, async () => {
     await go(page, b + '/events');

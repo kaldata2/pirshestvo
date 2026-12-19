@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       pages:
-        description: 'Само тези страници (през запетая, напр. /events,/upravlenie/orders). Празно = пълна обиколка'
+        description: 'Само тези страници (през запетая, напр. /events,/upravlenie/orders; admin = целия панел). Празно = пълна обиколка'
         required: false
         default: ''
       flows:

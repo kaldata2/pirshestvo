@@ -636,4 +636,12 @@ class SiteTest extends TestCase
         $this->assertSame('Dzhu - R EOOD, Sofia, zh.k. Lyulin', \App\Support\LocalText::name('Джу - Р ЕООД, София, ж.к. Люлин', 'en'));
         $this->assertSame('Джу - Р ЕООД', \App\Support\LocalText::name('Джу - Р ЕООД', 'ru'));
     }
+    /** Страница от кеша не скрива еднократното съобщение: след запитване за събитие се вижда "Получихме запитването". */
+    public function test_flash_message_is_not_hidden_by_page_cache(): void
+    {
+        $this->seed(DemoSeeder::class);
+        \App\Models\Setting::put('site.page_cache', true);
+        $this->get('/events')->assertOk(); // в кеша
+        $this->withSession(['sent' => true, '_flash' => ['old' => ['sent'], 'new' => []]])->get('/events')->assertOk()->assertSee(__('shop.ev_sent'));
+    }
 }

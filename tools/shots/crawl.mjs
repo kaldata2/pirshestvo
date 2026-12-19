@@ -173,7 +173,7 @@ async function crawlAdmin(email, view) {
 const ONLY = (process.env.WALK_PAGES || '').split(',').map((x) => x.trim()).filter(Boolean);
 if (ONLY.length) {
   SEEDS.length = 0;
-  SEEDS.push(...ONLY.filter((p) => !p.startsWith(ADMIN)));
+  SEEDS.push(...ONLY.filter((p) => p.startsWith('/') && !p.startsWith(ADMIN)));
 }
 // Само дадените страници от панела, като администратор.
 async function crawlAdminOnly(paths, view) {
@@ -187,7 +187,8 @@ async function crawlAdminOnly(paths, view) {
 for (const view of ['desktop', 'phone']) {
   if (ONLY.length) {
     for (const lang of LANGS) if (SEEDS.length) await crawlSite(lang, view, false);
-    if (ONLY.some((p) => p.startsWith(ADMIN))) await crawlAdminOnly(ONLY.filter((p) => p.startsWith(ADMIN)), view);
+    if (ONLY.includes('admin')) { await crawlAdmin('admin@pirshestvo.bg', view); await crawlAdmin('editor@pirshestvo.bg', view); }
+    else if (ONLY.some((p) => p.startsWith(ADMIN))) await crawlAdminOnly(ONLY.filter((p) => p.startsWith(ADMIN)), view);
     continue;
   }
   for (const lang of LANGS) await crawlSite(lang, view, view === 'desktop' && (lang === 'bg' || lang === 'en'));

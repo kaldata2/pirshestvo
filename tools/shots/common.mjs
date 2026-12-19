@@ -44,7 +44,9 @@ export async function adminLogin(page, base, email) {
   // нов код, ако текущият изтича до секунди
   if (30 - (Math.floor(Date.now() / 1000) % 30) < 4) await page.waitForTimeout(4500);
   await code.fill(totp());
-  await page.locator('button[type=submit]').filter({ visible: true }).last().click();
+  // формата често се изпраща сама след шестата цифра; иначе - бутонът
+  await page.waitForTimeout(1500);
+  if (page.url().endsWith('/login')) await page.locator('button[type=submit]').filter({ visible: true }).last().click({ timeout: 5000 }).catch(() => {});
   await page.waitForURL((u) => !u.pathname.endsWith('/login'), { timeout: 30000 });
   await page.waitForTimeout(1200);
 }

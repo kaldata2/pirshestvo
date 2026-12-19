@@ -45,7 +45,8 @@ class PageCache
             return false;
         }
         $session = $request->hasSession() ? $request->session() : null;
-        if ($session && ($session->has('status') || $session->has('newsletter') || $session->has('errors') || $session->has('_old_input'))) {
+        // Всяко еднократно съобщение (status, sent, errors, стари стойности...) прави страницата лична.
+        if ($session && ($session->get('_flash.old', []) || $session->get('_flash.new', []) || $session->has('errors') || $session->has('_old_input'))) {
             return false;
         }
 
