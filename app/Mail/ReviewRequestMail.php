@@ -16,7 +16,7 @@ class ReviewRequestMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: __('extra.rq_subject', ['brand' => config('site.brand')]));
+        return new Envelope(subject: __('extra.rq_subject', ['brand' => brand()]));
     }
 
     public function content(): Content

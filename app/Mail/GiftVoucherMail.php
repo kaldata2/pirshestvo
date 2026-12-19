@@ -17,7 +17,7 @@ class GiftVoucherMail extends Mailable
     {
         return new Envelope(subject: $this->forBuyer
             ? __('extra.voucher_mail_buyer', ['name' => $this->voucher->recipient_name ?: $this->voucher->recipient_email])
-            : __('extra.voucher_mail_subject', ['brand' => config('site.brand')]));
+            : __('extra.voucher_mail_subject', ['brand' => brand()]));
     }
 
     public function content(): Content

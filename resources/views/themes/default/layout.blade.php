@@ -7,7 +7,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-@php($brandName = app()->getLocale() === 'bg' ? config('site.brand') : 'Pirshestvo')
+@php($brandName = brand())
 @php($pageTitle = trim(View::hasSection('meta_title') ? View::getSection('meta_title') : (View::hasSection('title') ? View::getSection('title') : '')))
 {{-- Дълго заглавие остава без името на марката, за да не го реже Google. --}}
 @php($pageTitle = \Illuminate\Support\Str::limit(html_entity_decode($pageTitle, ENT_QUOTES), 70, '...'))
@@ -21,7 +21,7 @@
 @endforeach
 <link rel="alternate" hreflang="x-default" href="{{ \App\Support\Lang::switchUrl(\App\Support\Lang::default()) }}">
 <meta property="og:type" content="@yield('og_type', 'website')">
-<meta property="og:site_name" content="{{ config('site.brand') }}">
+<meta property="og:site_name" content="{{ brand() }}">
 <meta property="og:title" content="{{ $fullTitle }}">
 <meta property="og:description" content="{{ $metaDesc }}">
 <meta property="og:url" content="{{ url()->current() }}">
@@ -62,7 +62,7 @@
 <header class="hdr">
   <div class="wrap hdr-in">
     <button type="button" class="burger" aria-label="{{ __('shop.open_menu') }}" data-open="drawer">@include('theme::partials.icon', ['name' => 'menu'])</button>
-    <a href="{{ lr('home') }}" class="brand" aria-label="{{ config('site.brand') }}">@include('partials.logo')</a>
+    <a href="{{ lr('home') }}" class="brand" aria-label="{{ brand() }}">@include('partials.logo')</a>
     <nav class="nav" aria-label="{{ __('extra.nav_main') }}">
       {{-- Вариант А (одобрен 18.12.2026): две падащи менюта, горе само 4 думи. --}}
       <div class="dd nav-dd">

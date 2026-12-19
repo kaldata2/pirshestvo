@@ -18,8 +18,8 @@ class ResetPasswordLink extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
+        // Езикът на писмото идва от ->locale() при изпращане (User::sendPasswordResetNotification) и после се връща сам.
         $locale = $notifiable->locale ?: 'bg';
-        app()->setLocale($locale);
         $url = lr('password.reset', ['token' => $this->token], $locale).'?email='.urlencode($notifiable->email);
 
         return (new MailMessage)

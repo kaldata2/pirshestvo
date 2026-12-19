@@ -35,9 +35,9 @@ export async function context(browser, view, lang = 'bg') {
 
 // Вход в панела: имейл и парола, после кодът от приложението.
 export async function adminLogin(page, base, email) {
-  await page.goto(base + ADMIN + '/login', { waitUntil: 'load' });
-  await page.locator('input[type=email]').first().fill(email);
-  await page.locator('input[type=password]').first().fill(PASSWORD);
+  await page.goto(base + ADMIN + '/login', { waitUntil: 'networkidle' });
+  await page.locator('input[type=email]:visible, input[autocomplete=username]:visible, input[id$="email"]:visible').first().fill(email);
+  await page.locator('input[type=password]:visible').first().fill(PASSWORD);
   await page.locator('button[type=submit]').filter({ visible: true }).first().click();
   const code = page.locator('input[autocomplete="one-time-code"], input[inputmode="numeric"], input[id*="code"]').filter({ visible: true }).first();
   await code.waitFor({ timeout: 20000 });

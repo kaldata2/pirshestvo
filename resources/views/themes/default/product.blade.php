@@ -19,7 +19,7 @@
     @forelse ($product->images as $i => $img)
       <img src="{{ asset('storage/'.$img->path) }}" alt="{{ $product->tr('name') }}" @class(['main' => $i === 0]) @if ($i) loading="lazy" @endif>
     @empty
-      <span class="photo">{{ config('site.brand') }}</span>
+      <span class="photo">{{ brand() }}</span>
     @endforelse
   </div>
   <div class="pdp-info">

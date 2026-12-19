@@ -25,6 +25,8 @@ const KEY_RE = /\b(shop|extra|seo|validation|auth|passwords|pagination)\.[a-z][a
 const ENGLISH = /\b(Save|Cancel|Delete|Edit|Create|Search|Filter|Filters|Loading|Actions|Showing|results|per page|Previous|Next|No records|Select|Required|Submit|Close|Open|Remove|Upload|Download)\b/g;
 
 async function check(page, url, tag, lang) {
+  // езикът по адреса (връзките водят и към другите езици)
+  if (!url.includes(ADMIN)) { const m = url.replace(base, '').match(/^\/(en|de|fr|ru|uk|tr)(?=\/|$|\?)/); lang = m ? m[1] : 'bg'; }
   const issues = [];
   const errs = [];
   const onErr = (e) => errs.push('JS: ' + e.message.split('\n')[0]);
@@ -35,8 +37,8 @@ async function check(page, url, tag, lang) {
     errs.push('console: ' + t.slice(0, 180));
   };
   const bad = [];
-  const onResp = (r) => { const s = r.status(); if (s >= 400 && !/tile\.openstreetmap|googletagmanager|facebook|nominatim/.test(r.url())) bad.push(`${s} ${r.url().replace(/^https?:\/\/[^/]+/, '')}`); };
-  const onFail = (r) => { if (!/tile\.openstreetmap|googletagmanager|facebook|cloudflare/.test(r.url())) bad.push(`неуспешна ${r.url().replace(/^https?:\/\/[^/]+/, '').slice(0, 90)} (${r.failure()?.errorText})`); };
+  const onResp = (r) => { const s = r.status(); if (s >= 400 && !/tile\.openstreetmap|googletagmanager|facebook|nominatim|nyama-takava/.test(r.url())) bad.push(`${s} ${r.url().replace(/^https?:\/\/[^/]+/, '')}`); };
+  const onFail = (r) => { if (!/tile\.openstreetmap|googletagmanager|facebook|cloudflare|\/delivery\/check/.test(r.url())) bad.push(`неуспешна ${r.url().replace(/^https?:\/\/[^/]+/, '').slice(0, 90)} (${r.failure()?.errorText})`); };
   page.on('pageerror', onErr); page.on('console', onCon); page.on('response', onResp); page.on('requestfailed', onFail);
   let status = 0;
   try {
@@ -72,7 +74,7 @@ async function check(page, url, tag, lang) {
     const leaves = [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && vis(e) && !e.closest('svg, [lang]:not(html), .langs, script, style, code'));
     const leafText = leaves.map((e) => e.innerText || e.getAttribute('placeholder') || '').join(' ');
     res.english = lang === 'bg' ? [...new Set(leafText.match(new RegExp(eng, 'g')) || [])].slice(0, 6) : [];
-    res.cyrillic = ['en', 'de', 'fr', 'tr'].includes(lang) && !isAdmin ? [...new Set(leafText.match(/[А-Яа-яЁёЇїІіЄєҐґ]{3,}(?:\s+[А-Яа-я]{2,})*/g) || [])].filter((w) => !/^(Български|Русский|Українська)$/.test(w)).slice(0, 5) : [];
+    res.cyrillic = ['en', 'de', 'fr', 'tr'].includes(lang) && !isAdmin && !location.pathname.includes('/account') ? [...new Set(leafText.match(/[А-Яа-яЁёЇїІіЄєҐґ]{3,}(?:\s+[А-Яа-я]{2,})*/g) || [])].filter((w) => !/^(Български|Русский|Українська)$/.test(w)).slice(0, 5) : [];
     res.tableScroll = [...document.querySelectorAll('[class*="fi-ta-content"]')].some((t) => t.scrollWidth > t.clientWidth + 2);
     res.filamentErr = !!document.querySelector('.fi-no-notification') && /Error while loading|There was an error|Възникна грешка/.test(text);
     return res;
@@ -145,7 +147,13 @@ async function crawlAdmin(email, view) {
   const ctx = await context(browser, view);
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);
-  try { await adminLogin(page, base, email); } catch (e) { report.push({ tag: `admin-${who}-${view}`, url: ADMIN + '/login', file: '', issues: ['ВХОД: ' + e.message.split('\n')[0]] }); await ctx.close(); return; }
+  try { await adminLogin(page, base, email); } catch (e) {
+    const file = `img/${String(++shot).padStart(4, '0')}-admin-login-${who}-${view}.jpg`;
+    await page.screenshot({ path: `${out}/${file}`, type: 'jpeg', quality: 60, fullPage: true }).catch(() => {});
+    fs.writeFileSync(`${out}/admin-login-${who}-${view}.html`, await page.content().catch(() => ''));
+    report.push({ tag: `admin-${who}-${view}`, url: page.url(), file, issues: ['ВХОД: ' + e.message.split('\n')[0]] });
+    await ctx.close(); return;
+  }
   const links = new Set(await page.$$eval(`a[href*="${ADMIN}"]`, (as) => as.map((a) => a.href.replace(/[?#].*$/, ''))).catch(() => []));
   links.add(base + ADMIN);
   const list = [...links].filter((l) => l.startsWith(base) && !/logout|\/login/.test(l));

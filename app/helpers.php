@@ -37,3 +37,11 @@ if (! function_exists('flag')) {
         return '<img class="'.$class.'" src="'.asset('flags/'.$flag.'.svg').'" alt="" width="20" height="14">';
     }
 }
+
+if (! function_exists('brand')) {
+    /** Името на марката за показване: на кирилица на български, на латиница на другите езици. */
+    function brand(?string $locale = null): string
+    {
+        return ($locale ?? app()->getLocale()) === 'bg' ? (string) config('site.brand') : 'Pirshestvo';
+    }
+}

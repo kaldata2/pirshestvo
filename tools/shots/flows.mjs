@@ -103,7 +103,7 @@ async function formStep(page, errs, name, url, selector, lang, extra = {}) {
 async function addToCart(page) {
   await go(page, base + `/p/${product}`);
   const before = Number(await page.locator('#cart-count').textContent().catch(() => '0')) || 0;
-  await page.locator('form[data-add] button').filter({ visible: true }).first().click();
+  await page.locator('form[data-add] button:not([type=button])').filter({ visible: true }).first().click();
   await page.waitForTimeout(1800);
   const after = Number(await page.locator('#cart-count').textContent()) || 0;
   if (after <= before) throw new Error(`броят в количката не се увеличи (${before} → ${after})`);
@@ -159,7 +159,21 @@ async function publicFlows(lang, view) {
     if (!stripeUrl) throw new Error('не отиде към страницата за плащане на Stripe: ' + r);
     return 'към Stripe: ' + stripeUrl.slice(0, 60);
   });
-  await formStep(page, errs, `${t}-event-calc`, b + '/events', '#evform', lang);
+  await step(page, errs, `${t}-event-calc`, async () => {
+    await go(page, b + '/events');
+    const form = page.locator('#evform');
+    // датата и часът се избират както човек: от календара и от часовете
+    await form.locator('[data-dp] .dp-show').click();
+    await form.locator('[data-dp] .dp-pop button[data-m="1"]').click();
+    await form.locator('[data-dp] .dp-pop button[data-d]:not([disabled])').nth(10).click();
+    await form.locator('[data-tp] .dp-show').click();
+    await form.locator('[data-tp] [data-t="18:30"]').click();
+    await fill(form, lang);
+    const r = await submit(page, form);
+    const done = await page.locator('section.done').innerText().catch(() => '');
+    if (!done) throw new Error('няма потвърждение след изпращане: ' + r);
+    return r + ' · ' + done.trim();
+  });
   await formStep(page, errs, `${t}-newsletter`, b + '/', 'form.news-form', lang);
   await formStep(page, errs, `${t}-contact`, b + '/contacts', 'main form.fstep', lang);
   await formStep(page, errs, `${t}-forgot`, b + '/forgot-password', 'main form.fstep', lang, { email: 'client@pirshestvo.bg' });
@@ -170,8 +184,11 @@ async function publicFlows(lang, view) {
       await page.waitForTimeout(400);
     }
     const before = await page.locator('.shop article, .shop .card').count();
-    const chip = page.locator('[data-diet]').filter({ visible: true }).first();
-    await chip.check({ force: true }).catch(async () => chip.click({ force: true }));
+    if (view === 'phone') {
+      await page.locator('#filters label.fchip').first().click();
+    } else {
+      await Promise.all([page.waitForLoadState('load'), page.locator('a[href*="diet"]').filter({ visible: true }).first().click()]);
+    }
     await page.waitForTimeout(2500);
     const after = await page.locator('.shop article, .shop .card').count();
     const open = view === 'phone' ? await page.locator('#filters').isVisible() : true;

@@ -1,6 +1,6 @@
 <article class="card product package-card">
   <a href="{{ lr('package', $package->slug) }}" class="product-img">
-    @if ($img = $package->imageUrl())<img src="{{ $img }}" alt="{{ $package->tr('name') }}" loading="lazy">@else<span class="photo">{{ config('site.brand') }}</span>@endif
+    @if ($img = $package->imageUrl())<img src="{{ $img }}" alt="{{ $package->tr('name') }}" loading="lazy">@else<span class="photo">{{ brand() }}</span>@endif
     <span class="tag">{{ __('extra.pkg_tag') }}</span>
   </a>
   <div class="product-body">

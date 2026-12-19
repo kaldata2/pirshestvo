@@ -89,6 +89,6 @@ class User extends Authenticatable implements FilamentUser, \Filament\Auth\Multi
     /** Писмото за нова парола е на езика на клиента и води към страницата на сайта. */
     public function sendPasswordResetNotification($token): void
     {
-        $this->notify(new \App\Notifications\ResetPasswordLink($token));
+        $this->notify((new \App\Notifications\ResetPasswordLink($token))->locale($this->locale ?: 'bg'));
     }
 }

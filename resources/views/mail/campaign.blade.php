@@ -11,5 +11,5 @@
     <p style="margin:0 0 14px;line-height:1.6;">{!! nl2br(e($block)) !!}</p>
   @endif
 @endforeach
-<p style="margin:26px 0 0;font-size:12px;color:#7A857F;">{{ __('extra.newsletter_why', ['brand' => config('site.brand')]) }} <a href="{{ $unsubscribe }}" style="color:#7A857F;">{{ __('extra.newsletter_unsub') }}</a></p>
+<p style="margin:26px 0 0;font-size:12px;color:#7A857F;">{{ __('extra.newsletter_why', ['brand' => brand()]) }} <a href="{{ $unsubscribe }}" style="color:#7A857F;">{{ __('extra.newsletter_unsub') }}</a></p>
 @endsection

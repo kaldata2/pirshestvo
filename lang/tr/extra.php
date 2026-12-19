@@ -150,4 +150,5 @@ return [
     'login_locked' => 'Bu hesap için çok fazla hatalı deneme. :minutes dk sonra tekrar deneyin veya "Şifremi unuttum" ile şifrenizi sıfırlayın.',
     'current_password' => 'Mevcut şifre',
     'retry_form' => 'Sayfa uzun süre açık kaldı. Formu tekrar gönderin.',
+    'time_ph' => 'Saat seçin',
 ];

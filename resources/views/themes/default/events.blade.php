@@ -24,7 +24,7 @@
       <div class="row2">
         <label class="fld"><span>{{ __('shop.ev_guests') }}</span><input type="number" name="guests" class="input" min="{{ $calc['min_guests'] }}" max="5000" value="{{ old('guests', 50) }}" required></label>
         <div class="fld"><span>{{ __('shop.ev_date') }}</span>@include('theme::partials.datepicker', ['name' => 'event_date', 'value' => old('event_date')])</div>
-        <label class="fld"><span>{{ __('shop.ev_time') }}</span><input name="event_time" class="input" inputmode="numeric" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="18:00" value="{{ old('event_time') }}"></label>
+        <div class="fld"><span>{{ __('shop.ev_time') }}</span>@include('theme::partials.timepicker', ['name' => 'event_time', 'value' => old('event_time')])</div>
         <label class="fld"><span>{{ __('shop.ev_venue') }}</span><input name="venue" class="input" value="{{ old('venue') }}"></label>
       </div>
     </div>

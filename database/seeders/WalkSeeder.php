@@ -61,6 +61,9 @@ class WalkSeeder extends Seeder
         Setting::put('pay.stripe_secret', encrypt('sk_test_walk'));
         Setting::put('pay.deposit_from_cents', 10000);
         Setting::put('pay.iban', 'BG80BNBG96611020345678');
+        foreach (['company.name' => 'Джу - Р ЕООД', 'company.eik' => '204045094', 'company.address' => '1324 София, ж.к. Люлин, бл. 805', 'contact.email' => 'info@pirshestvo.bg', 'contact.phone' => '+359 895 464 206', 'contact.hours' => "Понеделник - Петък 11:00 - 21:00\nСъбота и неделя 10:00 - 20:00"] as $k => $v) {
+            Setting::put($k, $v);
+        }
         Setting::put('shop.kitchen_lat', 42.6977);
         Setting::put('shop.kitchen_lng', 23.3219);
 

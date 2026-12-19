@@ -150,4 +150,5 @@ return [
     'login_locked' => 'Zu viele Fehlversuche für dieses Konto. Versuchen Sie es in :minutes Min. erneut oder setzen Sie das Passwort über „Passwort vergessen“ zurück.',
     'current_password' => 'Aktuelles Passwort',
     'retry_form' => 'Die Seite war längere Zeit geöffnet. Bitte senden Sie das Formular erneut.',
+    'time_ph' => 'Uhrzeit wählen',
 ];

@@ -22,7 +22,7 @@
     <meta name="x-apple-disable-message-reformatting">
     <meta name="color-scheme" content="light only">
     <meta name="supported-color-schemes" content="light">
-    <title>{{ config('site.brand') }}</title>
+    <title>{{ brand() }}</title>
     <!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->
     <style>
         @media (max-width: 620px) {
@@ -44,7 +44,7 @@
                     {{-- Шапка с логото. --}}
                     <tr>
                         <td align="center" bgcolor="{{ $green }}" style="background-color:{{ $green }};padding:26px 24px 20px;">
-                            <a href="{{ config('app.url') }}" style="text-decoration:none;"><img src="{{ asset('brand/mail-logo.png') }}" width="236" height="69" alt="{{ config('site.brand') }}" style="display:block;border:0;width:236px;height:69px;font-family:{{ $serif }};font-size:26px;letter-spacing:3px;color:#EFE6D2;"></a>
+                            <a href="{{ config('app.url') }}" style="text-decoration:none;"><img src="{{ asset('brand/mail-logo.png') }}" width="236" height="69" alt="{{ brand() }}" style="display:block;border:0;width:236px;height:69px;font-family:{{ $serif }};font-size:26px;letter-spacing:3px;color:#EFE6D2;"></a>
                         </td>
                     </tr>
                     <tr><td height="3" bgcolor="{{ $gold }}" style="height:3px;line-height:3px;font-size:0;background-color:{{ $gold }};">&nbsp;</td></tr>
