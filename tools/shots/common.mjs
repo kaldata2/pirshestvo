@@ -33,6 +33,8 @@ export async function context(browser, view, lang = 'bg') {
   return ctx;
 }
 
+let lastWindow = -1;
+
 // Вход в панела: имейл и парола, после кодът от приложението.
 export async function adminLogin(page, base, email) {
   await page.goto(base + ADMIN + '/login', { waitUntil: 'networkidle' });
@@ -41,8 +43,10 @@ export async function adminLogin(page, base, email) {
   await page.locator('button[type=submit]').filter({ visible: true }).first().click();
   const code = page.locator('input[autocomplete="one-time-code"], input[inputmode="numeric"], input[id*="code"]').filter({ visible: true }).first();
   await code.waitFor({ timeout: 20000 });
-  // нов код, ако текущият изтича до секунди
+  // нов код, ако текущият изтича до секунди; един код не се приема два пъти, затова следващ вход чака нов
   if (30 - (Math.floor(Date.now() / 1000) % 30) < 4) await page.waitForTimeout(4500);
+  while (Math.floor(Date.now() / 30000) === lastWindow) await page.waitForTimeout(1000);
+  lastWindow = Math.floor(Date.now() / 30000);
   await code.fill(totp());
   // формата често се изпраща сама след шестата цифра; иначе - бутонът
   await page.waitForTimeout(1500);
