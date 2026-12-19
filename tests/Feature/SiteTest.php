@@ -616,6 +616,9 @@ class SiteTest extends TestCase
     {
         $bad = [];
         foreach (\Illuminate\Support\Facades\Route::getRoutes() as $route) {
+            if (str_starts_with($route->uri(), 'livewire')) {
+                continue; // маршрутите на Livewire са на пакета
+            }
             foreach ($route->gatherMiddleware() as $m) {
                 if (is_string($m) && str_starts_with($m, 'throttle:') && count(explode(',', substr($m, 9))) < 3 && ! preg_match('/^throttle:[a-z][\w-]*$/i', $m)) {
                     $bad[] = $route->uri().' '.$m;
