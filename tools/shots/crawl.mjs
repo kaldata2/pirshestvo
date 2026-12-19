@@ -169,7 +169,27 @@ async function crawlAdmin(email, view) {
   await ctx.close();
 }
 
+// Само новото и промененото: WALK_PAGES="/events,/contacts" (и "/upravlenie/..." за панела) - без връзките от тях.
+const ONLY = (process.env.WALK_PAGES || '').split(',').map((x) => x.trim()).filter(Boolean);
+if (ONLY.length) {
+  SEEDS.length = 0;
+  SEEDS.push(...ONLY.filter((p) => !p.startsWith(ADMIN)));
+}
+// Само дадените страници от панела, като администратор.
+async function crawlAdminOnly(paths, view) {
+  const ctx = await context(browser, view);
+  const page = await ctx.newPage();
+  try { await adminLogin(page, base, 'admin@pirshestvo.bg'); } catch (e) { report.push({ tag: `admin-${view}`, url: ADMIN, file: '', issues: ['ВХОД: ' + e.message.split('\n')[0]] }); await ctx.close(); return; }
+  for (const p of paths) await check(page, base + p, `admin-admin-${view}`, 'bg');
+  await ctx.close();
+}
+
 for (const view of ['desktop', 'phone']) {
+  if (ONLY.length) {
+    for (const lang of LANGS) if (SEEDS.length) await crawlSite(lang, view, false);
+    if (ONLY.some((p) => p.startsWith(ADMIN))) await crawlAdminOnly(ONLY.filter((p) => p.startsWith(ADMIN)), view);
+    continue;
+  }
   for (const lang of LANGS) await crawlSite(lang, view, view === 'desktop' && (lang === 'bg' || lang === 'en'));
   await crawlAccount('bg', view);
   await crawlAccount('en', view);

@@ -38,7 +38,12 @@ const visibleErrors = (page) => page.$$eval('.ferr, .err-box p, .flash-bad, [rol
   els.filter((e) => e.offsetWidth || e.offsetHeight).map((e) => e.innerText.trim()).filter(Boolean).slice(0, 4)).catch(() => []);
 const flash = (page) => page.$$eval('.flash', (els) => els.filter((e) => e.offsetWidth).map((e) => e.innerText.trim()).join(' / ')).catch(() => '');
 
+// Само новото и промененото: WALK_FLOWS="event-calc,checkout" (части от имената на стъпките, "admin" за панела).
+const ONLY = (process.env.WALK_FLOWS || '').split(',').map((x) => x.trim()).filter(Boolean);
+const wanted = (name) => !ONLY.length || ONLY.some((o) => name.includes(o));
+
 async function step(page, errs, name, fn) {
+  if (!wanted(name)) return;
   errs.length = 0;
   let res = '';
   try { res = (await fn()) || ''; } catch (e) { res = 'НЕУСПЕХ: ' + e.message.split('\n')[0]; }
@@ -91,6 +96,7 @@ async function submit(page, form) {
 }
 
 async function formStep(page, errs, name, url, selector, lang, extra = {}) {
+  if (!wanted(name)) return;
   await step(page, errs, name, async () => {
     await go(page, url);
     const form = page.locator(selector).filter({ visible: true }).first();
@@ -111,6 +117,7 @@ async function addToCart(page) {
 }
 
 async function publicFlows(lang, view) {
+  if (ONLY.length && ONLY.every((o) => o.startsWith('admin'))) return;
   const b = base + pre(lang);
   const ctx = await context(browser, view, lang);
   // Страницата за плащане на тестовия Stripe не се отваря наистина - стига адресът.
@@ -244,6 +251,7 @@ async function publicFlows(lang, view) {
 
 // Панелът: всяка страница с "Запази" се записва както е; таблиците - първият запис.
 async function adminFlows(email, view) {
+  if (ONLY.length && !ONLY.some((o) => o.startsWith('admin'))) return;
   const who = email.split('@')[0];
   const ctx = await context(browser, view);
   const page = await ctx.newPage();

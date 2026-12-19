@@ -5,6 +5,15 @@ name: Site walk
 
 on:
   workflow_dispatch:
+    inputs:
+      pages:
+        description: 'Само тези страници (през запетая, напр. /events,/upravlenie/orders). Празно = пълна обиколка'
+        required: false
+        default: ''
+      flows:
+        description: 'Само тези действия (части от имената, напр. event-calc,checkout,admin). Празно = всички'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -51,11 +60,14 @@ jobs:
           node-version: '22'
       - name: Walk
         working-directory: tools/shots
+        env:
+          WALK_PAGES: ${{ inputs.pages }}
+          WALK_FLOWS: ${{ inputs.flows }}
         run: |
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
-          node crawl.mjs http://localhost:8000 /tmp/walk || true
-          node flows.mjs http://localhost:8000 /tmp/walk/flows || true
+          if [ -z "$WALK_FLOWS" ] || [ -n "$WALK_PAGES" ]; then node crawl.mjs http://localhost:8000 /tmp/walk || true; fi
+          if [ -z "$WALK_PAGES" ] || [ -n "$WALK_FLOWS" ]; then node flows.mjs http://localhost:8000 /tmp/walk/flows || true; fi
           cp ../../storage/logs/laravel.log /tmp/walk/laravel.log 2>/dev/null || true
           tail -n 200 /tmp/serve.log > /tmp/walk/serve.log || true
       - name: Push to the site-walk branch
