@@ -13,6 +13,10 @@ class SecurityHeaders
         $h = $response->headers;
         $h->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         $h->set('X-Content-Type-Options', 'nosniff');
+        // Докато сайтът не е пуснат - нищо в Google (и за снимки, PDF и др., не само за страниците).
+        if (! setting('site.indexing', false)) {
+            $h->set('X-Robots-Tag', 'noindex, nofollow');
+        }
         $h->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $h->set('X-Frame-Options', 'DENY');
         $h->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');

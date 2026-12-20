@@ -26,7 +26,7 @@
 - Laravel 13 (без Vite/Node - стиловете са в `public/css/site.css`). Зависимостите се инсталират на хостинга от `deploy/after-pull.sh` (composer в `~/bin`), `vendor/` не е в Git.
 - `.env` и MySQL базата (`urocico_pirsh`) се създават автоматично при първото качване.
 - Дизайн: вариант А "Изумрудено и злато" (тъмнозелено #0E1D18, злато #D8B26A, шрифтове Forum / Cormorant Garamond / Manrope).
-- Докато сайтът не е пуснат: `noindex` в шаблона и `Disallow: /` в robots.txt.
+- Докато сайтът не е пуснат (`site.indexing` изключено): `noindex` в шаблона и заглавка `X-Robots-Tag: noindex, nofollow`; robots.txt НЕ забранява сайта (само панела), иначе Google не вижда noindex и вече индексираната страница остава (Search Console, 21.12.2026).
 
 ## Магазин (от 17.12.2026)
 - Админ панел: Filament 5 на `/upravlenie` (config `site.admin_path`, не е /admin). Роли: admin (всичко), editor (без потребители, настройки и зони), customer. Администратор се създава с `php artisan admin:create` в терминала на cPanel.

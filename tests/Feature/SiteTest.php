@@ -36,8 +36,12 @@ class SiteTest extends TestCase
 
     public function test_seo_files(): void
     {
-        $this->get('/robots.txt')->assertOk()->assertSee('Disallow: /');
+        // Преди пускането robots.txt пуска Google навсякъде (освен панела), за да види noindex и да махне страниците.
+        $robots = $this->get('/robots.txt')->assertOk()->getContent();
+        $this->assertStringNotContainsString("Disallow: /\n", $robots);
+        $this->get('/')->assertHeader('X-Robots-Tag', 'noindex, nofollow')->assertSee('noindex, nofollow', false);
         Setting::put('site.indexing', true);
+        $this->get('/')->assertHeaderMissing('X-Robots-Tag');
         $this->get('/robots.txt')->assertOk()->assertSee('Sitemap:')->assertSee('Disallow: /*?*sort=');
         $this->get('/menu?sort=price_asc')->assertSee('noindex, follow', false);
         $this->get('/menu')->assertDontSee('noindex', false);

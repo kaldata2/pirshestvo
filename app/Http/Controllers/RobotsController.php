@@ -12,7 +12,9 @@ class RobotsController extends Controller
     public function __invoke()
     {
         if (! setting('site.indexing', false)) {
-            $body = "User-agent: *\nDisallow: /\n";
+            // Преди пускането: Google трябва да може да влезе, за да види "noindex" и да махне вече
+            // индексираните страници. Забрана в robots.txt го спира и страницата остава в Google.
+            $body = "User-agent: *\nDisallow: /".trim((string) config('site.admin_path'), '/')."\n";
         } else {
             $body = "User-agent: *\n";
             foreach (Lang::codes() as $l) {
