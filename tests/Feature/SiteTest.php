@@ -700,9 +700,30 @@ class SiteTest extends TestCase
             'delivery_slot' => '10:00-12:00', 'subtotal_cents' => 5000, 'total_cents' => 5000, 'payment_method' => 'card']);
         $this->artisan('orders:expire-unpaid');
         $this->assertSame('new', $card->fresh()->status, 'Нова поръчка още чака плащането');
-        Order::whereKey($card->id)->update(['created_at' => now()->subHours(4)]);
+        Order::whereKey($card->id)->update(['updated_at' => now()->subHours(4)]);
         $this->artisan('orders:expire-unpaid');
         $this->assertSame('cancelled', $card->fresh()->status);
+    }
+
+    /** Неплатена поръчка с карта има бутон "Платете сега"; платената и отказаната нямат. */
+    public function test_unpaid_card_order_can_be_paid_again(): void
+    {
+        \App\Models\Setting::put('pay.card', true);
+        \App\Models\Setting::put('pay.stripe_secret', encrypt('sk_test_x'));
+        $order = Order::create(['number' => 'K2', 'name' => 'A', 'email' => 'a@example.com', 'phone' => '1', 'delivery_method' => 'pickup', 'delivery_date' => now()->addDays(3),
+            'delivery_slot' => '10:00-12:00', 'subtotal_cents' => 5000, 'total_cents' => 5000, 'payment_method' => 'card']);
+        $order = $order->fresh();
+        $this->get($order->url())->assertOk()->assertSee('/order/K2/pay?k='.$order->accessKey(), false)->assertSee(__('shop.done_pay_hint'));
+        $this->get($order->url('en'))->assertOk()->assertSee('Pay now');
+        $this->post('/order/K2/pay')->assertNotFound();
+        $this->post('/order/K2/pay?k=wrong')->assertNotFound();
+
+        $order->update(['payment_status' => 'paid']);
+        $this->get($order->url())->assertOk()->assertDontSee('/order/K2/pay', false);
+        $this->post('/order/K2/pay?k='.$order->accessKey())->assertRedirect($order->url());
+
+        $order->update(['payment_status' => 'pending', 'status' => 'cancelled']);
+        $this->get($order->url())->assertOk()->assertDontSee('/order/K2/pay', false)->assertSee(__('shop.done_cancelled'));
     }
 
     /** Код "само за първа поръчка" не важи при втора поръчка със същия имейл. */

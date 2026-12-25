@@ -123,6 +123,7 @@ textarea.input{resize:vertical}
 .page-head h1{font-size:52px}
 .narrow{max-width:720px}
 .done{text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:56px;padding-bottom:72px}
+.pay-again{width:100%;display:flex;justify-content:center}.pay-again .btn{min-width:260px;max-width:100%}
 .done h1{font-size:48px}.done .card{width:100%;text-align:left}
 .ico.big{width:72px;height:72px;border-radius:50%}
 .pad{padding:20px}

@@ -60,6 +60,8 @@ return [
 
     'done_title' => 'Thank you!', 'done_text' => 'Order no. :number has been received. We sent a confirmation to :email.',
     'done_paid' => 'Payment received.', 'done_unpaid' => 'The payment was not completed. We will contact you to confirm.',
+    'pay_now' => 'Pay now - :sum', 'done_pay_hint' => 'The payment was not completed. You can pay now - we keep your order for 3 hours.',
+    'done_cancelled' => 'The order was cancelled because it was not paid. You can order again from the menu.', 'pay_failed' => 'The payment page did not open. Please try again in a moment.',
     'done_bank' => 'Please pay by bank transfer with reference :number. IBAN: :iban',
     'done_when' => 'Delivery on :date, :slot',
 

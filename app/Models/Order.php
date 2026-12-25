@@ -38,6 +38,14 @@ class Order extends Model
         return lr('order.done', ['number' => $this->number], $locale ?? ($this->locale ?: null)).'?'.http_build_query(['k' => $this->accessKey()] + $query);
     }
 
+    /** Може ли да се плати с карта сега: чака плащане (цялата сума или капарото), не е отказана и картите са включени. */
+    public function payable(): bool
+    {
+        return $this->payment_status === 'pending' && $this->status === 'new' && $this->total_cents > 0
+            && ($this->payment_method === 'card' || $this->deposit_cents > 0)
+            && \App\Http\Controllers\CheckoutController::cardEnabled();
+    }
+
     /** Връща остатъка по подаръчния ваучер и използването на кода за отстъпка (само веднъж). */
     public function releaseHolds(): void
     {

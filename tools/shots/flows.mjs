@@ -249,6 +249,23 @@ async function publicFlows(lang, view) {
     await page.waitForLoadState('load');
     return r;
   });
+  await step(page, errs, `${t}-pay-again`, async () => {
+    // неплатена поръчка с карта на клиента (WalkSeeder): "Платете сега" отваря нова страница на Stripe
+    await clientLogin(page, b);
+    stripeUrl = '';
+    await go(page, b + '/order/WPAY');
+    const btn = page.locator('form.pay-again button');
+    if (!(await btn.count())) throw new Error('няма бутон "Платете сега" на неплатената поръчка');
+    const label = (await btn.innerText()).trim();
+    await btn.click();
+    await page.waitForTimeout(2500);
+    const at = stripeUrl || (/stripe\.com|\/pay\/c\/cs_test/.test(page.url()) ? page.url() : '');
+    if (!at) throw new Error('бутонът не отвори страницата за плащане: ' + path(page.url()));
+    await go(page, b + '/account');
+    await Promise.all([page.waitForURL((u) => !u.pathname.includes('/account'), { timeout: 10000 }).catch(() => {}), page.locator('form[action$="/logout"] button').first().click().catch(() => {})]);
+    await page.waitForLoadState('load');
+    return label + ' → ' + at.slice(0, 60);
+  });
   await ctx.close();
 }
 

@@ -80,7 +80,12 @@ class WalkSeeder extends Seeder
         $zone = DeliveryZone::orderBy('sort_order')->first();
         Address::firstOrCreate(['user_id' => $client->id, 'label' => 'Вкъщи'], ['address' => 'бул. Витоша 10, София', 'details' => 'вход А, ет. 3', 'delivery_zone_id' => $zone?->id, 'is_default' => true]);
 
-        if (! Order::where('user_id', $client->id)->exists()) {
+        // Неплатена поръчка с карта - за бутона "Платете сега".
+        Order::firstOrCreate(['number' => 'WPAY'], ['user_id' => $client->id, 'status' => 'new', 'locale' => 'bg', 'name' => $client->name, 'email' => $client->email,
+            'phone' => '0888123456', 'delivery_method' => 'pickup', 'delivery_date' => now()->addDays(5), 'delivery_slot' => '12:00-14:00',
+            'subtotal_cents' => 6400, 'total_cents' => 6400, 'payment_method' => 'card']);
+
+        if (! Order::where('user_id', $client->id)->where('number', '!=', 'WPAY')->exists()) {
             $product = Product::orderBy('sort_order')->first();
             $order = Order::create([
                 'number' => 'W'.now()->format('ymd').'01', 'user_id' => $client->id, 'status' => 'done', 'locale' => 'bg',

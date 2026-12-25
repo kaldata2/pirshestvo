@@ -28,6 +28,7 @@ Route::post('/cart/coupon', [CartController::class, 'coupon'])->middleware('thro
 Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout');
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1,checkout-store')->name('checkout.store');
 Route::get('/order/{number}', [CheckoutController::class, 'done'])->name('order.done');
+Route::post('/order/{number}/pay', [CheckoutController::class, 'pay'])->middleware('throttle:6,1,order-pay')->name('order.pay');
 
 Route::get('/events', [EventController::class, 'show'])->name('events');
 Route::post('/events', [EventController::class, 'store'])->middleware('throttle:10,1,events-store')->name('events.store');

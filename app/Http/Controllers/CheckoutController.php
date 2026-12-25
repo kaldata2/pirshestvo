@@ -258,4 +258,22 @@ class CheckoutController extends Controller
 
         return view('theme::order-done', ['order' => $order->fresh('items')]);
     }
+
+    /** "Плати сега" от страницата на поръчката: нова страница за плащане в Stripe за същата поръчка. */
+    public function pay(Request $request, string $number)
+    {
+        $order = Order::where('number', $number)->firstOrFail();
+        $own = $request->user() && $order->user_id === $request->user()->id;
+        abort_unless($own || hash_equals($order->accessKey(), (string) $request->query('k')), 404);
+        if (! $order->payable()) {
+            return redirect($order->url(app()->getLocale()));
+        }
+        try {
+            return redirect()->away(Stripe::checkoutUrl($order));
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect($order->url(app()->getLocale()))->with('error', __('shop.pay_failed'));
+        }
+    }
 }
