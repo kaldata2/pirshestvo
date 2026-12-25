@@ -257,6 +257,7 @@ async function publicFlows(lang, view) {
     const btn = page.locator('form.pay-again button');
     if (!(await btn.count())) throw new Error('няма бутон "Платете сега" на неплатената поръчка');
     const label = (await btn.innerText()).trim();
+    await snap(page, `${t}-pay-again-page`);
     await btn.click();
     await page.waitForTimeout(2500);
     const at = stripeUrl || (/stripe\.com|\/pay\/c\/cs_test/.test(page.url()) ? page.url() : '');
