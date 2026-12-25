@@ -232,7 +232,8 @@ async function publicFlows(lang, view) {
     await fill(form, lang, { password: 'Walk-pass-2026!x', password_confirmation: 'Walk-pass-2026!x' });
     const r = await submit(page, form);
     if (!/\/account/.test(page.url())) throw new Error('не влезе в профила след регистрация: ' + r);
-    await page.locator('form[action$="/logout"] button').first().click().catch(() => {});
+    // изходът пренасочва към началото: чакаме го да свърши, преди следващата стъпка да отвори друга страница
+    await Promise.all([page.waitForURL((u) => !u.pathname.includes('/account'), { timeout: 10000 }).catch(() => {}), page.locator('form[action$="/logout"] button').first().click().catch(() => {})]);
     await page.waitForLoadState('load');
     return r;
   });
@@ -243,7 +244,8 @@ async function publicFlows(lang, view) {
     await form.evaluate((f) => { const d = f.closest('details'); if (d) d.open = true; });
     await fill(form, lang, { label: 'Офис ' + view, address: 'ул. Граф Игнатиев 5, София' });
     const r = await submit(page, form);
-    await page.locator('form[action$="/logout"] button').first().click().catch(() => {});
+    // изходът пренасочва към началото: чакаме го да свърши, преди следващата стъпка да отвори друга страница
+    await Promise.all([page.waitForURL((u) => !u.pathname.includes('/account'), { timeout: 10000 }).catch(() => {}), page.locator('form[action$="/logout"] button').first().click().catch(() => {})]);
     await page.waitForLoadState('load');
     return r;
   });
