@@ -1,0 +1,200 @@
+  2026-12-25 15:43:23 /storage/products/2026/12/25/walk-plato-kolbasi.webp  ~ 0.02ms
+  2026-12-25 15:43:23 /storage/products/2026/12/25/walk-goliamo-plato.webp  ~ 0.05ms
+  2026-12-25 15:43:23 /storage/products/2026/12/25/walk-mini-burgeri.webp  ~ 0.08ms
+  2026-12-25 15:43:23 /storage/gallery/2026/12/25/walk-1.webp ...... ~ 0.01ms
+  2026-12-25 15:43:23 /storage/products/2026/12/25/walk-makaroni-asorti.webp  ~ 0.11ms
+  2026-12-25 15:43:23 /storage/gallery/2026/12/25/walk-0.webp ...... ~ 0.13ms
+  2026-12-25 15:43:23 /storage/gallery/2026/12/25/walk-2.webp ...... ~ 0.09ms
+  2026-12-25 15:43:23 /storage/gallery/2026/12/25/walk-3.webp ...... ~ 0.02ms
+  2026-12-25 15:43:23 /storage/gallery/2026/12/25/walk-4.webp ...... ~ 0.06ms
+  2026-12-25 15:43:24 /login ..................................... ~ 500.32ms
+  2026-12-25 15:43:24 /fonts/fonts.css?v=1 ......................... ~ 0.04ms
+  2026-12-25 15:43:24 /themes/default/site.css?v=1798213317 ........ ~ 0.16ms
+  2026-12-25 15:43:24 /fonts/manrope-cyrillic-wght-normal.woff2 .... ~ 0.21ms
+  2026-12-25 15:43:24 /flags/bg.svg ................................ ~ 0.02ms
+  2026-12-25 15:43:24 /flags/gb.svg ................................ ~ 0.18ms
+  2026-12-25 15:43:24 /flags/de.svg ................................ ~ 0.32ms
+  2026-12-25 15:43:24 /flags/fr.svg ................................ ~ 0.48ms
+  2026-12-25 15:43:24 /flags/ru.svg ................................ ~ 0.48ms
+  2026-12-25 15:43:24 /flags/ua.svg ................................ ~ 0.62ms
+  2026-12-25 15:43:24 /flags/tr.svg ................................ ~ 0.01ms
+  2026-12-25 15:43:24 /fonts/forum-cyrillic-400-normal.woff2 ....... ~ 0.02ms
+  2026-12-25 15:43:24 /fonts/manrope-latin-wght-normal.woff2 ....... ~ 0.07ms
+  2026-12-25 15:43:24 /fonts/cormorant-garamond-cyrillic-500-normal.woff2  ~ 0.12ms
+  2026-12-25 15:43:24 /fonts/cormorant-garamond-latin-500-normal.woff2  ~ 0.01ms
+  2026-12-25 15:43:24 /csrf-token .................................. ~ 0.01ms
+  2026-12-25 15:43:24 /login ....................................... ~ 0.01ms
+  2026-12-25 15:43:24 /account ..................................... ~ 0.01ms
+  2026-12-25 15:43:24 /fonts/manrope-cyrillic-wght-normal.woff2 .... ~ 0.02ms
+  2026-12-25 15:43:24 /fonts/fonts.css?v=1 ......................... ~ 0.06ms
+  2026-12-25 15:43:24 /themes/default/site.css?v=1798213317 ........ ~ 0.18ms
+  2026-12-25 15:43:24 /flags/bg.svg ................................ ~ 0.01ms
+  2026-12-25 15:43:24 /flags/gb.svg ................................ ~ 0.02ms
+  2026-12-25 15:43:24 /flags/de.svg ................................ ~ 0.16ms
+  2026-12-25 15:43:24 /flags/fr.svg ................................ ~ 0.02ms
+  2026-12-25 15:43:24 /flags/ru.svg ................................ ~ 0.16ms
+  2026-12-25 15:43:24 /flags/ua.svg ................................ ~ 0.16ms
+  2026-12-25 15:43:24 /flags/tr.svg ................................ ~ 0.01ms
+  2026-12-25 15:43:24 /fonts/forum-cyrillic-400-normal.woff2 ....... ~ 0.01ms
+  2026-12-25 15:43:24 /fonts/cormorant-garamond-cyrillic-500-normal.woff2  ~ 0.01ms
+  2026-12-25 15:43:24 /fonts/cormorant-garamond-latin-600-normal.woff2  ~ 0.01ms
+  2026-12-25 15:43:24 /fonts/manrope-latin-wght-normal.woff2 ....... ~ 0.05ms
+  2026-12-25 15:43:24 /fonts/cormorant-garamond-cyrillic-600-normal.woff2  ~ 0.10ms
+  2026-12-25 15:43:24 /fonts/cormorant-garamond-latin-500-normal.woff2  ~ 0.12ms
+  2026-12-25 15:43:24 /storage/products/2026/12/25/walk-kanapeta-asorti.webp  ~ 0.01ms
+  2026-12-25 15:43:24 /csrf-token .................................. ~ 0.01ms
+  2026-12-25 15:43:24 /delivery/check .............................. ~ 0.01ms
+  2026-12-25 15:43:25 /order/WPAY .................................. ~ 0.10ms
+  2026-12-25 15:43:25 /fonts/fonts.css?v=1 ......................... ~ 0.03ms
+  2026-12-25 15:43:25 /themes/default/site.css?v=1798213317 ........ ~ 0.15ms
+  2026-12-25 15:43:25 /fonts/manrope-cyrillic-wght-normal.woff2 .... ~ 0.23ms
+  2026-12-25 15:43:25 /flags/bg.svg ................................ ~ 0.01ms
+  2026-12-25 15:43:25 /flags/gb.svg ................................ ~ 0.06ms
+  2026-12-25 15:43:25 /flags/de.svg ................................ ~ 0.22ms
+  2026-12-25 15:43:25 /flags/ru.svg ................................ ~ 0.37ms
+  2026-12-25 15:43:25 /flags/fr.svg ................................ ~ 0.58ms
+  2026-12-25 15:43:25 /flags/tr.svg ................................ ~ 0.73ms
+  2026-12-25 15:43:25 /flags/ua.svg ................................ ~ 0.89ms
+  2026-12-25 15:43:25 /fonts/cormorant-garamond-cyrillic-500-normal.woff2  ~ 0.02ms
+  2026-12-25 15:43:25 /fonts/forum-cyrillic-400-normal.woff2 ....... ~ 0.06ms
+  2026-12-25 15:43:25 /fonts/cormorant-garamond-latin-500-normal.woff2  ~ 0.10ms
+  2026-12-25 15:43:25 /fonts/manrope-latin-wght-normal.woff2 ....... ~ 0.13ms
+  2026-12-25 15:43:25 /csrf-token .................................. ~ 0.09ms
+  2026-12-25 15:43:25 /order/WPAY/pay .............................. ~ 0.02ms
+  2026-12-25 15:43:27 /account ..................................... ~ 0.10ms
+  2026-12-25 15:43:27 /fonts/manrope-cyrillic-wght-normal.woff2 .... ~ 0.02ms
+  2026-12-25 15:43:27 /fonts/fonts.css?v=1 ......................... ~ 0.04ms
+  2026-12-25 15:43:27 /themes/default/site.css?v=1798213317 ........ ~ 0.27ms
+  2026-12-25 15:43:27 /flags/bg.svg ................................ ~ 0.37ms
+  2026-12-25 15:43:27 /flags/gb.svg ................................ ~ 0.62ms
+  2026-12-25 15:43:27 /flags/de.svg ................................ ~ 0.64ms
+  2026-12-25 15:43:27 /flags/fr.svg ................................ ~ 0.77ms
+  2026-12-25 15:43:27 /flags/ru.svg ................................ ~ 0.04ms
+  2026-12-25 15:43:27 /flags/ua.svg ................................ ~ 0.23ms
+  2026-12-25 15:43:27 /flags/tr.svg ................................ ~ 0.37ms
+  2026-12-25 15:43:27 /fonts/manrope-latin-wght-normal.woff2 ....... ~ 0.03ms
+  2026-12-25 15:43:27 /fonts/forum-cyrillic-400-normal.woff2 ....... ~ 0.13ms
+  2026-12-25 15:43:27 /fonts/cormorant-garamond-cyrillic-500-normal.woff2  ~ 0.18ms
+  2026-12-25 15:43:27 /fonts/cormorant-garamond-latin-500-normal.woff2  ~ 0.20ms
+  2026-12-25 15:43:27 /fonts/cormorant-garamond-cyrillic-600-normal.woff2  ~ 0.23ms
+  2026-12-25 15:43:27 /fonts/cormorant-garamond-latin-600-normal.woff2  ~ 0.25ms
+  2026-12-25 15:43:27 /storage/products/2026/12/25/walk-kanapeta-asorti.webp  ~ 0.01ms
+  2026-12-25 15:43:27 /csrf-token .................................. ~ 0.04ms
+  2026-12-25 15:43:27 /delivery/check .............................. ~ 0.01ms
+  2026-12-25 15:43:28 /logout ...................................... ~ 0.01ms
+  2026-12-25 15:43:28 / ............................................ ~ 0.01ms
+  2026-12-25 15:43:28 /fonts/fonts.css?v=1 ......................... ~ 0.02ms
+  2026-12-25 15:43:28 /themes/default/site.css?v=1798213317 ........ ~ 0.16ms
+  2026-12-25 15:43:28 /fonts/manrope-cyrillic-wght-normal.woff2 .... ~ 0.22ms
+  2026-12-25 15:43:28 /storage/products/2026/12/25/walk-kanapeta-asorti.webp  ~ 0.12ms
+  2026-12-25 15:43:28 /flags/bg.svg ................................ ~ 0.04ms
+  2026-12-25 15:43:28 /flags/gb.svg ................................ ~ 0.15ms
+  2026-12-25 15:43:28 /flags/de.svg ................................ ~ 0.01ms
+  2026-12-25 15:43:28 /flags/fr.svg ................................ ~ 0.02ms
+  2026-12-25 15:43:28 /flags/ru.svg ................................ ~ 0.16ms
+  2026-12-25 15:43:28 /flags/tr.svg ................................ ~ 0.01ms
+  2026-12-25 15:43:28 /flags/ua.svg ................................ ~ 0.47ms
+  2026-12-25 15:43:28 /fonts/forum-cyrillic-400-normal.woff2 ....... ~ 0.01ms
+  2026-12-25 15:43:28 /fonts/manrope-latin-wght-normal.woff2 ....... ~ 0.02ms
+  2026-12-25 15:43:28 /fonts/cormorant-garamond-cyrillic-500-normal.woff2  ~ 0.08ms
+  2026-12-25 15:43:28 /fonts/cormorant-garamond-cyrillic-600-normal.woff2  ~ 0.10ms
+  2026-12-25 15:43:28 /fonts/cormorant-garamond-latin-500-normal.woff2  ~ 0.02ms
+  2026-12-25 15:43:28 /fonts/cormorant-garamond-latin-600-normal.woff2  ~ 0.06ms
+  2026-12-25 15:43:28 /storage/products/2026/12/25/walk-mini-hapki-shef.webp  ~ 0.08ms
+  2026-12-25 15:43:28 /storage/products/2026/12/25/walk-plato-kolbasi.webp  ~ 0.10ms
+  2026-12-25 15:43:28 /storage/products/2026/12/25/walk-mini-burgeri.webp  ~ 0.10ms
+  2026-12-25 15:43:28 /storage/products/2026/12/25/walk-goliamo-plato.webp  ~ 0.13ms
+  2026-12-25 15:43:28 /storage/products/2026/12/25/walk-makaroni-asorti.webp  ~ 0.01ms
+  2026-12-25 15:43:28 /en/login .................................... ~ 0.07ms
+  2026-12-25 15:43:28 /fonts/fonts.css?v=1 ......................... ~ 0.03ms
+  2026-12-25 15:43:28 /themes/default/site.css?v=1798213317 ........ ~ 0.16ms
+  2026-12-25 15:43:28 /fonts/manrope-cyrillic-wght-normal.woff2 .... ~ 0.21ms
+  2026-12-25 15:43:28 /flags/bg.svg ................................ ~ 0.02ms
+  2026-12-25 15:43:28 /flags/gb.svg ................................ ~ 0.27ms
+  2026-12-25 15:43:28 /flags/de.svg ................................ ~ 0.30ms
+  2026-12-25 15:43:28 /flags/fr.svg ................................ ~ 0.02ms
+  2026-12-25 15:43:28 /flags/ru.svg ................................ ~ 0.17ms
+  2026-12-25 15:43:28 /flags/ua.svg ................................ ~ 0.31ms
+  2026-12-25 15:43:28 /flags/tr.svg ................................ ~ 0.01ms
+  2026-12-25 15:43:28 /fonts/manrope-latin-wght-normal.woff2 ....... ~ 0.02ms
+  2026-12-25 15:43:28 /fonts/forum-cyrillic-400-normal.woff2 ....... ~ 0.07ms
+  2026-12-25 15:43:28 /fonts/cormorant-garamond-latin-500-normal.woff2  ~ 0.12ms
+  2026-12-25 15:43:28 /csrf-token .................................. ~ 0.01ms
+  2026-12-25 15:43:28 /en/login .................................... ~ 0.01ms
+  2026-12-25 15:43:28 /en/account .................................. ~ 0.03ms
+  2026-12-25 15:43:28 /fonts/fonts.css?v=1 ......................... ~ 0.04ms
+  2026-12-25 15:43:28 /themes/default/site.css?v=1798213317 ........ ~ 0.16ms
+  2026-12-25 15:43:28 /fonts/manrope-cyrillic-wght-normal.woff2 .... ~ 0.21ms
+  2026-12-25 15:43:28 /flags/gb.svg ................................ ~ 0.03ms
+  2026-12-25 15:43:28 /flags/bg.svg ................................ ~ 0.17ms
+  2026-12-25 15:43:28 /flags/fr.svg ................................ ~ 0.32ms
+  2026-12-25 15:43:28 /flags/ru.svg ................................ ~ 0.16ms
+  2026-12-25 15:43:28 /flags/ua.svg ................................ ~ 0.32ms
+  2026-12-25 15:43:28 /flags/de.svg ................................ ~ 0.78ms
+  2026-12-25 15:43:28 /flags/tr.svg ................................ ~ 0.01ms
+  2026-12-25 15:43:28 /fonts/manrope-latin-wght-normal.woff2 ....... ~ 0.01ms
+  2026-12-25 15:43:28 /fonts/forum-cyrillic-400-normal.woff2 ....... ~ 0.02ms
+  2026-12-25 15:43:28 /fonts/cormorant-garamond-latin-500-normal.woff2  ~ 0.07ms
+  2026-12-25 15:43:28 /fonts/cormorant-garamond-latin-600-normal.woff2  ~ 0.10ms
+  2026-12-25 15:43:28 /fonts/cormorant-garamond-cyrillic-500-normal.woff2  ~ 0.01ms
+  2026-12-25 15:43:28 /csrf-token .................................. ~ 0.24ms
+  2026-12-25 15:43:28 /storage/products/2026/12/25/walk-kanapeta-asorti.webp  ~ 0.16ms
+  2026-12-25 15:43:28 /en/delivery/check ........................... ~ 0.01ms
+  2026-12-25 15:43:29 /en/order/WPAY ............................... ~ 0.09ms
+  2026-12-25 15:43:29 /fonts/fonts.css?v=1 ......................... ~ 0.04ms
+  2026-12-25 15:43:29 /themes/default/site.css?v=1798213317 ........ ~ 0.23ms
+  2026-12-25 15:43:29 /fonts/manrope-cyrillic-wght-normal.woff2 .... ~ 0.32ms
+  2026-12-25 15:43:29 /flags/gb.svg ................................ ~ 0.03ms
+  2026-12-25 15:43:29 /flags/bg.svg ................................ ~ 0.26ms
+  2026-12-25 15:43:29 /flags/de.svg ................................ ~ 0.04ms
+  2026-12-25 15:43:29 /flags/fr.svg ................................ ~ 0.27ms
+  2026-12-25 15:43:29 /flags/ru.svg ................................ ~ 0.46ms
+  2026-12-25 15:43:29 /flags/ua.svg ................................ ~ 0.01ms
+  2026-12-25 15:43:29 /flags/tr.svg ................................ ~ 0.01ms
+  2026-12-25 15:43:29 /fonts/manrope-latin-wght-normal.woff2 ....... ~ 0.02ms
+  2026-12-25 15:43:29 /fonts/forum-cyrillic-400-normal.woff2 ....... ~ 0.09ms
+  2026-12-25 15:43:29 /fonts/cormorant-garamond-latin-500-normal.woff2  ~ 0.15ms
+  2026-12-25 15:43:29 /csrf-token .................................. ~ 0.08ms
+  2026-12-25 15:43:29 /en/order/WPAY/pay ........................... ~ 0.02ms
+  2026-12-25 15:43:31 /en/account .................................. ~ 0.08ms
+  2026-12-25 15:43:31 /fonts/fonts.css?v=1 ......................... ~ 0.05ms
+  2026-12-25 15:43:31 /themes/default/site.css?v=1798213317 ........ ~ 0.25ms
+  2026-12-25 15:43:31 /fonts/manrope-cyrillic-wght-normal.woff2 .... ~ 0.33ms
+  2026-12-25 15:43:31 /flags/gb.svg ................................ ~ 0.04ms
+  2026-12-25 15:43:31 /flags/bg.svg ................................ ~ 0.27ms
+  2026-12-25 15:43:31 /flags/de.svg ................................ ~ 0.48ms
+  2026-12-25 15:43:31 /flags/ru.svg ................................ ~ 0.02ms
+  2026-12-25 15:43:31 /flags/fr.svg ................................ ~ 0.17ms
+  2026-12-25 15:43:31 /flags/ua.svg ................................ ~ 0.30ms
+  2026-12-25 15:43:31 /flags/tr.svg ................................ ~ 0.01ms
+  2026-12-25 15:43:31 /fonts/manrope-latin-wght-normal.woff2 ....... ~ 0.20ms
+  2026-12-25 15:43:31 /fonts/forum-cyrillic-400-normal.woff2 ....... ~ 0.04ms
+  2026-12-25 15:43:31 /fonts/cormorant-garamond-latin-500-normal.woff2  ~ 0.12ms
+  2026-12-25 15:43:31 /fonts/cormorant-garamond-latin-600-normal.woff2  ~ 0.16ms
+  2026-12-25 15:43:31 /csrf-token .................................. ~ 0.53ms
+  2026-12-25 15:43:31 /fonts/cormorant-garamond-cyrillic-500-normal.woff2  ~ 0.02ms
+  2026-12-25 15:43:31 /storage/products/2026/12/25/walk-kanapeta-asorti.webp  ~ 0.02ms
+  2026-12-25 15:43:31 /en/delivery/check ........................... ~ 0.02ms
+  2026-12-25 15:43:32 /en/logout ................................... ~ 0.02ms
+  2026-12-25 15:43:32 /en .......................................... ~ 0.02ms
+  2026-12-25 15:43:32 /themes/default/site.css?v=1798213317 ........ ~ 0.03ms
+  2026-12-25 15:43:32 /fonts/fonts.css?v=1 ......................... ~ 0.13ms
+  2026-12-25 15:43:32 /fonts/manrope-cyrillic-wght-normal.woff2 .... ~ 0.36ms
+  2026-12-25 15:43:32 /storage/products/2026/12/25/walk-kanapeta-asorti.webp  ~ 0.43ms
+  2026-12-25 15:43:32 /flags/gb.svg ................................ ~ 0.15ms
+  2026-12-25 15:43:32 /flags/bg.svg ................................ ~ 0.02ms
+  2026-12-25 15:43:32 /flags/de.svg ................................ ~ 0.03ms
+  2026-12-25 15:43:32 /flags/ru.svg ................................ ~ 0.19ms
+  2026-12-25 15:43:32 /flags/ua.svg ................................ ~ 0.35ms
+  2026-12-25 15:43:32 /flags/tr.svg ................................ ~ 0.54ms
+  2026-12-25 15:43:32 /flags/fr.svg ................................ ~ 0.69ms
+  2026-12-25 15:43:32 /fonts/manrope-latin-wght-normal.woff2 ....... ~ 0.03ms
+  2026-12-25 15:43:32 /fonts/forum-cyrillic-400-normal.woff2 ....... ~ 0.08ms
+  2026-12-25 15:43:32 /fonts/cormorant-garamond-latin-500-normal.woff2  ~ 0.13ms
+  2026-12-25 15:43:32 /fonts/cormorant-garamond-latin-600-normal.woff2  ~ 0.15ms
+  2026-12-25 15:43:32 /fonts/cormorant-garamond-cyrillic-500-normal.woff2  ~ 0.01ms
+  2026-12-25 15:43:32 /storage/products/2026/12/25/walk-mini-hapki-shef.webp  ~ 0.04ms
+  2026-12-25 15:43:32 /storage/products/2026/12/25/walk-plato-kolbasi.webp  ~ 0.08ms
+  2026-12-25 15:43:32 /storage/products/2026/12/25/walk-goliamo-plato.webp  ~ 0.11ms
+  2026-12-25 15:43:32 /storage/products/2026/12/25/walk-mini-burgeri.webp  ~ 0.13ms
+  2026-12-25 15:43:32 /storage/products/2026/12/25/walk-makaroni-asorti.webp  ~ 0.15ms

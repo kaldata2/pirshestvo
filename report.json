@@ -1,0 +1,100 @@
+[
+ {
+  "tag": "bg-desktop",
+  "url": "http://localhost:8000/cart",
+  "title": "Количка - Пиршество",
+  "file": "img/0001-bg-desktop.jpg",
+  "issues": []
+ },
+ {
+  "tag": "en-desktop",
+  "url": "http://localhost:8000/en/cart",
+  "title": "Cart - Pirshestvo",
+  "file": "img/0002-en-desktop.jpg",
+  "issues": []
+ },
+ {
+  "tag": "de-desktop",
+  "url": "http://localhost:8000/de/cart",
+  "title": "Warenkorb - Pirshestvo",
+  "file": "img/0003-de-desktop.jpg",
+  "issues": []
+ },
+ {
+  "tag": "fr-desktop",
+  "url": "http://localhost:8000/fr/cart",
+  "title": "Panier - Pirshestvo",
+  "file": "img/0004-fr-desktop.jpg",
+  "issues": []
+ },
+ {
+  "tag": "ru-desktop",
+  "url": "http://localhost:8000/ru/cart",
+  "title": "Корзина - Pirshestvo",
+  "file": "img/0005-ru-desktop.jpg",
+  "issues": []
+ },
+ {
+  "tag": "uk-desktop",
+  "url": "http://localhost:8000/uk/cart",
+  "title": "Кошик - Pirshestvo",
+  "file": "img/0006-uk-desktop.jpg",
+  "issues": []
+ },
+ {
+  "tag": "tr-desktop",
+  "url": "http://localhost:8000/tr/cart",
+  "title": "Sepet - Pirshestvo",
+  "file": "img/0007-tr-desktop.jpg",
+  "issues": []
+ },
+ {
+  "tag": "bg-phone",
+  "url": "http://localhost:8000/cart",
+  "title": "Количка - Пиршество",
+  "file": "img/0008-bg-phone.jpg",
+  "issues": []
+ },
+ {
+  "tag": "en-phone",
+  "url": "http://localhost:8000/en/cart",
+  "title": "Cart - Pirshestvo",
+  "file": "img/0009-en-phone.jpg",
+  "issues": []
+ },
+ {
+  "tag": "de-phone",
+  "url": "http://localhost:8000/de/cart",
+  "title": "Warenkorb - Pirshestvo",
+  "file": "img/0010-de-phone.jpg",
+  "issues": []
+ },
+ {
+  "tag": "fr-phone",
+  "url": "http://localhost:8000/fr/cart",
+  "title": "Panier - Pirshestvo",
+  "file": "img/0011-fr-phone.jpg",
+  "issues": []
+ },
+ {
+  "tag": "ru-phone",
+  "url": "http://localhost:8000/ru/cart",
+  "title": "Корзина - Pirshestvo",
+  "file": "img/0012-ru-phone.jpg",
+  "issues": []
+ },
+ {
+  "tag": "uk-phone",
+  "url": "http://localhost:8000/uk/cart",
+  "title": "Кошик - Pirshestvo",
+  "file": "img/0013-uk-phone.jpg",
+  "issues": []
+ },
+ {
+  "tag": "tr-phone",
+  "url": "http://localhost:8000/tr/cart",
+  "title": "Sepet - Pirshestvo",
+  "file": "img/0014-tr-phone.jpg",
+  "issues": []
+ }
+]

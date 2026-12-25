@@ -1,0 +1,4 @@
+✓ bg-desktop-pay-again: Платете сега - 64 € → https://checkout.stripe.com/pay/c/cs_test_a1YS1URlnyQCN5fUUd (img/0002-bg-desktop-pay-again.jpg)
+✓ en-desktop-pay-again: Pay now - €64 → https://checkout.stripe.com/pay/c/cs_test_a1YS1URlnyQCN5fUUd (img/0004-en-desktop-pay-again.jpg)
+✓ bg-phone-pay-again: Платете сега - 64 € → https://checkout.stripe.com/pay/c/cs_test_a1YS1URlnyQCN5fUUd (img/0006-bg-phone-pay-again.jpg)
+✓ en-phone-pay-again: Pay now - €64 → https://checkout.stripe.com/pay/c/cs_test_a1YS1URlnyQCN5fUUd (img/0008-en-phone-pay-again.jpg)
