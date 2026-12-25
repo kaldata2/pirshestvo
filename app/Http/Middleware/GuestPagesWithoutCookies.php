@@ -16,9 +16,14 @@ class GuestPagesWithoutCookies
 {
     public function handle(Request $request, Closure $next): Response
     {
+        $guest = self::isNewGuest($request);
+        // Нов посетител на публична страница: сесията е само в паметта - без ред в базата за всяко отваряне
+        // (ботове, Google, Cloudflare). Истинска сесия се отваря при първото действие (/csrf-token).
+        if ($guest) {
+            config(['session.driver' => 'array']);
+        }
         $response = $next($request);
-        if ($request->cookies->has((string) config('session.cookie')) || ! PageCache::publicPage($request)
-            || $response->getStatusCode() !== 200 || ! str_contains((string) $response->headers->get('Content-Type'), 'text/html')) {
+        if (! $guest || $response->getStatusCode() !== 200 || ! str_contains((string) $response->headers->get('Content-Type'), 'text/html')) {
             return $response;
         }
         foreach ($response->headers->getCookies() as $cookie) {
@@ -28,5 +33,20 @@ class GuestPagesWithoutCookies
         $response->headers->set('X-Guest-Page', '1');
 
         return $response;
+    }
+
+    /** Без бисквитка на сесията и без "Запомни ме" (влязъл клиент с изтекла сесия не е гост). */
+    private static function isNewGuest(Request $request): bool
+    {
+        if ($request->cookies->has((string) config('session.cookie')) || ! PageCache::publicPage($request)) {
+            return false;
+        }
+        foreach ($request->cookies->keys() as $name) {
+            if (str_starts_with((string) $name, 'remember_')) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
