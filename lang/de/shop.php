@@ -60,6 +60,7 @@ return [
 
     'done_title' => 'Vielen Dank!', 'done_text' => 'Bestellung Nr. :number ist eingegangen. Wir haben eine Bestätigung an :email gesendet.',
     'done_paid' => 'Die Zahlung ist eingegangen.', 'done_unpaid' => 'Die Zahlung wurde nicht abgeschlossen. Wir melden uns zur Bestätigung.',
+    'done_wait_text' => 'Bestellung Nr. :number ist gespeichert und wartet auf die Zahlung.',
     'pay_now' => 'Jetzt bezahlen - :sum', 'done_pay_hint' => 'Die Zahlung wurde nicht abgeschlossen. Sie können jetzt bezahlen - wir halten Ihre Bestellung 3 Stunden.',
     'done_cancelled' => 'Die Bestellung wurde storniert, weil sie nicht bezahlt wurde. Sie können über die Speisekarte neu bestellen.', 'pay_failed' => 'Die Zahlungsseite konnte nicht geöffnet werden. Bitte versuchen Sie es gleich noch einmal.',
     'done_bank' => 'Bitte überweisen Sie mit Verwendungszweck :number. IBAN: :iban',

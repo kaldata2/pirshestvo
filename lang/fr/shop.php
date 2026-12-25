@@ -60,6 +60,7 @@ return [
 
     'done_title' => 'Merci !', 'done_text' => 'La commande n° :number est enregistrée. Une confirmation a été envoyée à :email.',
     'done_paid' => 'Paiement reçu.', 'done_unpaid' => 'Le paiement n\'a pas abouti. Nous vous contacterons pour confirmer.',
+    'done_wait_text' => 'La commande n° :number est enregistrée et attend le paiement.',
     'pay_now' => 'Payer maintenant - :sum', 'done_pay_hint' => 'Le paiement n\'a pas abouti. Vous pouvez payer maintenant - nous gardons votre commande 3 heures.',
     'done_cancelled' => 'La commande a été annulée car elle n\'a pas été payée. Vous pouvez commander à nouveau depuis la carte.', 'pay_failed' => 'La page de paiement ne s\'est pas ouverte. Veuillez réessayer dans un instant.',
     'done_bank' => 'Payez par virement avec la référence :number. IBAN : :iban',

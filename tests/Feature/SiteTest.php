@@ -713,7 +713,7 @@ class SiteTest extends TestCase
         $order = Order::create(['number' => 'K2', 'name' => 'A', 'email' => 'a@example.com', 'phone' => '1', 'delivery_method' => 'pickup', 'delivery_date' => now()->addDays(3),
             'delivery_slot' => '10:00-12:00', 'subtotal_cents' => 5000, 'total_cents' => 5000, 'payment_method' => 'card']);
         $order = $order->fresh();
-        $this->get($order->url())->assertOk()->assertSee('/order/K2/pay?k='.$order->accessKey(), false)->assertSee(__('shop.done_pay_hint'));
+        $this->get($order->url())->assertOk()->assertSee('/order/K2/pay?k='.$order->accessKey(), false)->assertSee(__('shop.done_pay_hint'))->assertDontSee('a@example.com');
         $this->get($order->url('en'))->assertOk()->assertSee('Pay now');
         $this->post('/order/K2/pay')->assertNotFound();
         $this->post('/order/K2/pay?k=wrong')->assertNotFound();

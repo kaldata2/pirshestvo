@@ -60,6 +60,7 @@ return [
 
     'done_title' => 'Teşekkürler!', 'done_text' => ':number numaralı sipariş alındı. Onay :email adresine gönderildi.',
     'done_paid' => 'Ödeme alındı.', 'done_unpaid' => 'Ödeme tamamlanmadı. Onay için sizinle iletişime geçeceğiz.',
+    'done_wait_text' => ':number numaralı sipariş kaydedildi ve ödeme bekliyor.',
     'pay_now' => 'Şimdi öde - :sum', 'done_pay_hint' => 'Ödeme tamamlanmadı. Şimdi ödeyebilirsiniz - siparişinizi 3 saat tutuyoruz.',
     'done_cancelled' => 'Sipariş ödenmediği için iptal edildi. Menüden yeniden sipariş verebilirsiniz.', 'pay_failed' => 'Ödeme sayfası açılmadı. Lütfen biraz sonra tekrar deneyin.',
     'done_bank' => ':number açıklamasıyla havale yapın. IBAN: :iban',

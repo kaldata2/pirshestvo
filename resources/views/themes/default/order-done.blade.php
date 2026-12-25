@@ -6,7 +6,7 @@
 <section class="wrap narrow done">
   <span class="ico big">@include('theme::partials.icon', ['name' => 'glass'])</span>
   <h1>{{ __('shop.done_title') }}</h1>
-  <p class="lead">{{ __('shop.done_text', ['number' => $order->number, 'email' => $order->email]) }}</p>
+  <p class="lead">{{ $order->payable() ? __('shop.done_wait_text', ['number' => $order->number]) : __('shop.done_text', ['number' => $order->number, 'email' => $order->email]) }}</p>
   <p>{{ __('shop.done_when', ['date' => $order->delivery_date->format('d.m.Y'), 'slot' => $order->delivery_slot]) }}</p>
   @if ($order->status === 'cancelled' && $order->payment_status === 'pending')
     <p class="err">{{ __('shop.done_cancelled') }}</p>
