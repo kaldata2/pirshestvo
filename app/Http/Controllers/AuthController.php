@@ -29,6 +29,14 @@ class AuthController extends Controller
             return back()->withErrors(['email' => __('shop.login_failed')])->onlyInput('email');
         }
         \App\Support\LoginGuard::passed($data['email']);
+        // Администратор и редактор влизат само през входа на панела - там се иска и кодът за двуфакторен вход.
+        if ($request->user()->isStaff()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect('/'.trim((string) config('site.admin_path'), '/').'/login');
+        }
         $request->session()->regenerate();
 
         return redirect()->intended(lr('account'));

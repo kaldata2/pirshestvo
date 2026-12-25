@@ -16,7 +16,9 @@
 <title>{{ $fullTitle }}</title>
 <meta name="description" content="{{ $metaDesc }}">
 @if (! setting('site.indexing', false))<meta name="robots" content="noindex, nofollow">@elseif (request()->hasAny(['diet', 'sort']) || View::hasSection('noindex'))<meta name="robots" content="noindex, follow">@endif
-<link rel="canonical" href="{{ url()->current() }}">
+{{-- Втората и следващите страници на списък са отделни страници: каноничният им адрес е със своя номер. --}}
+@php($canonical = url()->current().((int) request()->query('page') > 1 ? '?page='.(int) request()->query('page') : ''))
+<link rel="canonical" href="{{ $canonical }}">
 @foreach ($langs as $code => $l)<link rel="alternate" hreflang="{{ $code }}" href="{{ \App\Support\Lang::switchUrl($code) }}">
 @endforeach
 <link rel="alternate" hreflang="x-default" href="{{ \App\Support\Lang::switchUrl(\App\Support\Lang::default()) }}">
@@ -24,14 +26,17 @@
 <meta property="og:site_name" content="{{ brand() }}">
 <meta property="og:title" content="{{ $fullTitle }}">
 <meta property="og:description" content="{{ $metaDesc }}">
-<meta property="og:url" content="{{ url()->current() }}">
+<meta property="og:url" content="{{ $canonical }}">
 @php($ogImage = \App\Support\ShareImage::url(trim($__env->yieldContent('og_image')) ?: null))
 <meta property="og:image" content="{{ $ogImage }}">
 <meta property="og:image:secure_url" content="{{ $ogImage }}">
 <meta property="og:image:type" content="{{ str_ends_with($ogImage, '.png') ? 'image/png' : 'image/jpeg' }}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:locale" content="{{ ['bg' => 'bg_BG', 'en' => 'en_GB', 'de' => 'de_DE', 'fr' => 'fr_FR', 'ru' => 'ru_RU', 'uk' => 'uk_UA', 'tr' => 'tr_TR'][app()->getLocale()] ?? app()->getLocale() }}">
+@php($ogLocales = ['bg' => 'bg_BG', 'en' => 'en_GB', 'de' => 'de_DE', 'fr' => 'fr_FR', 'ru' => 'ru_RU', 'uk' => 'uk_UA', 'tr' => 'tr_TR'])
+<meta property="og:locale" content="{{ $ogLocales[app()->getLocale()] ?? app()->getLocale() }}">
+@foreach ($langs as $code => $l)@if ($code !== app()->getLocale() && isset($ogLocales[$code]))<meta property="og:locale:alternate" content="{{ $ogLocales[$code] }}">
+@endif @endforeach
 <meta property="og:image:alt" content="{{ $fullTitle }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ $fullTitle }}">

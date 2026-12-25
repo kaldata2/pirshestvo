@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+        $middleware->validateCsrfTokens(except: ['newsletter/unsubscribe/*', '*/newsletter/unsubscribe/*']);
         $middleware->prepend(\App\Http\Middleware\CanonicalHost::class);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->web(prepend: [\App\Http\Middleware\GuestPagesWithoutCookies::class]);

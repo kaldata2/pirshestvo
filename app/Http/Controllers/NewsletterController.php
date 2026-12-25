@@ -37,7 +37,8 @@ class NewsletterController extends Controller
     {
         \App\Support\Bots::check($request, turnstile: false);
         $data = $request->validate(['email' => 'required|email|max:160', 'website' => 'nullable|max:0']);
-        self::subscribe($data['email'], (string) $request->input('source', 'footer'));
+        $source = (string) $request->input('source', 'footer');
+        self::subscribe($data['email'], in_array($source, ['footer', 'home', 'popup'], true) ? $source : 'footer');
 
         return back()->with('newsletter', __('shop.newsletter_check'));
     }

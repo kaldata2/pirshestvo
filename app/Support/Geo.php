@@ -38,7 +38,15 @@ class Geo
         ])));
 
         foreach ($queries as $q) {
-            $hit = Cache::remember('geo:'.md5(mb_strtolower($q)), now()->addDays(30), fn () => self::lookup($q) ?: false);
+            $key = 'geo:'.md5(mb_strtolower($q));
+            $hit = Cache::get($key);
+            if ($hit === null) {
+                $hit = self::lookup($q);
+                // Намерен адрес се помни 30 дни, ненамерен - 1 час; при грешка на услугата не се помни нищо.
+                if ($hit !== false) {
+                    Cache::put($key, $hit ?: 0, $hit ? now()->addDays(30) : now()->addHour());
+                }
+            }
             if ($hit) {
                 return $hit;
             }
@@ -47,7 +55,8 @@ class Geo
         return null;
     }
 
-    private static function lookup(string $q): ?array
+    /** Точката на адреса; null - не е намерен; false - услугата не отговори. */
+    private static function lookup(string $q): array|false|null
     {
         [$lat, $lng] = self::kitchen();
         try {
@@ -57,11 +66,14 @@ class Geo
                     'q' => $q, 'format' => 'jsonv2', 'limit' => 1, 'countrycodes' => 'bg', 'accept-language' => 'bg',
                     'viewbox' => ($lng - 0.6).','.($lat + 0.4).','.($lng + 0.6).','.($lat - 0.4),
                 ]);
-            $row = $res->successful() ? ($res->json()[0] ?? null) : null;
+            if (! $res->successful()) {
+                return false;
+            }
+            $row = $res->json()[0] ?? null;
         } catch (\Throwable $e) {
             report($e);
 
-            return null;
+            return false;
         }
 
         return $row ? ['lat' => (float) $row['lat'], 'lng' => (float) $row['lon'], 'label' => (string) ($row['display_name'] ?? $q)] : null;

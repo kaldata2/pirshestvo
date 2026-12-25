@@ -9,6 +9,9 @@ use Stripe\StripeClient;
 /** Плащане с карта през Stripe Checkout (страницата за плащане е на Stripe). */
 class Stripe
 {
+    /** Колко минути е отворена страницата за плащане на една поръчка. */
+    public const PAY_MINUTES = 120;
+
     public static function client(): StripeClient
     {
         // STRIPE_API_BASE е само за обиколката в CI (stripe-mock); на сайта е празно - истинският Stripe.
@@ -60,8 +63,10 @@ class Stripe
                     'product_data' => ['name' => config('site.brand').' #'.$order->number.($order->deposit_cents ? ' - '.__('shop.deposit', [], $order->locale) : '')],
                 ],
             ]],
-            'success_url' => lr('order.done', ['number' => $order->number], $order->locale).'?session_id={CHECKOUT_SESSION_ID}',
-            'cancel_url' => lr('order.done', ['number' => $order->number], $order->locale),
+            // Плащането може да започне до 2 часа; после неплатената поръчка с карта се отказва сама (orders:expire-unpaid).
+            'expires_at' => now()->addMinutes(self::PAY_MINUTES)->timestamp,
+            'success_url' => $order->url($order->locale).'&session_id={CHECKOUT_SESSION_ID}',
+            'cancel_url' => $order->url($order->locale),
         ]);
         $order->update(['payment_ref' => $session->id]);
 

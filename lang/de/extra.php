@@ -154,4 +154,5 @@ return [
     'hours_words' => ['closed' => 'Ruhetag', 'daily' => 'täglich', 'holidays' => 'Feiertage', 'and' => 'und', 'to' => 'bis', 'from' => 'von'],
     'qty_minus' => 'Menge verringern',
     'qty_plus' => 'Menge erhöhen',
+    'coupon_first_only' => 'Dieser Code gilt nur für die erste Bestellung.',
 ];

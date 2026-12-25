@@ -19,13 +19,15 @@ class RobotsController extends Controller
             $body = "User-agent: *\n";
             foreach (Lang::codes() as $l) {
                 $p = Lang::isDefault($l) ? '' : '/'.$l;
-                foreach (['cart', 'checkout', 'order', 'account', 'login', 'register', 'forgot-password', 'reset-password', 'review/', 'gift-voucher/', 'newsletter/', 'delivery/check'] as $path) {
+                // Само адреси без страница за Google (лични връзки с код, служебни заявки). Количката, поръчката, входът
+                // и филтрите НЕ се забраняват тук: те са с "noindex" и Google трябва да може да го види, иначе ги
+                // показва като "Индексирана въпреки блокирането от robots.txt".
+                foreach (['order/', 'account', 'review/', 'gift-voucher/', 'newsletter/', 'delivery/check'] as $path) {
                     $body .= "Disallow: $p/$path\n";
                 }
             }
+            $body .= "Disallow: /csrf-token\n";
             $body .= 'Disallow: /'.trim((string) config('site.admin_path'), '/')."\n";
-            // Филтрите и подредбата не се обхождат - не създават отделни страници.
-            $body .= "Disallow: /*?*diet\nDisallow: /*?*sort=\n";
             $body .= "\nSitemap: ".url('/sitemap.xml')."\n";
         }
 
@@ -35,9 +37,10 @@ class RobotsController extends Controller
     public function sitemap()
     {
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'."\n";
-        foreach (Seo::sitemap() as $alts) {
+        foreach (Seo::sitemap() as $row) {
+            $alts = $row['alts'];
             foreach ($alts as $url) {
-                $xml .= '<url><loc>'.e($url).'</loc>';
+                $xml .= '<url><loc>'.e($url).'</loc>'.($row['lastmod'] ? '<lastmod>'.$row['lastmod'].'</lastmod>' : '');
                 foreach ($alts as $l => $alt) {
                     $xml .= '<xhtml:link rel="alternate" hreflang="'.$l.'" href="'.e($alt).'"/>';
                 }

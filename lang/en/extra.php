@@ -154,4 +154,5 @@ return [
     'hours_words' => ['closed' => 'closed', 'daily' => 'every day', 'holidays' => 'holidays', 'and' => 'and', 'to' => 'to', 'from' => 'from'],
     'qty_minus' => 'Decrease quantity',
     'qty_plus' => 'Increase quantity',
+    'coupon_first_only' => 'This code is valid for a first order only.',
 ];

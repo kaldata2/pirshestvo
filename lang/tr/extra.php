@@ -154,4 +154,5 @@ return [
     'hours_words' => ['closed' => 'kapalı', 'daily' => 'her gün', 'holidays' => 'tatiller', 'and' => 've', 'to' => '-', 'from' => ''],
     'qty_minus' => 'Miktarı azalt',
     'qty_plus' => 'Miktarı artır',
+    'coupon_first_only' => 'Bu kod yalnızca ilk sipariş için geçerlidir.',
 ];

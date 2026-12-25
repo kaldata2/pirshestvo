@@ -42,7 +42,17 @@ class SiteTest extends TestCase
         $this->get('/')->assertHeader('X-Robots-Tag', 'noindex, nofollow')->assertSee('noindex, nofollow', false);
         Setting::put('site.indexing', true);
         $this->get('/')->assertHeaderMissing('X-Robots-Tag');
-        $this->get('/robots.txt')->assertOk()->assertSee('Sitemap:')->assertSee('Disallow: /*?*sort=');
+        // След пускането: страниците с noindex (количка, вход, филтри) не се забраняват в robots.txt, за да види Google noindex.
+        $live = $this->get('/robots.txt')->assertOk()->assertSee('Sitemap:')->assertSee('Disallow: /order/')->getContent();
+        foreach (['/cart', '/login', '/checkout', 'sort='] as $open) {
+            $this->assertStringNotContainsString('Disallow: '.$open, $live);
+            $this->assertStringNotContainsString($open."\n", $live);
+        }
+        $this->get('/login')->assertSee('noindex, follow', false);
+        $this->get('/cart')->assertSee('noindex, follow', false);
+        $map = $this->get('/sitemap.xml')->assertOk()->getContent();
+        $this->assertStringContainsString('<lastmod>'.now()->toDateString().'</lastmod>', $map);
+        $this->get('/reviews?page=2')->assertSee('<link rel="canonical" href="'.url('/reviews').'?page=2">', false);
         $this->get('/menu?sort=price_asc')->assertSee('noindex, follow', false);
         $this->get('/menu')->assertDontSee('noindex', false);
         $this->get('/cart')->assertSee('noindex, follow', false);
@@ -66,7 +76,11 @@ class SiteTest extends TestCase
         $this->assertSame(2380, $order->discount_cents);
         $this->assertSame(0, $order->delivery_cents); // над прага за безплатна доставка
         $this->assertSame(21420, $order->total_cents);
-        $this->get('/order/'.$order->number)->assertOk();
+        // Страницата на поръчката е с лични данни: само с ключа от връзката, не само по номер.
+        $res->assertRedirect($order->url());
+        $this->get($order->url())->assertOk()->assertSee($order->number);
+        $this->get('/order/'.$order->number)->assertNotFound();
+        $this->get('/order/'.$order->number.'?k=greshen')->assertNotFound();
     }
 
     public function test_deposit_is_required_over_threshold(): void
@@ -78,7 +92,7 @@ class SiteTest extends TestCase
         $this->post('/checkout', $this->orderData())->assertSessionHasNoErrors();
         $order = Order::first();
         $this->assertSame((int) round($order->total_cents * 0.3), $order->deposit_cents);
-        $this->get('/order/'.$order->number)->assertOk();
+        $this->get($order->url())->assertOk();
     }
 
     public function test_event_inquiry_and_contact(): void
@@ -647,5 +661,90 @@ class SiteTest extends TestCase
         \App\Models\Setting::put('site.page_cache', true);
         $this->get('/events')->assertOk(); // в кеша
         $this->withSession(['sent' => true, '_flash' => ['old' => ['sent'], 'new' => []]])->get('/events')->assertOk()->assertSee(__('shop.ev_sent'));
+    }
+    /** Администратор и редактор не влизат през входа на сайта (там няма двуфакторен код) - само през панела. */
+    public function test_staff_cannot_sign_in_through_the_site_login(): void
+    {
+        $admin = User::create(['name' => 'Админ', 'email' => 'shef@example.com', 'password' => 'parola-12345']);
+        $admin->forceFill(['role' => 'admin'])->save();
+        $this->post('/login', ['email' => 'shef@example.com', 'password' => 'parola-12345'])->assertRedirect('/'.config('site.admin_path').'/login');
+        $this->assertGuest();
+        User::create(['name' => 'Клиент', 'email' => 'klient@example.com', 'password' => 'parola-12345']);
+        $this->post('/login', ['email' => 'klient@example.com', 'password' => 'parola-12345'])->assertRedirect('/account');
+        $this->assertAuthenticated();
+    }
+
+    /** Отказана поръчка връща ваучера и кода за отстъпка (веднъж); неплатена поръчка с карта се отказва сама. */
+    public function test_cancelled_and_unpaid_orders_release_voucher_and_coupon(): void
+    {
+        $v = \App\Models\GiftVoucher::create(['amount_cents' => 3000, 'buyer_name' => 'Иван', 'buyer_email' => 'i@example.com', 'status' => 'active', 'expires_at' => now()->addYear()]);
+        $coupon = \App\Models\Coupon::where('code', 'PIRSHESTVO10')->first();
+        $p = Product::where('slug', 'goliamo-plato')->first();
+        $this->post('/cart/add', ['product' => $p->id, 'qty' => 1]);
+        $this->post('/cart/coupon', ['code' => 'PIRSHESTVO10']);
+        $this->post('/cart/coupon', ['code' => $v->code]);
+        $this->post('/checkout', $this->orderData())->assertSessionHasNoErrors();
+        $order = Order::latest('id')->first();
+        $this->assertSame(0, $v->fresh()->balance_cents);
+        $this->assertSame(1, $coupon->fresh()->used_count);
+
+        $order->update(['status' => 'cancelled']);
+        $this->assertSame(3000, $v->fresh()->balance_cents);
+        $this->assertSame('active', $v->fresh()->status);
+        $this->assertSame(0, $coupon->fresh()->used_count);
+        $order->update(['status' => 'new']);
+        $order->update(['status' => 'cancelled']);
+        $this->assertSame(3000, $v->fresh()->balance_cents, 'Ваучерът се връща само веднъж');
+
+        $card = Order::create(['number' => 'K1', 'name' => 'A', 'email' => 'a@example.com', 'phone' => '1', 'delivery_method' => 'pickup', 'delivery_date' => now()->addDays(3),
+            'delivery_slot' => '10:00-12:00', 'subtotal_cents' => 5000, 'total_cents' => 5000, 'payment_method' => 'card']);
+        $this->artisan('orders:expire-unpaid');
+        $this->assertSame('new', $card->fresh()->status, 'Нова поръчка още чака плащането');
+        Order::whereKey($card->id)->update(['created_at' => now()->subHours(4)]);
+        $this->artisan('orders:expire-unpaid');
+        $this->assertSame('cancelled', $card->fresh()->status);
+    }
+
+    /** Код "само за първа поръчка" не важи при втора поръчка със същия имейл. */
+    public function test_first_order_coupon_is_refused_on_a_second_order(): void
+    {
+        \App\Models\Coupon::create(['code' => 'PARVA', 'type' => 'percent', 'value' => 10, 'first_order_only' => true]);
+        $p = Product::where('slug', 'goliamo-plato')->first();
+        $this->post('/cart/add', ['product' => $p->id, 'qty' => 1]);
+        $this->post('/cart/coupon', ['code' => 'PARVA']);
+        $this->post('/checkout', $this->orderData())->assertSessionHasNoErrors();
+        $this->assertSame('PARVA', Order::latest('id')->first()->coupon_code);
+
+        $this->post('/cart/add', ['product' => $p->id, 'qty' => 1]);
+        $this->post('/cart/coupon', ['code' => 'PARVA']);
+        $this->post('/checkout', $this->orderData())->assertSessionHasErrors('cart');
+        $this->assertSame(1, Order::count());
+    }
+
+    /** Отписване с едно натискане от пощата (POST без CSRF) и адрес, който услугата за карти не намери веднъж, не остава "ненамерен". */
+    public function test_one_click_unsubscribe_and_geo_failures_are_not_remembered(): void
+    {
+        $sub = \App\Models\NewsletterSubscriber::create(['email' => 'a@example.com', 'locale' => 'en', 'token' => 'tok-one-click', 'confirmed_at' => now()]);
+        $this->post('/en/newsletter/unsubscribe/tok-one-click', ['List-Unsubscribe' => 'One-Click'])->assertOk();
+        $this->assertNotNull($sub->fresh()->unsubscribed_at);
+
+        \Illuminate\Support\Facades\Http::fake(['nominatim.openstreetmap.org/*' => \Illuminate\Support\Facades\Http::sequence()
+            ->push('', 503)->push('', 503)
+            ->push([['lat' => '42.6950', 'lon' => '23.3250', 'display_name' => 'ул. Проба 1, София']])]);
+        $this->assertNull(\App\Support\Geo::geocode('ул. Проба 1'));
+        $this->assertNotNull(\App\Support\Geo::geocode('ул. Проба 1'), 'Грешка на услугата не се помни');
+    }
+
+    /** Микроданните са на езика на страницата и продуктът носи доставка и правило за връщане. */
+    public function test_schema_follows_language_and_product_has_shipping(): void
+    {
+        $p = Product::where('slug', 'goliamo-plato')->first();
+        $en = $this->get('/en/p/'.$p->slug)->assertOk()->getContent();
+        $this->assertStringContainsString('"brand":{"@type":"Brand","name":"Pirshestvo"}', $en);
+        $this->assertStringContainsString('OfferShippingDetails', $en);
+        $this->assertStringContainsString('MerchantReturnNotPermitted', $en);
+        $this->assertStringContainsString('"addressLocality":"Sofia"', $this->get('/en')->getContent());
+        $this->assertStringContainsString('"addressLocality":"София"', $this->get('/')->getContent());
+        $this->get('/')->assertSee('og:locale:alternate', false);
     }
 }

@@ -75,3 +75,17 @@ Artisan::command('reviews:ask', function () {
 })->purpose('Праща молба за отзив ден след доставката');
 Schedule::command('reviews:ask')->hourly();
 
+// Поръчка с карта, която не е платена до 3 часа (страницата за плащане е отворена 2 часа), се отказва сама
+// и връща ваучера и кода за отстъпка - иначе те остават заети от поръчка, която никога няма да се изпълни.
+Artisan::command('orders:expire-unpaid', function () {
+    $n = 0;
+    \App\Models\Order::where('payment_method', 'card')->where('payment_status', 'pending')->where('status', 'new')
+        ->where('total_cents', '>', 0)->where('created_at', '<', now()->subMinutes(\App\Support\Stripe::PAY_MINUTES + 60))
+        ->limit(100)->get()->each(function ($order) use (&$n) {
+            $order->update(['status' => 'cancelled']);
+            $n++;
+        });
+    $this->info("отказани неплатени поръчки: $n");
+})->purpose('Отказва неплатените поръчки с карта и връща ваучера и кода');
+Schedule::command('orders:expire-unpaid')->everyFifteenMinutes();
+

@@ -46,6 +46,8 @@ Route::get('/gift-voucher/{token}', [\App\Http\Controllers\ExtraController::clas
 Route::post('/newsletter', [NewsletterController::class, 'store'])->middleware('throttle:10,1,newsletter')->name('newsletter');
 Route::get('/newsletter/confirm/{token}', [NewsletterController::class, 'confirm'])->name('newsletter.confirm');
 Route::get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
+// Отписване с едно натискане от пощата (List-Unsubscribe-Post): идва без сесия и без CSRF.
+Route::post('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe'])->middleware('throttle:30,1,newsletter-unsubscribe');
 
 // Профил на клиента
 Route::middleware('guest')->group(function () {

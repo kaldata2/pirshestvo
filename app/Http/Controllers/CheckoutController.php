@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\OrderPlaced;
 use App\Models\DeliveryZone;
 use App\Models\Order;
 use App\Models\Setting;
@@ -11,7 +10,6 @@ use App\Support\Stripe;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class CheckoutController extends Controller
@@ -129,13 +127,23 @@ class CheckoutController extends Controller
         if ($t['lines']->isEmpty()) {
             return redirect(lr('cart'));
         }
+        // Код "само за първа поръчка": не важи, ако с този имейл или профил вече има поръчка.
+        if ($t['coupon']?->first_order_only && Order::where('status', '!=', 'cancelled')
+            ->where(fn ($q) => $q->where('email', $data['email'])->when(auth()->id(), fn ($q, $id) => $q->orWhere('user_id', $id)))->exists()) {
+            session()->forget('coupon');
+
+            return back()->withErrors(['cart' => __('extra.coupon_first_only')])->withInput();
+        }
         if ($t['subtotal'] < $t['min_order']) {
             return back()->withErrors(['cart' => __('shop.min_order', ['sum' => money($t['min_order'])])])->withInput();
         }
 
         $order = DB::transaction(function () use ($data, $t, $zone, $pickup) {
+            do {
+                $number = now()->format('ymd').'-'.strtoupper(Str::random(5));
+            } while (Order::where('number', $number)->exists());
             $order = Order::create([
-                'number' => now()->format('ymd').'-'.strtoupper(Str::random(4)),
+                'number' => $number,
                 'user_id' => auth()->id(),
                 'locale' => app()->getLocale(),
                 'name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone'],
@@ -179,7 +187,10 @@ class CheckoutController extends Controller
                 ]);
             }
             if ($order->coupon_code) {
-                $t['coupon']->increment('used_count');
+                // Броячът се вдига само ако още има свободни използвания (двама души с един и същ код едновременно).
+                $c = $t['coupon'];
+                $ok = \App\Models\Coupon::whereKey($c->id)->when($c->max_uses !== null, fn ($q) => $q->whereColumn('used_count', '<', 'max_uses'))->increment('used_count');
+                abort_unless($ok, 409, __('shop.coupon_invalid'));
             }
             if ($order->voucher_cents) {
                 $v = \App\Models\GiftVoucher::whereKey($t['voucher']->id)->lockForUpdate()->first();
@@ -226,34 +237,25 @@ class CheckoutController extends Controller
             }
         }
 
-        $this->notify($order);
+        $order->sendPlacedMails();
 
-        return redirect(lr('order.done', ['number' => $order->number]));
+        return redirect($order->url(app()->getLocale()));
     }
 
     public function done(Request $request, string $number)
     {
         $order = Order::where('number', $number)->with('items')->firstOrFail();
+        // Страницата е с лични данни: отваря се само с ключа от връзката или от собственика на поръчката.
+        $own = $request->user() && $order->user_id === $request->user()->id;
+        abort_unless($own || hash_equals($order->accessKey(), (string) $request->query('k')), 404);
 
         // Връщане от Stripe: проверява плащането веднага, без да чака известието.
         if ($request->query('session_id') && $order->payment_status === 'pending') {
             if (Stripe::confirm($order, (string) $request->query('session_id'))) {
-                $this->notify($order->fresh());
+                $order->fresh()->sendPlacedMails();
             }
         }
 
         return view('theme::order-done', ['order' => $order->fresh('items')]);
-    }
-
-    private function notify(Order $order): void
-    {
-        try {
-            Mail::to($order->email)->locale($order->locale)->send(new OrderPlaced($order));
-            if ($admin = setting('contact.email')) {
-                Mail::to($admin)->locale('bg')->send(new OrderPlaced($order, true));
-            }
-        } catch (\Throwable $e) {
-            report($e);
-        }
     }
 }

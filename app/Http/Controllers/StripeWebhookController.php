@@ -26,8 +26,9 @@ class StripeWebhookController extends Controller
                 return response()->noContent();
             }
             $order = Order::where('number', $ref)->first();
-            if ($order) {
-                Stripe::markPaid($order, (string) ($event->data->object->payment_intent ?? $event->data->object->id));
+            // Клиентът може да затвори раздела преди да се върне в сайта: писмата тръгват и оттук (само веднъж).
+            if ($order && Stripe::markPaid($order, (string) ($event->data->object->payment_intent ?? $event->data->object->id))) {
+                $order->fresh()->sendPlacedMails();
             }
         }
 
