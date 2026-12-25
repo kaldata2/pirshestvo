@@ -19,11 +19,20 @@ if [ ! -x "$COMPOSER" ]; then
   $PHP "/tmp/cs-$USER.php" --quiet --install-dir="$HOME/bin" --filename=composer && rm -f "/tmp/cs-$USER.php"
 fi
 
-# 2) Зависимости - само когато composer.json се е сменил или ги няма
-SUM=$(md5sum composer.json | cut -d' ' -f1)
+# 2) Зависимости - само когато списъкът или заключените версии са се сменили, или ги няма.
+#    Версиите са заключени в composer.lock (записва го работният поток update-libs.yml след минали тестове):
+#    сървърът слага точно тях и никога не тегли по-нови сам.
+SUM=$(cat composer.json composer.lock 2>/dev/null | md5sum | cut -d' ' -f1)
 if [ ! -d vendor ] || [ "$(cat storage/.composer-sum 2>/dev/null)" != "$SUM" ]; then
-  echo "composer: инсталиране на зависимостите"
-  COMPOSER_MEMORY_LIMIT=-1 $PHP "$COMPOSER" update --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress 2>&1 | tail -n 5 && echo "$SUM" > storage/.composer-sum
+  if [ -f composer.lock ]; then
+    echo "composer: инсталиране на заключените версии"
+    OUT=$(COMPOSER_MEMORY_LIMIT=-1 $PHP "$COMPOSER" install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress 2>&1); CODE=$?
+  else
+    echo "composer: няма composer.lock - инсталиране на най-новите версии"
+    OUT=$(COMPOSER_MEMORY_LIMIT=-1 $PHP "$COMPOSER" update --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress 2>&1); CODE=$?
+  fi
+  echo "$OUT" | tail -n 5
+  if [ $CODE -eq 0 ]; then echo "$SUM" > storage/.composer-sum; else echo "composer: ГРЕШКА (код $CODE) - остават старите библиотеки"; fi
 fi
 
 # 3) .env и база данни - само първия път

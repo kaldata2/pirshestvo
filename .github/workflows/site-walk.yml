@@ -43,7 +43,7 @@ jobs:
           php-version: '8.5'
           extensions: intl, mbstring, pdo_sqlite, gd, zip, bcmath
           coverage: none
-      - run: composer update --prefer-dist --no-interaction --no-progress
+      - run: composer install --prefer-dist --no-interaction --no-progress
       - name: Site with sample data
         run: |
           cp .env.example .env && php artisan key:generate

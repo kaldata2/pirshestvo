@@ -1,0 +1,33 @@
+name: Обновяване на библиотеките
+# Пуска се само на ръка: gh workflow run update-libs.yml
+# Тегли най-новите позволени версии, пуска тестовете с тях и чак тогава записва composer.lock в main.
+# Сървърът и останалите работни потоци слагат само заключените версии (composer install).
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, pdo_sqlite, gd, intl, bcmath, zip
+          coverage: none
+      - run: composer update --prefer-dist --no-interaction --no-progress
+      - run: composer audit
+        continue-on-error: true
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan test
+      - name: Записва заключените версии
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add composer.lock
+          if git diff --cached --quiet; then echo "няма нови версии"; exit 0; fi
+          git commit -m "Заключени версии на библиотеките (минали тестове)"
+          git push origin HEAD:main
