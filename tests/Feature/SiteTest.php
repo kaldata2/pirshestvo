@@ -31,6 +31,14 @@ class SiteTest extends TestCase
             }
         }
         $this->get('/menu?diet[]=vegan&sort=price_asc')->assertOk();
+        // Филтрите са бутони, не връзки (Google не обхожда комбинациите им); странни стойности в адреса не дават грешка.
+        foreach (['/menu', '/menu?diet[]=vegan&sort=price_asc', '/en/menu?diet[]=vegan'] as $u) {
+            $this->assertDoesNotMatchRegularExpression('/href="[^"]*(diet|sort=)/', $this->get($u)->getContent(), "връзка с филтър на $u");
+        }
+        $this->get('/menu?diet[]=vegan&sort=price_asc')->assertSee('name="diet[]" value="vegan"', false);
+        foreach (['/menu?diet[0][a]=1', '/menu?diet=abc&sort[]=1', '/menu?sort[a][b]=1&page=abc', '/menu?page[]=2'] as $u) {
+            $this->get($u)->assertOk();
+        }
         $this->get('/nyama-takava')->assertNotFound();
     }
 

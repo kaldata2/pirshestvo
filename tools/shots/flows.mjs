@@ -193,7 +193,7 @@ async function publicFlows(lang, view) {
     if (view === 'phone') {
       await page.locator('#filters label.fchip').first().click();
     } else {
-      await Promise.all([page.waitForLoadState('load'), page.locator('a[href*="diet"]').filter({ visible: true }).first().click()]);
+      await Promise.all([page.waitForLoadState('load'), page.locator('.diet-chips button.chip').filter({ visible: true }).first().click()]);
     }
     await page.waitForTimeout(2500);
     const after = await page.locator('.shop article, .shop .card').count();

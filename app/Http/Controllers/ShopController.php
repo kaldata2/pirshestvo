@@ -22,8 +22,8 @@ class ShopController extends Controller
 
     private function listing(Request $request, ?Category $category)
     {
-        $diets = array_values(array_intersect((array) $request->query('diet', []), config('site.diets')));
-        $sort = in_array($request->query('sort'), ['price_asc', 'price_desc', 'new'], true) ? $request->query('sort') : null;
+        $diets = array_values(array_unique(array_intersect(array_filter((array) $request->query('diet', []), 'is_string'), config('site.diets'))));
+        $sort = in_array($request->query('sort'), ['price_asc', 'price_desc', 'new'], true) ? $request->query('sort') : null; // масив или друго -> без подредба
 
         $products = Product::active()->with(['images', 'category'])
             ->when($category, fn ($q) => $q->where('category_id', $category->id))

@@ -4,7 +4,18 @@
 @section('description', $category ? ($category->tr('description') ?: __('seo.category_desc', ['name' => $category->tr('name')])) : __('seo.menu_desc'))
 
 @section('content')
-@php($q = fn (array $change) => '?'.http_build_query(array_filter(array_merge(['diet' => $diets, 'sort' => $sort], $change))))
+{{-- Филтрите и подредбата са формуляри с бутони, не връзки: Google не обхожда хилядите им комбинации (Search Console, 27.12.2026). --}}
+@php
+$hidden = function (array $change) use ($diets, $sort) {
+    $state = array_merge(['diet' => $diets, 'sort' => $sort], $change);
+    $html = '';
+    foreach ((array) $state['diet'] as $d) {
+        $html .= '<input type="hidden" name="diet[]" value="'.e($d).'">';
+    }
+
+    return $html.($state['sort'] ? '<input type="hidden" name="sort" value="'.e($state['sort']).'">' : '');
+};
+@endphp
 @php($crumbs = array_filter([[__('shop.home'), lr('home')], [__('shop.menu_title'), lr('menu')], $category ? [$category->tr('name'), lr('category', $category->slug)] : null]))
 @section('schema'){!! \App\Support\Seo::breadcrumbs($crumbs) !!}{!! \App\Support\Seo::itemList($products) !!}@endsection
 @include('theme::partials.crumbs')
@@ -15,9 +26,9 @@
 
 <section class="wrap shop">
   <div class="cats">
-    <a href="{{ lr('menu') }}{{ $q([]) }}" @class(['chip', 'on' => ! $category])>{{ __('shop.all') }}</a>
+    <a href="{{ lr('menu') }}" data-keep-filters @class(['chip', 'on' => ! $category])>{{ __('shop.all') }}</a>
     @foreach ($categories as $c)
-      <a href="{{ lr('category', $c->slug) }}{{ $q([]) }}" @class(['chip', 'on' => $category?->id === $c->id])>{{ $c->tr('name') }}</a>
+      <a href="{{ lr('category', $c->slug) }}" data-keep-filters @class(['chip', 'on' => $category?->id === $c->id])>{{ $c->tr('name') }}</a>
     @endforeach
   </div>
 
@@ -26,14 +37,14 @@
     <div class="diet-chips only-desktop">
       @foreach (config('site.diets') as $d)
         @php($on = in_array($d, $diets, true))
-        <a href="{{ $q(['diet' => $on ? array_values(array_diff($diets, [$d])) : [...$diets, $d]]) }}" @class(['chip', 'chip-sm', 'chip-diet', 'on' => $on]) rel="nofollow" @if ($on) aria-current="true" @endif>@include('theme::partials.icon', ['name' => $on ? 'check' : 'leaf', 'size' => 14]){{ __('shop.diets.'.$d) }}</a>
+        <form method="get" class="chip-f">{!! $hidden(['diet' => $on ? array_values(array_diff($diets, [$d])) : [...$diets, $d]]) !!}<button @class(['chip', 'chip-sm', 'chip-diet', 'on' => $on]) aria-pressed="{{ $on ? 'true' : 'false' }}">@include('theme::partials.icon', ['name' => $on ? 'check' : 'leaf', 'size' => 14]){{ __('shop.diets.'.$d) }}</button></form>
       @endforeach
     </div>
     <div class="dd dd-right">
       <button type="button" class="btn btn-line btn-sm" data-dd>{{ __('shop.sort') }}: {{ __('shop.sort_'.($sort ?? 'default')) }}</button>
       <div class="dd-menu">
         @foreach (['default' => null, 'price_asc' => 'price_asc', 'price_desc' => 'price_desc', 'new' => 'new'] as $label => $val)
-          <a href="{{ $q(['sort' => $val]) }}" @class(['on' => $sort === $val]) rel="nofollow">{{ __('shop.sort_'.$label) }}</a>
+          <form method="get">{!! $hidden(['sort' => $val]) !!}<button @class(['on' => $sort === $val])>{{ __('shop.sort_'.$label) }}</button></form>
         @endforeach
       </div>
     </div>
@@ -60,11 +71,13 @@
         <label class="fchip"><input type="checkbox" value="{{ $d }}" data-diet @checked(in_array($d, $diets, true))>@include('theme::partials.icon', ['name' => 'leaf', 'size' => 16])<span>{{ __('shop.diets.'.$d) }}</span></label>
       @endforeach
     </div>
-    <div class="sheet-foot"><a href="{{ $q(['diet' => []]) }}" class="btn btn-line">{{ __('shop.clear_filters') }}</a><button type="button" class="btn btn-gold" data-close="filters" id="filters-count">{{ __('shop.show_results', ['count' => $products->count()]) }}</button></div>
+    <div class="sheet-foot"><form method="get" class="chip-f">{!! $hidden(['diet' => []]) !!}<button class="btn btn-line">{{ __('shop.clear_filters') }}</button></form><button type="button" class="btn btn-gold" data-close="filters" id="filters-count">{{ __('shop.show_results', ['count' => $products->count()]) }}</button></div>
   </div>
 </div>
 @push('scripts')
 <script>
+// смяна на категория пази избраните филтри и подредбата (в самата връзка ги няма - заради Google)
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-keep-filters]');if(a&&location.search&&!a.search){const p=new URLSearchParams(location.search);p.delete('page');const q=p.toString();if(q)a.href=a.pathname+'?'+q}});
 document.querySelectorAll('[data-diet]').forEach(c=>c.addEventListener('change',async()=>{
   const u=new URL(location.href);u.searchParams.delete('diet[]');u.searchParams.delete('diet[0]');
   [...u.searchParams.keys()].filter(k=>k.startsWith('diet')).forEach(k=>u.searchParams.delete(k));
