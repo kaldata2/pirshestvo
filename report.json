@@ -1,0 +1,100 @@
+[
+ {
+  "tag": "bg-desktop",
+  "url": "http://localhost:8000/menu",
+  "title": "Кетъринг меню с цени - хапки, плата и десерти - Пиршество",
+  "file": "img/0001-bg-desktop.jpg",
+  "issues": []
+ },
+ {
+  "tag": "en-desktop",
+  "url": "http://localhost:8000/en/menu",
+  "title": "Catering menu with prices - canapés, platters and desserts",
+  "file": "img/0002-en-desktop.jpg",
+  "issues": []
+ },
+ {
+  "tag": "de-desktop",
+  "url": "http://localhost:8000/de/menu",
+  "title": "Catering-Speisekarte mit Preisen - Fingerfood und Platten",
+  "file": "img/0003-de-desktop.jpg",
+  "issues": []
+ },
+ {
+  "tag": "fr-desktop",
+  "url": "http://localhost:8000/fr/menu",
+  "title": "Carte traiteur avec prix - canapés, plateaux et desserts",
+  "file": "img/0004-fr-desktop.jpg",
+  "issues": []
+ },
+ {
+  "tag": "ru-desktop",
+  "url": "http://localhost:8000/ru/menu",
+  "title": "Меню кейтеринга с ценами - канапе, плато и десерты - Pirshestvo",
+  "file": "img/0005-ru-desktop.jpg",
+  "issues": []
+ },
+ {
+  "tag": "uk-desktop",
+  "url": "http://localhost:8000/uk/menu",
+  "title": "Меню кейтерингу з цінами - канапе, плато та десерти - Pirshestvo",
+  "file": "img/0006-uk-desktop.jpg",
+  "issues": []
+ },
+ {
+  "tag": "tr-desktop",
+  "url": "http://localhost:8000/tr/menu",
+  "title": "Fiyatlı catering menüsü - kanepe, tabak ve tatlılar - Pirshestvo",
+  "file": "img/0007-tr-desktop.jpg",
+  "issues": []
+ },
+ {
+  "tag": "bg-phone",
+  "url": "http://localhost:8000/menu",
+  "title": "Кетъринг меню с цени - хапки, плата и десерти - Пиршество",
+  "file": "img/0008-bg-phone.jpg",
+  "issues": []
+ },
+ {
+  "tag": "en-phone",
+  "url": "http://localhost:8000/en/menu",
+  "title": "Catering menu with prices - canapés, platters and desserts",
+  "file": "img/0009-en-phone.jpg",
+  "issues": []
+ },
+ {
+  "tag": "de-phone",
+  "url": "http://localhost:8000/de/menu",
+  "title": "Catering-Speisekarte mit Preisen - Fingerfood und Platten",
+  "file": "img/0010-de-phone.jpg",
+  "issues": []
+ },
+ {
+  "tag": "fr-phone",
+  "url": "http://localhost:8000/fr/menu",
+  "title": "Carte traiteur avec prix - canapés, plateaux et desserts",
+  "file": "img/0011-fr-phone.jpg",
+  "issues": []
+ },
+ {
+  "tag": "ru-phone",
+  "url": "http://localhost:8000/ru/menu",
+  "title": "Меню кейтеринга с ценами - канапе, плато и десерты - Pirshestvo",
+  "file": "img/0012-ru-phone.jpg",
+  "issues": []
+ },
+ {
+  "tag": "uk-phone",
+  "url": "http://localhost:8000/uk/menu",
+  "title": "Меню кейтерингу з цінами - канапе, плато та десерти - Pirshestvo",
+  "file": "img/0013-uk-phone.jpg",
+  "issues": []
+ },
+ {
+  "tag": "tr-phone",
+  "url": "http://localhost:8000/tr/menu",
+  "title": "Fiyatlı catering menüsü - kanepe, tabak ve tatlılar - Pirshestvo",
+  "file": "img/0014-tr-phone.jpg",
+  "issues": []
+ }
+]

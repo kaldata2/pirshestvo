@@ -1,0 +1,4 @@
+✓ bg-desktop-filters-live: продукти 22 → 11, /menu?diet%5B%5D=vegetarian (img/0001-bg-desktop-filters-live.jpg)
+✓ en-desktop-filters-live: продукти 22 → 11, /en/menu?diet%5B%5D=vegetarian (img/0002-en-desktop-filters-live.jpg)
+✓ bg-phone-filters-live: продукти 22 → 11, /menu?diet%5B%5D=vegetarian, прозорецът остава отворен (img/0003-bg-phone-filters-live.jpg)
+✓ en-phone-filters-live: продукти 22 → 11, /en/menu?diet%5B%5D=vegetarian, прозорецът остава отворен (img/0004-en-phone-filters-live.jpg)
